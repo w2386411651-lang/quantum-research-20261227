@@ -1,0 +1,394 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=27mm,right=27mm,top=26mm,bottom=27mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142E44}
+\definecolor{accent}{HTML}{006C65}
+\definecolor{grey}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+ pdftitle={From quantum detection to a marked address with one extra query},
+ pdfsubject={Unpublished research draft for independent review}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{accent} QUANTUM QUERY COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{grey} Detection and search with one extra query}
+\fancyfoot[L]{\sffamily\footnotesize\color{grey} Research draft \enspace / \enspace 27 December 2026}
+\fancyfoot[R]{\sffamily\color{accent}\bfseries\thepage}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2.0em}
+\renewcommand{\arraystretch}{1.23}
+\renewcommand{\headrulewidth}{0.4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ang}[1]{\left\langle #1\right\rangle}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\allowdisplaybreaks[2]
+\widowpenalty=10000\clubpenalty=10000
+\raggedbottom
+\begin{document}
+\noindent{\color{accent}\sffamily\bfseries WORKING PAPER\enspace / \enspace FOR INDEPENDENT REVIEW}\par
+\vspace{6pt}
+\noindent{\color{ink}\sffamily\bfseries\fontsize{22}{26}\selectfont
+From quantum detection to a marked\\address with one extra query\par}
+\vspace{7pt}
+\noindent{\color{grey}\sffamily RuoyuLiu\hfill 27 December 2026}\par
+\noindent{\color{grey}\small AI-assisted derivation, verification and writing. Human review and authorship pending.}
+\vspace{5pt}\par
+\noindent{\color{accent}\rule{\linewidth}{1.1pt}}\par
+
+\noindent\textbf{Abstract.}
+Let a binary string have weight zero or a weight in an arbitrary nonempty set $Y$. If exact quantum detection takes $D$ queries and returning a marked address or correctly reporting zero takes $S$, we show
+\[
+                         D\le S\le D+1.
+\]
+For every integer $t\ge1$ there are singleton sets with $D=t$ and $S=t+1$. The conversion also has an exact error formula. For every $t$-query algorithm with a specified zero-input state we construct a verified search using $t+1$ queries. Its probability of reporting no hit at weight $w$ is $(1-w/n)f(w)^2$, where $f$ is the mean real overlap with that state. A second copy of a layered computation runs inside a stored pair of unlike addresses. Coupling the two copies on idle directions preserves a weighted projection. The final bit query reads a pair or verifies a candidate address. The model permits exact input-independent gates and arbitrary finite workspace.
+
+\section{The two query tasks}
+Let $x\in\{0,1\}^n$, $n\ge1$, with marked set $X=\{i:x_i=1\}$ and weight $w=|X|$. Under the promise $w\in\{0\}\cup Y$, where $\varnothing\ne Y\subseteq\{1,\ldots,n\}$, consider the minimum worst-case quantum query counts
+\begin{itemize}
+\item $D(n,Y)$ for deciding whether there is a mark,
+\item $S(n,Y)$ for outputting a marked address or reporting zero if none exists.
+\end{itemize}
+Both tasks require certainty on each promised input. A bit query maps $|i,b\rangle$ to $|i,b\oplus x_i\rangle$. In the plus and minus basis it is an idle call or a phase $(-1)^{x_i}$. We allow coherent control, an idle address and arbitrary finite workspace. Gates independent of the hidden string are free. We may purify measurements and pad shorter branches with idle calls.
+
+\begin{theorem}\label{thm:gap}
+For all $n,Y$ we have $D(n,Y)\le S(n,Y)\le D(n,Y)+1$. For every positive integer $t$, infinitely many pairs $(n,k)$ satisfy
+\[
+ D(n,\{k\})=t,\qquad S(n,\{k\})=t+1.
+\]
+\end{theorem}
+
+The upper bound imposes no restriction on the number, relative sizes or spacing of the candidate weights. It includes $Y=\{1,\dots,n\}$. The lower comparison follows by discarding the witness. If a mark is promised to exist and only the address is required, the analogous count $S_+$ satisfies $D-1\le S_+\le S$ since a candidate can be verified in one call.
+
+\newpage
+\begin{theorem}\label{thm:transfer}
+Fix any purified $t$-query algorithm with final states $\psi_X$. Set
+\[
+ f(w)=\binom nw^{-1}\sum_{|X|=w}
+                   \operatorname{Re}\langle\psi_\varnothing,\psi_X\rangle.
+\]
+There is a single $(t+1)$-query algorithm, valid simultaneously on every input, whose output is either a marked address or the symbol $\bot$, with
+\begin{equation}\label{eq:miss}
+ \Pr[\bot\mid X]=(1-w/n) f(w)^2 .
+\end{equation}
+It never outputs an unmarked address.
+\end{theorem}
+
+For exact decision $f$ vanishes at every positive promised weight because the classical answers occupy orthogonal subspaces. This proves the upper comparison once Theorem~\ref{thm:transfer} is established. More generally, suppose the decision algorithm is always correct at zero and misses a positive input with weight-$w$ average probability $\varepsilon_w$. Projecting onto the zero-answer subspace and using Cauchy--Schwarz gives $f(w)^2\le\varepsilon_w$. Thus the search misses each individual weight-$w$ input with probability at most $(1-w/n)\varepsilon_w$. This consequence requires one-sided correctness at zero.
+
+\paragraph{Context.}
+Search with an uncertain number of marked items was studied by Boyer et al.\ \cite{bbht} and Zalka \cite{zalka}. Our target is an additive comparison with the optimal detector for the same promise, with exact correctness as a special case. The reference-register analysis uses subset spaces related to those in \cite{spalek}. The implementation by disjoint pairs is motivated by the matching states of Deng et al.\ \cite{deng}. He et al.\ \cite{he} analyze exact weight decision using Chebyshev polynomials. Related work on partial symmetric Boolean functions includes \cite{xu}. We give the model reduction in full because the argument needs common coordinates at all weights, including weights above $n/2$. This research draft makes no priority claim.
+
+\section{One system of rotations for all weights}\label{sec:model}
+We assume $n\ge2$. For $n=1$ a single direct query gives \eqref{eq:miss}. Let $K=\lfloor n/2\rfloor$ and $h(w)=\min(w,n-w)$. Introduce real coefficient spaces $V_0,\ldots,V_K$. The state at weight $w$ uses the layers $0,\ldots,h(w)$ and starts at a common unit vector $e\in V_0$. Layerwise orthogonal maps are free and are the same at every weight where the layer exists.
+
+A step matches disjoint orthonormal directions of adjacent layers. From $j$ to $j+1$, put $p_j=(w-j)/(n-2j)$ and use
+\begin{equation}\label{eq:R}
+ R_j=\begin{pmatrix}c_j&-s_j\\s_j&c_j\end{pmatrix},\qquad
+ c_j=1-2p_j,\qquad s_j=2\sqrt{p_j(1-p_j)} .
+\end{equation}
+The phase reflection $O_j=R_j\diag(1,-1)$ is equivalent up to a free sign. Only the lower endpoint is present at $w=j$ or $w=n-j$ and it receives the respective sign $+1$ or $-1$. When $n$ is odd, directions at $j=K$ can also be designated as lower endpoints with no upper partner, under this same sign rule. Otherwise unmatched directions idle. These choices are made once for all weights.
+
+\begin{lemma}\label{lem:model}
+The $f$ in Theorem~\ref{thm:transfer} has a representation
+\[
+ f(w)=e^\tr\mathcal R_t(w)\cdots\mathcal R_1(w)e
+\]
+by $t$ common steps in possibly changing frames. The squared norm in each layer of the final product equals the squared norm in the corresponding reference subspace described below. Conversely each common step is implementable with one query. Any state in a positive layer carries a list of actual address pairs with exactly one mark in each pair.
+\end{lemma}
+
+\subsection{Reference register and the forward reduction}
+For analysis alone, write $X=\{i:x_i=1\}$ and attach a reference register. For fixed $w$ the joint vector is
+\[
+ {\binom nw}^{-1/2}\sum_{|X|=w}|X\rangle|\psi_X\rangle .
+\]
+A query controlled by address $i$ acts on this register by $(-1)^{1_{i\in X}}$. Between calls only the work register changes.
+
+On the space of functions of $j$-subsets of $N$ elements with counting inner product, let $(Uc)_B=\sum_{A\subset B,\ |A|=j}c_A$ for $|B|=j+1$, and let $F=U^*$. Counting the two-step paths gives $FU-UF=(N-2j)I$. In particular $U$ is injective below the middle. Write $\HH_j^N=\ker F$, of dimension $\binom Nj-\binom N{j-1}$ for $j\le N/2$, with the second term zero at $j=0$. For $c\in\HH_j^N$ put
+\[
+ L_{w,j}c=\frac{U^{w-j}c}{(w-j)!},\qquad
+ \norm{L_{w,j}c}^2=\binom{N-2j}{w-j}\norm c^2
+ \quad (j\le w\le N-j).
+\]
+Indeed $FU^a c=a(N-2j-a+1)U^{a-1}c$ by induction. Moving powers of $U$ across an inner product shows that the images for distinct $j$ are orthogonal, since a surplus lowering operator kills a harmonic vector. Their dimensions sum to the full dimension when we use $0\le j\le\min(w,N-w)$. For $N=n$ let $A_{w,j}$ be the isometry obtained by dividing $L_{w,j}$ by the square root of the binomial factor. The initial reference vector lies in its constant layer.
+
+Fix $i$ and take a unit $c\in\HH_j^{n-1}$ for $2j\le n-1$ on the remaining addresses. Extend it by zero on subsets containing $i$, giving $c^0\in\HH_j^n$. For $j<K$ define a second vector of degree $j+1$ by
+\[
+ c^1_{A\cup\{i\}}=-c_A,\qquad
+ c^1_B=(Uc)_B/(n-1-2j)\quad (i\notin B).
+\]
+Here $U$ uses the remaining addresses. The commutation formula gives $Fc^1=0$ on all $n$ addresses and $\norm{c^1}^2=(n-2j)/(n-1-2j)$. Normalize to $\widehat c^1$. At each degree the direct extensions and normalized lifts from one degree below form an orthonormal basis as $c$ ranges over orthonormal bases. Orthogonality follows from $\ker F\perp\im U$ on the remaining addresses, and the dimensions add up. At $j=n/2$ for even $n$, only lifts from below occur.
+
+For $j<h(w)$, use the two normalized evaluations of $c$ on the branches $i\notin X$ and $i\in X$, respectively, as coordinate vectors. With $p=(w-j)/(n-2j)$, the two columns are
+\[
+ A_{w,j}c^0=(\sqrt{1-p},\sqrt p),\qquad
+ A_{w,j+1}\widehat c^1=(\sqrt p,-\sqrt{1-p}).
+\]
+The first follows from the norm formula, and the sign of the second follows by evaluating on the first branch, where $c^1$ gives $(w-j)/(n-1-2j)$ times the evaluation of $c$. Thus the phase call is $O_j$. For $j=w$ the direct extension has no support on the second branch. For $j=n-w$ its first branch is zero, since $U^{N-2j+1}c=0$ on the $N=n-1$ remaining positions by the norm recurrence. These are exactly the two endpoint signs, also covering the final direct extensions for odd $n$.
+
+Taking a direct sum over address labels gives disjoint pairs. The coefficient space at degree $j$ is $\HH_j^n$ tensored with the workspace, independently of $w$. The basis changes above are common to all weights. Split complex coordinates into real and imaginary parts, duplicating each real query block. Absorb the signs in $O_j$ into free maps. Push all free maps to the end by conjugating each subsequent matching by layerwise maps. At zero the rotations now fix $e$. Before dropping the last common free map, the bottom coefficient for weight $w$ is the average final workspace state, paired with the zero-input state to compute the real overlap. Dropping that map preserves both the inner product and every layer norm, proving the forward statement.
+
+\subsection{Implementation and readout}
+For each $j$, let $\pp_j$ consist of ordered lists of $j$ ordered address pairs using $2j$ distinct addresses. Put
+\[
+ v_j(X)=\frac{1}{\sqrt{Z_j}}\sum_{P\in\pp_j}
+    \prod_{d=1}^j (x_{a_d}-x_{b_d})\,|P\rangle,\qquad
+ Z_j=2^j(w)_{\underline j}(n-w)_{\underline j}.
+\]
+The squared norm is one by counting nonzero terms. Store the coefficient vector $a_j(w)$ as part of the joint state $\sum_{j=0}^{h(w)} |j\rangle v_j(X)a_j(w)$. Layer zero is the known empty tuple. Layerwise maps act only on the coefficients.
+
+For a matched direction at layer $j$, condition on the old list and append the uniform direction $u$ on the $N=n-2j$ unused addresses. There are $w-j$ marks left on any list of nonzero amplitude. For $j<h(w)$, a useful second unit vector is
+\[
+ z_i=\frac{p-x_i}{\sqrt{Np(1-p)}},\qquad p=(w-j)/N.
+\]
+The fixed map from $u^\perp$ to ordered pairs of unused indices,
+\[
+ h\longmapsto\left(\frac{h_b-h_a}{\sqrt{2N}}\right)_{a\ne b},
+\]
+is isometric by summing squares. Applied to the appended $z$ it sends the joint vector to $v_{j+1}(X)$, since $Z_{j+1}/Z_j=2(w-j)(n-w-j)$. Thus we encode the lower direction by appending $u$ and the upper by the inverse isometry on its range, with an arbitrary unitary extension on spare space. Both maps are independent of $w$ and $X$. In the coordinates $(u,z)$ the phase oracle acts by $O_j$. An initial sign on the upper coordinate and decoding give \eqref{eq:R}. When $w=j$ or $w=n-j$, every remaining address has the same bit, giving the required sign on the lower direction. This works also with only one unused address. Separate labels implement all pairs in one call with idle queries elsewhere.
+
+Measuring a nonempty list gives at least one pair of unlike addresses. Reading either endpoint determines the marked one. This proves Lemma~\ref{lem:model}. In particular, for $0<w<n$ the layer-one pair state is the image of $z$ for $j=0$ under the fixed isometry above. We will later use this map in reverse.
+
+\section{A second copy carried by a pair}\label{sec:copy}
+For now fix $0<w<n$, and suppress $w$ from the steps. Let
+\[
+ p=w/n,\qquad a=\sqrt{1-p},\quad b=\sqrt p,\qquad
+ c=1-2p,\quad s=2ab .
+\]
+In step $i$, denote the first matching by a partial isometry $C_i:V_0\to V_1$, mapping active bottom directions to their partners and vanishing on the remaining ones. Set $J_i=C_i^\tr C_i$ and $P_i=I-J_i$. The original product is $\mathcal R_t\cdots\mathcal R_1$.
+
+\subsection{Coupling the two copies}
+At the coefficient level duplicate the entire space. Call the second copy map $E$, so $E V_0$ is its bottom. On both copies run the original step on all active pairs and all higher directions. On the idle bottom part replace the two identities by
+\begin{equation}\label{eq:idle}
+ \begin{pmatrix}c&s\\s&-c\end{pmatrix}
+ \quad\text{on }(r,Er),\quad r\text{ in an orthonormal basis of }P_iV_0 .
+\end{equation}
+Call the resulting orthogonal step $\mathcal W_i$. In physical space the second bottom will carry one real pair, so \eqref{eq:idle} will be a legal first-edge reflection.
+
+The map $A_w x=a x+b Ex$ is an isometry. The active blocks on the two copies agree, and \eqref{eq:idle} fixes the vector $(a,b)^\tr$. Therefore
+\[
+ \mathcal W_i A_w=A_w\mathcal R_i,\qquad
+ A_w^\tr\mathcal W_i=\mathcal R_i A_w^\tr .
+\]
+The second identity follows by orthogonality. Start at the original $e$ alone. For the final state $x+Ey=\mathcal W_t\cdots\mathcal W_1 e$ this gives
+\begin{equation}\label{eq:weighted}
+ a x_e+b y_e=a f(w),\qquad x_e=e^\tr x,\quad y_e=e^\tr y .
+\end{equation}
+We never prepare $A_w e$ or use $w$ to choose gates. Only the projection of the actual initial vector onto the embedded subspace is needed.
+
+\subsection{How the duplicate runs on the same oracle}
+The original space uses the disjoint lists of Lemma~\ref{lem:model}. Store the duplicate bottom $Er$ as $v_1(X)$ with label $Er$ and an empty internal list. For each ordered outer pair $(i_1,i_2)$ in $v_1(X)$, define a virtual string of length $n$ by listing the $n-2$ unused bits in increasing address order and appending a known zero and a known one. The virtual weight is exactly $w$, because the outer pair removed one bit of each kind. The order of those two actual bits never has to be determined.
+
+On the internal list run the implementation of Lemma~\ref{lem:model} for this virtual input, coherently controlled by the outer pair. A virtual phase call on a real position routes to that address. A call on a constant uses the idle address with the appropriate free sign. On every outer pair the coefficient action is identical because the virtual weight is the same. In particular, whenever an internal list returns to the empty list, the outer state factors as the very same $v_1(X)$ with the returned coefficients. All duplicate directions retain this genuine outer pair, including directions with nonempty internal lists. The internal list may contain synthetic positions and will never be used for the answer.
+
+Thus $EV_0$ and the original $V_1$ are copies of the same physical layer-one encoding, with orthogonal labels. At step $i$, only $EP_iV_0$ is used for \eqref{eq:idle}. The other duplicate bottom directions participate in their original virtual matching. Distinct labels permit all of the original, virtual and coupling calls to share one physical oracle use by encoding each branch into the query register and decoding it afterwards.
+
+\section{Removing all but one empty-list direction}\label{sec:lift}
+An issue remains in \eqref{eq:weighted}. The original bottom may have components perpendicular to $e$ that are not constrained by this equation. We encode each such component into states that already carry an unlike pair.
+
+\subsection{A full first matching}
+Write
+\[
+ B_i=C_i-EP_i:V_0\longrightarrow V_1\oplus EV_0.
+\]
+This map is isometric since $C_i^\tr C_i=J_i$ and the two summands have orthogonal ranges. First rotate each original bottom direction towards its image by the angle of $R_0$, then flip the sign on $EP_i V_0$. In the active subspace this is the original rotation. On an idle pair the negative partner reverses the rotation, and the final upper sign gives exactly \eqref{eq:idle},
+\[
+ \diag(1,-1)\begin{pmatrix}c&s\\-s&c\end{pmatrix}
+     =\begin{pmatrix}c&s\\s&-c\end{pmatrix}.
+\]
+The image of $B_i$ is orthogonal to all other active directions used by the ordinary higher matchings and the duplicate computation. We may use any common basis of $V_0$ for this full matching, because the cosine acts there by a scalar and the coupling is $sB_i$.
+
+\subsection{Encoding the unwanted directions}
+Fix an orthonormal basis $e,r_1,\ldots,r_\nu$ of $V_0$. Keep the true bottom direction $e$ paired to $B_i e$. For each $r_d$ with $1\le d\le\nu$, reserve two fresh layer-one labels $l,l'$ and one layer-two label $q$, disjoint across indices and reused across times. These carry actual physical lists. When $n<4$ omit the second layer. Put $b_*=B_i r_d$.
+
+On the three layer-one labels $(b_*,l,l')$ take a fixed orthogonal template $J$ such that
+\[
+ J b_*=\sqrt{1-2/n}\,b_*+(l+l')/\sqrt n .
+\]
+It fixes $q$ when present. Use the symmetric involution
+\[
+ M=J^\tr\bigl(O_1(b_*,q)\oplus 1_l\oplus(-1)_{l'}\bigr)J .
+\]
+Here $O_1$ is the phase reflection on the next edge. When $n\ge3$ it gives the proper endpoint sign at $w=1$ or $w=n-1$, even for $n=3$. When $n=2$ replace it by the identity on $b_*$ alone. For $n\ge3$ the diagonal entry is
+\begin{equation}\label{eq:template}
+ b_*^\tr M b_*=(1-2/n)\left(1-2\frac{w-1}{n-2}\right)=c .
+\end{equation}
+For $n=2$ and $w=1$ it is also $c=0$.
+
+Define $v_d^*(w)=(M b_*-c b_*)/s$. It is a unit vector on the reserved labels. Its coefficients are independent of the time $i$, since the same numerical template is used and the entire $b_*$ component has been removed. From $M^2=I$,
+\[
+ M v_d^*=s b_*-c v_d^* .
+\]
+Follow $M$ by a sign on all the reserved labels. The result maps
+\[
+ v_d^*\longmapsto c v_d^*+s b_*,
+ \qquad b_*\longmapsto -s v_d^*+c b_* .
+\]
+This is precisely the rotation required for the pair $(r_d,B_i r_d)$ in its new encoding. The subsequent sign on $EP_i V_0$ still acts as before.
+
+All original upper directions, all duplicate directions, and $e$ retain their encodings. The replacements use disjoint labels after a layer-one basis change. In particular $b_*$ can mix original and duplicate labels only within $V_1\oplus EP_iV_0$, whose components have identical physical pair states and empty internal lists. The remaining virtual matching uses the orthogonal space $EJ_i V_0$ at its bottom. The templates, the ordinary $e$ pair, the other original edges and the virtual calls consequently fit into one query at each time. At the start every encoded $r_d$ has coefficient zero, so there is no weight-dependent initialization. By induction the new encoding simulates the two-copy product exactly at all interior weights. Only $e$ still carries an empty physical list.
+
+\subsection{One final call}
+On the two labels $e,Ee$ coherently decode to one address register, sending $e$ to its uniform vector $u$ and $Ee$ to the direction
+\[
+ z_i=(p-x_i)/\sqrt{np(1-p)} .
+\]
+This is the fixed inverse of the pair map in Section~\ref{sec:model} on its range, with the orthogonal uniform direction added. No knowledge of $p$ is required. On the normalized uniform vectors $u_0,u_1$ of unmarked and marked addresses respectively, we have
+\[
+ u=a u_0+b u_1,\qquad z=b u_0-a u_1 .
+\]
+The unmarked component of $x_e u+y_e z$ is therefore $(a x_e+b y_e)u_0=a f(w)u_0$. Query the address and output it if marked, and $\bot$ otherwise. On every other label use that same final query to read the first endpoint of a real unlike pair, returning it if marked and the other endpoint if unmarked. These branches have no failure probability. This proves \eqref{eq:miss} on interior weights.
+
+At $w=0$ and $w=n$ no unlike pair is present. The only occupied direction remains $e$, on which every completed first edge acts by $+1$ and $-1$, respectively. The final uniform address always returns $\bot$ at zero and always succeeds at $n$. Since $f(0)=1$, this proves Theorem~\ref{thm:transfer} in full.
+
+\section{Why the extra query can be necessary}\label{sec:sharp}
+For $t=1$ take even $n$ and $k=n/2$. A phase call on a uniform address gives exact detection by testing the original direction. In any one-query exact search, let $q_i$ be the pre-query mass on the phase branch of address $i$. Orthogonality to the all-zero output forces $\sum_{i\in X}q_i=1/2$ for every half-set. Applying this also to its complement forces $\sum_i q_i=1$. The two complementary inputs therefore produce states differing by a global minus sign. Their acceptable output sets are disjoint. This is impossible, so $S=2$.
+
+We next prove a finite angular obstruction for every larger budget. The argument uses the forward part of Lemma~\ref{lem:model} on a putative search algorithm. Put $p=k/n\le1/4$ and $\theta=2\arcsin\sqrt p$. Every active rotation at weight $k$ has angle at most $\theta$ because $(k-j)/(n-2j)\le p$. At the last present layer the unpaired sign is positive. Thus a complete step moves a real unit vector by spherical distance at most $\theta$, as follows by summing the block inner products. The zero-input vector stays at $e$.
+
+\subsection{A constraint on the final layer-one mass}
+Let $x_t$ be the final unit coefficient vector after removing the common last free map, and let $\Pi_1$ project onto layer one. For exact search,
+\begin{equation}\label{eq:cap}
+                 x_t\perp e,\qquad \norm{\Pi_1x_t}^2\le1-p .
+\end{equation}
+The orthogonality follows from the different answer at zero. To prove the mass bound, consider the original joint reference state at weight $k$. In the branch with classical answer $i$, the reference state is supported on sets containing $i$. Let $P_i$ project onto this support in the reference register, and let $F_1$ denote the harmonic layer-one projection there. In the address-$i$ decomposition in Section~\ref{sec:model}, a degree-one direction is either the lift from degree zero or a direct extension from degree one. Its squared projection onto the containing branch is respectively $1-p$, or $(k-1)/(n-2)$, the latter zero for $k=1$. These containing-branch components are mutually orthogonal because on the remaining addresses they have distinct harmonic degrees or orthogonal coefficients. Therefore
+\[
+ \norm{F_1P_i}^2=\norm{P_i F_1}^2
+ \le\max\{1-p,(k-1)/(n-2)\}=1-p .
+\]
+Tensor with the workspace identity and sum squared norms over the orthogonal output branches. The last free map and realification preserve layer masses, proving \eqref{eq:cap}.
+
+\subsection{A strict loss in angular progress}
+\begin{lemma}\label{lem:loss}
+If $0<p\le1/4$, $t\ge2$ and $0\le\epsilon=t\theta-\pi/2<p/100$, exact search with zero allowed cannot be done in $t$ queries.
+\end{lemma}
+\begin{proof}
+Pad any shorter sequence with idle calls. Write the unit vectors of a putative solution as
+\[
+ x_j=e\cos\phi_j+y_j\sin\phi_j,\qquad
+ \phi_j=\arccos(e^\tr x_j),\quad y_j\perp e,\quad \norm{y_j}=1
+\]
+where $\sin\phi_j\ne0$. We have $\phi_0=0$, $\phi_t=\pi/2$ and
+$j\theta-\epsilon\le\phi_j\le j\theta$ by the bounds on distances to the endpoints. For $\lceil t/2\rceil\le j<t$ we have $\sin\phi_j\ge1/2$ and $j\theta<\pi/2$, using $\epsilon<\theta$. Hence
+\[
+ \langle y_j,x_t\rangle
+ \ge\frac{\cos((t-j)\theta)}{\sin\phi_j}
+ =\frac{\sin(j\theta-\epsilon)}{\sin\phi_j}
+ \ge1-2\epsilon .
+\]
+Thus $\norm{y_j-x_t}\le2\sqrt{\epsilon}$. With $d_j=\norm{\Pi_1 y_j}$, \eqref{eq:cap} implies
+\begin{equation}\label{eq:away}
+ 1-d_j^2\ge(\sqrt p-2\sqrt\epsilon)^2\ge 16p/25 .
+\end{equation}
+In words, in the second half of the path the transverse direction must stay away from the first layer by a prescribed amount.
+
+For the next step let $J$ project onto its active original bottom directions and $\lambda=\norm{Je}^2$. The vector $\mathcal R_{j+1}^\tr e$ has component $1-2p\lambda$ along $e$, perpendicular bottom norm $2p\sqrt{\lambda(1-\lambda)}$ and layer-one norm $\sin\theta\sqrt\lambda$. Its pairing with $x_j$ therefore gives
+\begin{align*}
+ \cos\phi_{j+1}
+ &\ge (1-2p\lambda)\cos\phi_j\\
+ &\quad-\sin\phi_j\left(\sin\theta\sqrt\lambda\,d_j
+          +2p\sqrt{\lambda(1-\lambda)}\sqrt{1-d_j^2}\right)\\
+ &\ge \cos\theta\cos\phi_j-\sin\theta\sin\phi_j
+            \sqrt{d_j^2+\frac{p}{1-p}(1-d_j^2)} .
+\end{align*}
+In the last line use $\sqrt{\lambda(1-\lambda)}\le\sqrt{1-\lambda}$ and Cauchy--Schwarz. The expression under the root equals $1-r$ with $r=(1-d_j^2)(1-2p)/(1-p)\ge32p/75$. Using $1-\sqrt{1-r}\ge r/2$, $\sin\theta\ge 2\theta/\pi$ and $\sin\phi_j\ge1/2$ gives
+\[
+ \cos\phi_{j+1}-\cos(\phi_j+\theta)\ge\theta p/20 .
+\]
+Cosine is $1$-Lipschitz, and $\phi_{j+1}\le\phi_j+\theta$. The loss $\phi_j+\theta-\phi_{j+1}$ is always nonnegative. Summing the improved bound on the last $\lfloor t/2\rfloor$ steps yields
+\[
+ \epsilon\ge\lfloor t/2\rfloor\,\theta p/20\ge\pi p/120>p/100 ,
+\]
+a contradiction.
+\end{proof}
+
+\subsection{Explicit sharp families}
+For $t\ge2$ set
+\begin{equation}\label{eq:family}
+ p_*=\sin^2(\pi/(4t)),\qquad
+ L_t(k)=k/p_*,\qquad n=\lfloor L_t(k)\rfloor,\qquad
+ \Delta=L_t(k)-n .
+\end{equation}
+We claim that for every positive integer $k$ satisfying $\Delta<k/256$ we have $D(n,\{k\})=t$ and $S(n,\{k\})=t+1$. In particular all $k\ge256$ work, including the same fixed $k=256$ for every $t\ge2$.
+
+Indeed $p=k/n=p_* /(1-\Delta p_*/k)$. Since $p_*\le\sin^2(\pi/8)<1/6$ and $t\sqrt{p_*}\le\pi/4$, we obtain $p\le1/4$ and $t\sqrt p<1$. Also $p-p_*=\Delta pp_*/k$. Integrating the derivative of $2\arcsin\sqrt p$ gives
+\[
+ 0\le t\theta-\pi/2
+ \le\frac{t(p-p_*)}{\sqrt{p_*}\sqrt{1-p}}
+ \le\frac{2t p^{3/2}\Delta}{k}<p/100.
+\]
+Lemma~\ref{lem:loss} excludes search in $t$ calls. Fewer than $t$ calls cannot even decide, since $(t-1)\theta<\pi/2$ and the state would have to reach a direction orthogonal to $e$.
+
+For an exact $t$-query detector use a known initial vector with the uniform address component attenuated by $\sqrt{p_*/p}$ and the remaining norm on an idle symbol. With $k$ marks its initial angle towards the marked subspace is $\pi/(4t)$. A phase query followed by reflection about this initial vector advances the angle by $\pi/(2t)$, by the two-dimensional amplitude amplification calculation \cite{amp}. After $t$ calls its overlap with the initial state is zero. At zero it is unchanged. This proves the claim by Theorem~\ref{thm:transfer}, completing Theorem~\ref{thm:gap}.
+
+\begin{corollary}\label{cor:density}
+For each fixed $k\ge1$ the budgets $t\ge2$ for which \eqref{eq:family} has $D=t$ and $S=t+1$ have lower natural density at least $\min(1,k/256)$ among positive integer budgets. This includes $k=1$.
+\end{corollary}
+\begin{proof}
+The expansion of $\csc^2$ at zero gives
+\[
+ L_t(k)=\frac{16k}{\pi^2}t^2+\frac{k}{3}+O_k(t^{-2}).
+\]
+The leading coefficient is irrational. Weyl's equidistribution theorem \cite{weyl} applies to the quadratic polynomial. A perturbation tending to zero preserves uniform distribution modulo one, as seen by enlarging and shrinking each test interval by a fixed small amount before taking limits. Thus the sufficient condition $\Delta<k/256$ holds at the stated density.
+\end{proof}
+
+This counts budgets along the selected lengths $n=\lfloor L_t(k)\rfloor$. For fixed $k$ these lengths grow quadratically in $t$, so the corollary makes no positive-density assertion over all lengths $n$.
+
+\section{Reproducible checks and scope}
+The following table lists sufficient-condition certificates. Its last two columns use the mathematical proof above.
+\begin{center}
+\small
+\begin{tabular}{rrrr}
+\toprule
+Length $n$ & Promised positive weight $k$ & Detection $D$ & Search $S$\\
+\midrule
+1,748 & 256 & 2 & 3\\
+26,646 & 256 & 8 & 9\\
+9,369 & 16 & 19 & 20\\
+7,063 & 4 & 33 & 34\\
+33,151 & 1 & 143 & 144\\
+83,536 & 1 & 227 & 228\\
+2,867,633 & 1 & 1,330 & 1,331\\
+7,101,641 & 1 & 2,093 & 2,094\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Integer tests.}
+For rational trial length $N/d$ define $A_0=1$, $A_1=N-2kd$ and $A_{j+1}=2(N-2kd)A_j-N^2 A_{j-1}$. Then
+\[
+ A_t=N^t\cos\!\left(2t\arcsin\sqrt{kd/N}\right).
+\]
+For lengths at least $kt^2$, the angle lies in $(0,\pi)$ since $2t\arcsin(1/t)\le 2\pi/3$ for $t\ge2$. The cosine increases with the trial length. Testing the signs at $n,n+1,n+k/256$ certifies both the floor and the strict bound on $\Delta$. The script \texttt{sharpness.py} checks $k=256$ for $2\le t\le128$ and six further examples, including four with $k=1$.
+
+\paragraph{Conversion tests.}
+The script \texttt{physical\_check.py} checks pair and address identities on all 508 bit strings of lengths 2 through 8, including 83,984 virtual phase calls. It also checks 280 two-copy prefixes in rational coordinates. Independently, \texttt{lift\_test.py} tests full coefficient-space matchings and templates on 1,592 weight and prefix cases for $2\le n\le9$ with floating-point tolerance $10^{-10}$. Four intentional sign or endpoint errors are detected. These are local and finite checks. They do not implement a complete hardware circuit or certify the general proofs.
+
+\paragraph{Limitations.}
+The theorem counts queries and assumes a description of a detector. It supplies neither an efficient method to discover an optimal detector nor a bound on the elementary gate costs of changing bases. It does not determine which alternative $S=D$ or $S=D+1$ holds for every promise. The amplitude formula uses averaging over an entire weight slice. No comparable claim for a general asymmetric promise is made.
+
+\begin{thebibliography}{9}\small
+\bibitem{bbht} M. Boyer, G. Brassard, P. H{\o}yer and A. Tapp. \emph{Tight bounds on quantum searching}. \arx{quant-ph/9605034}.
+\bibitem{zalka} C. Zalka. \emph{A Grover-based quantum search of optimal order for an unknown number of marked elements}. \arx{quant-ph/9902049}.
+\bibitem{amp} G. Brassard, P. H{\o}yer, M. Mosca and A. Tapp.
+\emph{Quantum Amplitude Amplification and Estimation}. \arx{quant-ph/0005055}.
+\bibitem{spalek} R. \v Spalek.
+\emph{The Multiplicative Quantum Adversary}. \arx{quant-ph/0703237}.
+\bibitem{deng} Y. Deng, Z. Hao, H. Lin, Q. Liu, V. Mirrokni, J. Shao and D. P. Woodruff.
+\emph{Beyond the $n/2$ Threshold: Quantum Query Complexity for Computing Hamming Weight and Symmetric Functions}. \arx{2611.09809}.
+\bibitem{he} X. He, X. Sun, G. Yang and P. Yuan. \emph{Exact quantum query complexity of weight decision problems via Chebyshev polynomials}. \arx{1801.05717}.
+\bibitem{xu} G. Xu, M. Liu, M. Wu and H. Zhang.
+\emph{Distribution of symmetric partial Boolean functions by query complexity and real degree}. \arx{2611.38909}.
+\bibitem{weyl} Y. Yifrach. \emph{A Note about Weyl Equidistribution Theorem}. \arx{2201.07138}.
+\end{thebibliography}
+\end{document}

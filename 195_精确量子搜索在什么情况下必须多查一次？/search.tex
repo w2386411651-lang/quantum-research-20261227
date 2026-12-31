@@ -1,0 +1,1194 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=27mm,right=27mm,top=26mm,bottom=27mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142E44}
+\definecolor{accent}{HTML}{006C65}
+\definecolor{grey}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+ pdftitle={Exact search with two possible positive weights},
+ pdfsubject={Unpublished research draft for independent review}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{accent} QUANTUM QUERY COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{grey} Exact search with at most two marks}
+\fancyfoot[L]{\sffamily\footnotesize\color{grey} Research draft \enspace / \enspace 27 December 2026}
+\fancyfoot[R]{\sffamily\color{accent}\bfseries\thepage}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2.0em}
+\renewcommand{\arraystretch}{1.23}
+\renewcommand{\headrulewidth}{0.4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ang}[1]{\left\langle #1\right\rangle}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\allowdisplaybreaks[2]
+\widowpenalty=10000\clubpenalty=10000
+\raggedbottom
+\begin{document}
+\noindent{\color{accent}\sffamily\bfseries WORKING PAPER\enspace / \enspace FOR INDEPENDENT REVIEW}\par
+\vspace{6pt}
+\noindent{\color{ink}\sffamily\bfseries\fontsize{22}{26}\selectfont
+When does exact search need\\one more quantum query?\par}
+\vspace{7pt}
+\noindent{\color{grey}\sffamily RuoyuLiu\hfill 27 December 2026}\par
+\noindent{\color{grey}\small AI-assisted derivation, verification and writing. Human review and authorship pending.}
+\vspace{5pt}\par
+\noindent{\color{accent}\rule{\linewidth}{1.1pt}}\par
+
+
+
+\noindent\textbf{Abstract.}
+A list has zero, one or two marked positions. Let $D(n)$ be the exact quantum query cost of deciding whether any mark exists and $S(n)$ the cost of finding one or correctly reporting absence. We prove $D(n)\le S(n)\le D(n+1)$ for every integer $n\ge2$. Thus at most one length in any fixed detection budget can cost more for search. At budgets $t\ge129$, let $M_t$ be the real boundary for the detection polynomial. A $t$-query search is impossible within half a position below that boundary and possible at distance at least $0.93$ below it. The upper bound uses a pair of scalar polynomials built from alternating extrema. The lower bound tests the output constraints of arbitrary algorithms by interpolation with one negative coefficient. Exact finite computations cover smaller budgets and give both costs at all lengths through $12268$.
+
+\section{Problem and results}
+The oracle for $X\subseteq[n]$, $|X|\le2$, maps $|i,b\rangle$ to $|i,b\oplus 1_{i\in X}\rangle$. An idle position is allowed. Let $D(n)$ be the least worst-case number of queries that decide with certainty whether $X$ is empty. Let $S(n)$ be the corresponding number for returning $i\in X$ when possible and reporting absence when $X$ is empty. Exact input-independent unitaries and finite workspace are free. One query acts either as identity or as a phase $(-1)^{1_{i\in X}}$ in the plus and minus response basis. We can purify classical control and pad shorter paths with idle queries. Padding with known zeros makes both costs nondecreasing with $n$. Clearly $D\le S$.
+
+
+Let $g(x)=(1-x)(1-x/2)$. For $t\ge2$ write $M_t$ for the largest real $L\ge2$ admitting a real polynomial $p$ of degree at most $t$ with
+\begin{equation}\label{eq:real}
+       p(0)=1,\quad p(1)=p(2)=0,\quad |p(x)|\le1\quad(0\le x\le L).
+\end{equation}
+\begin{theorem}\label{th:main}
+For every integer $n\ge2$,
+\[
+ D(n)=\min\{t\ge2:n\le M_t\},\qquad
+ D(n)\le S(n)\le\min\{D(n+1),D(n)+1\}.
+\]
+Consequently for each $t$ there is at most one integer length with $D(n)=t$ and $S(n)>t$, necessarily $\lfloor M_t\rfloor$. For $t\ge129$ we have the stronger implications
+\begin{align*}
+ n\le M_t-0.93 &\ \Longrightarrow\ S(n)\le t,\\
+ M_t-0.5\le n\le M_t &\ \Longrightarrow\ D(n)=t,\quad S(n)=t+1.
+\end{align*}
+\end{theorem}
+
+The gap of one is attained already at $n=6$, where $D=3$ and $S=4$. For $2\le n\le12268$ there are exactly 117 gaps and 12150 equalities. For larger lengths the theorem leaves open the endpoint when $0.5<M_t-\lfloor M_t\rfloor<0.93$. It makes no assertion about how often each case occurs.
+
+\paragraph{Relation to earlier work.}
+Search under uncertainty and exact weight decision have different output requirements \cite{bbht,he}. Xu et al.\ \cite[Lemma 3.3]{xu} give an integer-grid necessary condition and a continuous sufficient condition for detection. We obtain equality for this promise and address the additional requirement of returning an index. For general query algorithms we use inner products of states, a viewpoint also used in semidefinite and state conversion methods \cite{barnum,mjm,lee}. All mathematical arguments needed for the two bounds are included below. The finite data form part of the proof. This draft does not claim priority.
+
+\section{Three layers for arbitrary query algorithms}\label{sec:layers}
+Assume $n\ge4$. At a given time let $\psi_X$ denote the realified state of the algorithm. Give functions of $X$ on each weight slice the uniform probability inner product. Write $w=|X|$. There is a unique expansion
+\[
+ \psi_X=A_w+\sum_{i\in X}d_{w,i}+\sum_{\{i,j\}\subseteq X} f_{ij},
+ \qquad
+ \sum_i d_{w,i}=0,\qquad \sum_{j\ne i}f_{ij}=0.
+\]
+Here $d$ occurs only for $w=1,2$, and $f_{ij}=f_{ji}$ only for $w=2$. Indeed $A_w$ is the average, $d_{1,i}=\psi_{\{i\}}-A_1$, and $d_{2,i}=\sum_{j\ne i}(\psi_{\{i,j\}}-A_2)/(n-2)$. Subtracting these terms gives the row-sum condition. The three summands are orthogonal by the two zero-sum identities. Define coefficient vectors
+\[
+ B_w=\frac{(d_{w,i})_i}{\sqrt{n(n-1)}},\qquad
+ C=\frac{(f_{ij})_{i<j}}{\sqrt{n(n-1)(n-2)(n-3)}} .
+\]
+On a weight slice their contributions to the squared norm, in order, are
+\[
+ \|A_w\|^2,\qquad w(n-w)\|B_w\|^2,\qquad
+ w(n-w)(w-1)(n-w-1)\|C\|^2 .
+\]
+Only present layers are counted. This follows by summing the expansion, using $\sum_{i<j}\|d_{2,i}+d_{2,j}\|^2=(n-2)\sum_i\|d_{2,i}\|^2$.
+
+\subsection{One query on the coefficients}
+All input-independent gates act isometrically within each layer, identically across its weights. A phase call is a direct sum over the address and response labels. In suitable common orthonormal directions of the coefficient spaces it consists of idle directions and disjoint matches between adjacent layers $j$ and $j+1$, $j=0,1$. For matched scalar coefficients $(a,b)$, put $r=w-j$, $m=n-2j$. The update in our scaled coordinates is
+\begin{equation}\label{eq:pair}
+   (a',b')=\left(\frac{(m-2r)a+2r(m-r)b}{m},
+                  \frac{2a-(m-2r)b}{m}\right).
+\end{equation}
+When $r=0$ only the lower coefficient $a$ is present and is unchanged.
+
+To check the assertion, fix the queried address $i$. The constant direction pairs with the centered indicator $w/n-1_{i\in X}$, whose coefficient direction is independent of $w$. In unit function coordinates the phase is a reflection with diagonal $1-2p,2p-1$ and off-diagonal $2\sqrt{p(1-p)}$, where $p=w/n$. This follows by resolving on the two events of containing and missing $i$.
+
+
+The remaining linear directions have coefficients $u_i=0$, $\sum_{j\ne i}u_j=0$. They are unchanged at weight one. At weight two the fraction of the squared norm of $u_j+u_k$ supported on pairs containing $i$ equals $1/(n-2)$, also for cross products by polarization. Explicitly, for $f(\{j,k\})=u_j+u_k$ the function $q(X)=[1-(n-2)1_{i\in X}]f(X)$ has all row sums zero, and the phase sends $f$ to $[(n-4)f+2q]/(n-2)$. The remaining projection, divided by $2\sqrt{p(1-p)}$ with $p=1/(n-2)$, is an isometry into the quadratic space. The involution property gives the other column of the reflection. Quadratic directions orthogonal to this image have zero entries on pairs containing $i$. Indeed their row at $i$ is orthogonal to every centered $u$ on the other addresses and has sum zero. These directions idle. Changing from unit function coordinates to the scaled coefficient vectors above gives \eqref{eq:pair}, since the ratio of successive norm multipliers is $\sqrt{r(m-r)}$.
+
+\subsection{A continuous interval for detection}
+The real overlap with the final zero-input state, averaged over inputs of weight $w$, equals the inner product of $A_w$ with $A_0$. For a detector using $t$ calls it is the restriction of a polynomial $p$ satisfying
+\begin{equation}\label{eq:lower}
+ \deg p\le t,\qquad p(0)=1,\quad p(1)=p(2)=0,\quad
+           |p(x)|\le1\ \ (x\in[1,n-1]\cup\{n\}).
+\end{equation}
+To prove this, retain the common matched directions, in \emph{unit} function coordinates, replacing $w$ by a real $x$. Every path from the constant layer back to it crosses the cut between layers $j$ and $j+1$ an even number of times for each $j$. The matched directions can vary, but the square-root factor depends only on the cut. Thus the square roots cancel in pairs and the total degree is at most the number of calls. On $[1,n-1]$ the retained blocks are real orthogonal. At $0$ and $n$ the first edge is closed, so paths leaving layer zero contribute nothing and the bottom evolution has norm one. At weights one and two the evolution agrees with the actual algorithm on the present layers. Exactness gives the two zeros. This proves \eqref{eq:lower}.
+
+\section{A real approximation problem}\label{sec:minimax}
+For $L>2$ and $t\ge2$, on $[2,L]$ minimize $\|gq\|_\infty$ over real $q$ with $q(0)=1$ and $\deg q\le t-2$. Denote this minimum by $m_t(L)$ and a minimizing product by $p=gq$.
+
+\begin{lemma}\label{lem:alternate}
+Put $r=t-2$. The minimizer is unique. It has $r$ free roots, all simple in $(2,L)$. Its absolute value is at most $1-x/2$ on $[0,2]$. There are $r+1$ alternating extremal points strictly to the right of $2$, the last one being $L$. The function $m_t(L)$ is continuous and strictly increasing from zero to infinity. Consequently there is a unique $M_t>2$ where $m_t(M_t)=1$, and \eqref{eq:real} holds for some polynomial of degree at most $t$ exactly for $L\le M_t$.
+\end{lemma}
+
+\begin{proof}
+Existence follows by bounding the coefficients via interpolation at $r+1$ distinct points of $(2,L]$. The minimum is positive. Its contact set is finite, since the product is nonconstant. If there were at most $r$ consecutive sign groups among the contacts, choose a polynomial $u$ with one simple root in each intervening gap. Choose its sign so that $g(x)xu(x)$ has the same sign as $p$ at every contact. Subtracting a small multiple of $xu$ from $q$ strictly improves the norm, by compactness away from small neighborhoods of the contacts. Thus there are at least $r+1$ alternating points. Their gaps force exactly $r$ free roots. Uniqueness follows by averaging two minimizers. At every alternating point of the average they coincide, forcing their difference to vanish identically.
+
+There is one derivative root between the prescribed roots. Another $r$ come from the first $r$ contacts, so the last contact must be $L$ and $p'(L)\ne0$. All free factors $1-x/\rho$ with $\rho>2$ have modulus at most one on $[0,2]$. Use $|1-x|\le1$ for the prescribed root at 1.
+
+Continuity for $L>2$ follows by using a fixed minimizer for upper semicontinuity and the same local interpolation bound for compactness. Equality of the minimum at two distinct lengths would make the longer minimizer optimal on the shorter interval and give an internal contact where its derivative cannot vanish. At $2$ use $q=1$. At infinity a bounded subsequence would imply $\|q(L\,\cdot)\|_{[1/2,1]}=O(L^{-2})$, impossible by interpolation at zero. This proves all assertions.
+\end{proof}
+
+The thresholds increase strictly. Multiplying a minimizer at $M_t$ by $1-x/M_t$ strictly decreases its norm on $[2,M_t]$, giving $M_{t+1}>M_t$. Also $M_2=3$ by inspection of $g$.
+
+\subsection{Closing the interval for two possible positive weights}
+One query is impossible even at length two. The mean real overlap with the zero-input state would be affine in the weight, equal to one at zero and vanish at 1 and 2. We show that for $t\ge2$ and $n>M_t$, no $t$-query detector exists.
+
+First, $M_t\ge\csc^2(\pi/(2t))$. Put $a=\lceil t/2\rceil$ and $b'=\lfloor t/2\rfloor$. Write $T_j(\cos v)=\cos(jv)$, and set
+\[
+ A=\csc^2(\pi/(4a)),\qquad B=2\csc^2(\pi/(4b')).
+\]
+The product $T_a(1-2x/A)T_{b'}(1-2x/B)$ vanishes at 1 and 2 and is bounded by one in modulus up to $\min(A,B)$. Both lengths exceed or equal $\csc^2(\pi/(2t))$. For odd $t\ge5$ use $\sin(\pi/(4b'))\le [t/(t-1)]\sin(\pi/(2t))$ by concavity, with $t/(t-1)<\sqrt2$. For $t=3$, $B=4$.
+
+Let $p_*$ be the extremizer at $M_t$. For $t\ge3$ the penultimate contact lies at most at $M_t-1$. To see this, a real polynomial of degree at most $t$ bounded by one in modulus on $[-1,1]$ with value 1 at the right endpoint is at least $T_t(z)$ on $[\cos(\pi/t),1]$. Indeed, use Lagrange interpolation at $\cos(j\pi/t)$, $0\le j\le t$. On the open last interval before 1 the basis functions for $j\ge1$ have signs $(-1)^{j-1}$, so the alternating values of $T_t$ minimize the interpolant. After affine rescaling and choice of sign, the opposite extremal value must be at distance at least $M_t\sin^2(\pi/(2t))\ge1$.
+
+
+Use all $t-2$ interior contacts, followed by $n$ in place of $M_t$. At the interior contacts a putative detector polynomial $p$ has modulus at most one since they lie in $[1,n-1]$. At $n$ the same holds by \eqref{eq:lower}, whereas $|p_*(n)|>1$ with its last contact sign, since all roots are smaller than $M_t$. The polynomial
+\[
+                    \frac{p_*(x)-p(x)}{x(x-1)(x-2)}
+\]
+has degree at most $t-3$. Its values on those $t-1$ nodes alternate weakly in sign with a strict last sign. This is impossible, as its divided difference of order $t-2$ is zero but all nonzero summands have the same sign. For $t=2$ the two polynomials would coincide, already impossible at $n$. This proves the necessary length bound.
+
+\section{Constructing exact algorithms}\label{sec:detect}
+\subsection{An amplitude synthesis fact}
+
+Let $u$ be the unit uniform address state, $O_X$ the phase query, $z=1-2w/n$, $s=\sqrt{1-z^2}$ and $v_X=(O_Xu-zu)/s$ when $s>0$. Real vector polynomials $A,B$ of degrees at most $t,t-1$ with
+\[
+                \|A(z)\|^2+(1-z^2)\|B(z)\|^2=1
+\]
+can be synthesized as $u\otimes A(z)+v_X\otimes sB(z)$ in at most $t$ queries. The second term is zero at the endpoints. Here and below label spaces can be padded by zeros.
+
+Indeed one query reflects a selected pair of label directions, one on $u$ and the other on $v_X$, by the matrix with rows $(z,s)$ and $(s,-z)$. Basis changes controlled by the known projections onto $u$ and $u^\perp$ bring the two directions to a single active label. All other labels idle. The phase call preserves $\operatorname{span}(u,v_X)$, and the basis changes are then undone. This implementation never needs to prepare an unknown $v_X$.
+
+For $t>0$ the leading coefficients $A_t,B_{t-1}$ have equal norm and
+$A_t^\tr A_{t-1}=B_{t-1}^\tr B_{t-2}$, with missing coefficients zero. These follow by comparing the top two powers. If the common norm is nonzero, choose those unit directions and write $a,b_0$ for the corresponding scalar components. The reflection sends them to
+\[
+                z(a-zb_0)+b_0,\qquad s(a-zb_0).
+\]
+The top two terms cancel in $a-zb_0$. The other directions already have lower degree. This reduces both bounds by one, as does the case of zero leading coefficients. Iteration and reversal prove the claim, since a constant unit vector is free.
+
+\subsection{Detection at any length below the boundary}
+For integer $2\le n\le M=M_t$ take the extremizer $p$ at $M$. We have $|p(M)|=1$. The polynomial $(1-p(x)^2)/(x(M-x))$ is nonnegative for all real $x$, using the signs on the exterior rays. By pairing conjugate roots and splitting even real multiplicities it is a sum of two real polynomial squares, each polynomial of degree at most $t-1$. Apply synthesis with $z=1-2x/M$, bottom coordinate $p$, and upper polynomials from these squares scaled by $M/2$. The uniform initial state can be replaced by $\sqrt{n/M}\,u$ with the remaining amplitude on an idle address, realizing this $z$ at weight $x=w$. Zero stays in the bottom and the positive weights leave it, proving detection.
+
+\subsection{A polynomial certificate for returning an address}\label{sec:construct}
+Here we use the true length $n$ without fractional padding. Let $\Pi_X$ be the projection onto marked addresses, $\lambda=x/n$, and consider real polynomials $p,b$ of degree at most $t$ with
+\begin{equation}\label{eq:pb}
+    p(0)=1,\quad b(0)=0,\quad p(1)=p(2)=b(1)=b(2)=0.
+\end{equation}
+
+\begin{lemma}\label{lem:suff}
+If the polynomial
+\[
+               \frac{1-p^2-(1-\lambda)b^2}{\lambda}
+\]
+is nonnegative on the real line, then $S(n)\le t$.
+\end{lemma}
+\begin{proof}
+View the polynomials as functions of $\lambda$. Factor the displayed expression as $\|a\|^2$ by conjugate roots. Then $\deg a\le t$, and the squared norm of its degree-$t$ coefficient equals the square of the degree-$t$ coefficient of $b$. Choose a unit vector $v$ so $\deg(a-bv)\le t-1$ and an extra label $e$ orthogonal to their span. At $x=w$ the normalized state
+\[
+       u\otimes p e+(I-\Pi_X)u\otimes bv+\Pi_Xu\otimes a
+\]
+has synthesis polynomials $A=p e+bv+\lambda(a-bv)$ and $B=-(a-bv)/2$, since $\Pi_Xu=\lambda u-(s/2)v_X$. These meet the required degree bounds. At zero only the $e$ label remains. On the positive promise only the term supported on marked addresses remains.
+\end{proof}
+
+\paragraph{A fallback for $S(n)\le D(n)+1$.}
+Take the positive-root detector polynomial $q$ of degree $D(n)$ at its threshold, restricting it to the desired length. Then $[1-(1-\lambda)q^2]/\lambda$ is nonnegative on the whole real line, since $q(x)\ge1$ for $x<0$. Apply the same synthesis with $p=0$ and $b=q$, omitting the zero flag. On a positive input the measured address is always valid. The last call verifies it and handles the zero input, so this construction does not need the zero flag condition of Lemma~\ref{lem:suff}. This proves the upper bound also at the exceptional lengths.
+
+\section{Uniform estimates near a detection threshold}\label{sec:firstpeak}
+Fix an integer $t\ge129$ and put $M=M_t$, $n=M-0.93$. In this section and the next, $n$ may be real. We have $n\ge11028$ since $M_{128}\ge11029$ by Section~\ref{sec:finite}, and the thresholds increase. Write $d=gq$ for the minimizer at length $n$, $\rho=m_t(n)$, $s$ for its first contact strictly after 2 and $u_1<\cdots<u_{t-2}$ for its free roots.
+
+\begin{lemma}\label{lem:firstpeak}
+For all these budgets, $t/\sqrt n>1.202$, $\rho\ge1-5/n$ and $s>5.45$.
+\end{lemma}
+
+\begin{proof}
+Set $h_0=1.202$, $L=(t/h_0)^2$ and $x_j=L\sin^2(j\pi/(2t))$. We first exclude a degree-$t$ detector polynomial on $[0,L]$. Interpolate at $1,2,x_2,\ldots,x_t$ and evaluate at zero. As the prescribed values at $1,2$ vanish, the other absolute interpolation coefficients must sum to at least 1. Their sum is
+\[
+ \sum_{j=2}^t\frac{4\delta_j(x_j-x_1)}{x_1(x_j-1)(x_j-2)},
+ \qquad \delta_j=1\ (j<t),\quad\delta_t=1/2 .
+\]
+Indeed the nodes $x_1,\ldots,x_t$ have absolute coefficients $2\delta_j$, from the nodal polynomial $(x-L)T'_t(1-2x/L)$ and the Chebyshev equation. Replace $x_1$ by $1,2$ in the products. The logarithmic derivative of $T'_t$ at the endpoint gives
+$\sum_{j=1}^t\delta_j/x_j=(4t^2-1)/(6L)$.
+
+Define
+\[
+ C=\left(\frac{3.14160}{2h_0}\right)^2,\qquad
+ l_j=\left(\frac{3.14159j}{2h_0}\right)^2
+ \left(1-\frac{1}{6}\left(\frac{3.14160j}{258}\right)^2\right)^2 .
+\]
+Then $l_j\le x_j\le Cj^2$ for $1\le j\le6$ by the sine bounds. For $x\ge6$ the function $B(x)=x(x-l_1)/[(x-1)(x-2)]$ is positive and decreasing, as $1.70<l_1<1.71$. Thus an upper bound on the sum is
+\[
+ \frac{4}{l_1}\left[
+      \sum_{j=2}^5\frac{B(l_j)}{l_j}
+      +B(l_6)\left(\frac{2h_0^2}3-\sum_{j=1}^5\frac1{Cj^2}\right)
+                 \right]<0.994 .
+\]
+This contradiction proves $M<L$, in particular $t/\sqrt n>h_0$.
+
+Next, stretch only the free roots by considering $g(x)q(xn/M)$ on $[2,M]$. Up to 3 its modulus is strictly below one, by the location of the free roots and $|g|\le1$. From 3 onwards the ratio $g(x)/g(xn/M)$ is decreasing. Since $M\le n+1$, the ratio is bounded by
+\[
+ \frac{1}{(1-3/(2(n+1)))(1-3/(n+1))}<1+5/n.
+\]
+As $m_t(M)=1$, we get $\rho\ge1/(1+5/n)>1-5/n$. In particular, on $[\eta,n]$, where $\eta=0.002$, we have $|d|\le\rho$. Indeed $|d|\le 1-x/2\le0.999$ on $[\eta,2]$.
+
+We use the classical angular Bernstein inequality. If $f$ is a real trigonometric polynomial of degree at most $t$ with $|f|\le1$, then $\arccos f$ is $t$-Lipschitz. For completeness, first scale $f$ to have norm strictly below one. If $|f'|>t\sqrt{1-f^2}$ somewhere, compare with a shifted $\cos(t\theta+\alpha)$ agreeing there with the same derivative sign. The difference changes sign between each two consecutive extrema of the cosine. In the interval of agreement it crosses in the opposite direction at that point, requiring two more zeros there, impossible for a nonzero trigonometric polynomial of degree $t$. Integrate and take the scaling limit.
+
+Apply this inequality to $d(\eta+(n-\eta)\sin^2(\theta/2))/\rho$. Moving from $u_j$ to $n$ requires a change of $\pi/2$ to the next contact, then $t-2-j$ changes of $\pi$ between contacts. The angular distance available is $\pi-\theta_j$, where $u_j=\eta+(n-\eta)\sin^2(\theta_j/2)$. Thus
+\[
+ u_j\le \eta+(n-\eta)\sin^2\left(\frac{(j+3/2)\pi}{2t}\right)
+        \le U_j:=\eta+C(j+3/2)^2 .
+\]
+
+At $s$ put $b_j=s/(u_j-s)$. By $d'(s)=0$ and $d(s)=\rho$,
+\[
+ \sum_j b_j=F(s):=\frac{s}{s-1}+\frac{s}{s-2},\qquad
+           \frac{g(s)}{\rho}=\prod_j(1+b_j).
+\]
+Suppose $2<s\le5.45$. For $2\le j\le127$ set $B_j=s/(U_j-s)$ and $B_*=\sum_{j=2}^{127}B_j$. Reduce these $b_j$ to $B_j$ and all $b_j$ for $j>127$ to zero, moving the removed mass to $b_1$. As $b_1$ is largest, each transfer only decreases the product. Consequently
+\[
+        1\ge (1-5/11028)\frac{1+F(s)-B_*}{g(s)}
+                   \prod_{j=2}^{127}(1+B_j).
+\]
+But the right side is decreasing on $(2,5.45]$ and exceeds $1.02$ at $5.45$. Indeed $B_*<F$ there and hence throughout the interval, $1+F-B_*$ decreases, and the logarithmic derivative of the product divided by $g$ is $(B_*-F)/s<0$. The rational comparisons here and in the interpolation sum are checked by \texttt{constants.py}. This contradiction proves the lemma.
+\end{proof}
+
+\section{Turning one extra position into an address}
+\label{sec:one-position}
+
+We give a sufficient condition at a real length $n$. This section
+uses only the alternating peaks of a scalar detector. It produces a
+pair of polynomials directly, without finding the stationary nodes of
+the address problem.
+
+\begin{proposition}\label{prop:one-position}
+Let $n\ge11028$, $t\ge129$ and $t/\sqrt n\ge1.202$.
+Put $g(x)=(1-x)(1-x/2)$, $k=t-2$, and let $d=gQ$ be a detector
+polynomial of degree at most $t$ with $d(0)=1$. Suppose $|d|\le\rho$
+on $[2,n]$, with alternating values of magnitude $\rho\ge1-5/n$ at
+\[
+              5.45\le s=z_1<\cdots<z_k<z_{k+1}=n.
+\]
+Suppose also that some polynomial $D$ of degree at most $t$ has
+$D(0)=1$, $g\mid D$, and $|D|\le1$ on $[2,n+0.93]$.
+Then there exist polynomials $p,b$ of degree at most $t$, divisible
+by $g$, with $p(0)=1$, $b(0)=0$ and
+\[
+              \frac{1-p(x)^2-(1-x/n)b(x)^2}{x}\ge0
+                         \qquad(x\in\mathbb R).
+\]
+\end{proposition}
+
+\subsection{Interpolation gives the available margin}
+
+Since $Q$ has degree at most $k$, its alternating signs give exactly
+one simple root $u_i$ in each interval $(z_i,z_{i+1})$ and no other
+roots. In particular the first peak is positive. Define
+\[
+ J(x)=\prod_{i=1}^k(1-x/z_i),\qquad R(x)=g(x)J(x),\qquad
+ c_i=\frac{1}{g(z_i)}\prod_{\substack{1\le j\le k+1\\j\ne i}}
+                    \frac{z_j}{z_j-z_i}.
+\]
+For every $V$ of degree at most $t$ divisible by $g$, interpolation
+of $V/g$ gives $V(0)=\sum_i c_i V(z_i)$. Thus
+$\mu_i=c_i d(z_i)=\rho |c_i|$ are positive and sum to one.
+Write
+\[
+ A(x)=\frac{xg'(x)}{g(x)}=\frac{x}{x-1}+\frac{x}{x-2},
+ \qquad E=\sum_i\mu_i A(z_i).
+\]
+The first peak bound gives $A(z_i)\le A(5.45)<2.805$. Write $\tau=0.93$.
+
+Scale all nodes by $\gamma=1+\tau/n$. Interpolating $D/g$ at these
+scaled nodes leaves the Lagrange coefficients at zero unchanged.
+Since $g(\gamma z_i)/g(z_i)\ge 1+\tau A(z_i)/n$, it follows that
+\[
+ \rho\le\sum_i\mu_i\frac{g(z_i)}{g(\gamma z_i)}
+      \le 1-\sum_i\frac{\tau\mu_i A(z_i)}{n+\tau A(z_i)}
+      \le 1-\frac{\tau E}{n+3}.
+\]
+Consequently
+\begin{equation}\label{eq:slack-gain}
+     1-\rho^2\ge\frac{2\tau E}{n}\,
+           \frac{n}{n+3}\left(1-\frac{\tau E}{2(n+3)}\right)
+                  >0.929\,\frac{2E}{n}.
+\end{equation}
+
+A second use of interpolation, now for $V(x)=xg(x)Q'(x)$, yields
+a useful endpoint identity. At the internal peaks $d'(z_i)=0$,
+and $c_{k+1}=1/R(n)$. Hence
+\begin{equation}\label{eq:slack-endpoint}
+      0=\sum_i c_i \big(z_i d'(z_i)-A(z_i)d(z_i)\big)
+        =\frac{n d'(n)}{R(n)}-E .
+\end{equation}
+
+A sharper bound on $E$ follows from the derivative at zero. Put
+$a=-d'(0)=3/2+\sum_i1/u_i$ and let $r\in(1,2)$ be the remaining root of $d'$, so $d'(x)=-a(1-x/r)J(x)$. On $x>2$ one has $\log g(x)<0.39x$. Indeed the tangent to $\log g$ at $6.7$ has negative intercept and slope less than $0.39$. The negative intercept follows, for instance, by truncating the series for $\exp(6.7g'(6.7)/g(6.7))$ after degree ten, giving a value greater than $g(6.7)$. As $d(s)=\rho$,
+\[
+ \sum_i\frac1{u_i}\le \frac{\log g(s)-\log\rho}{s}
+ \le 0.39+\frac{5}{(n-5)s}<0.391 .
+\]
+Moreover,
+\[
+ \frac1{r-1}-\frac1{2-r}=\sum_i\frac1{u_i-r}
+      <\sum_i\frac1{u_i-s}=\frac{A(s)}s<0.515 .
+\]
+The left side decreases in $r$ and exceeds $0.515$ at $1.435$. Substitution in \eqref{eq:slack-endpoint} therefore gives
+\[
+       0<E=\frac{2a n(n-r)}{r(n-1)(n-2)}
+       <\frac{2(1.891)}{1.435}\cdot 1.0003<2.637 .
+\]
+
+\subsection{A lower bound on the endpoint derivative}
+
+Let $l=t-1$ and put
+\[
+ q(x)=\frac{(x-2)Q(x)}{(n-2)Q(n)},\qquad
+ B(x)=T_l\left(1-\left(1+\cos\frac{\pi}{2l}\right)
+                            \frac{n-x}{n-2}\right),
+\]
+where $T_l(\cos\theta)=\cos(l\theta)$. Both polynomials vanish at 2
+and equal one at $n$. At every internal peak $q(z_i)$ has sign
+$(-1)^{k+1-i}$ and absolute value $(n-1)/(z_i-1)>1$, while
+$|B(z_i)|\le1$. Interpolate $q-B$ at $2,z_1,\ldots,z_{k+1}$.
+The derivative at $n$ of the Lagrange basis polynomial for $z_i$,
+$i\le k$, has sign $(-1)^{k+1-i}$ by its product formula.
+Thus $q'(n)\ge B'(n)$, so
+\begin{equation}\label{eq:slack-slope}
+ \lambda:=\frac{d'(n)}{d(n)}=\frac{1}{n-1}+q'(n)
+   \ge\frac{2(t-1)^2}{n-2}\cos^2\frac{\pi}{4(t-1)}>2.844.
+\end{equation}
+The last inequality uses $(t-1)/t\ge128/129$, $t/\sqrt n\ge1.202$,
+and $\cos^2 u\ge1-u^2$.
+
+\subsection{A decreasing rational function}
+
+The double zeros at the internal peaks and the zero at $n$ give
+\[
+         \rho^2-d(x)^2=(n-x)J(x)^2 K(x),\qquad \deg K\le3.
+\]
+The polynomial $K$ interpolates the value and derivative of
+$\rho^2/[(n-x)J(x)^2]$ at 1 and 2. The latter function has a power
+series $\sum_{j\ge0}v_j(x-1)^j$ with positive coefficients and
+radius greater than one. Consequently
+\[
+ K(x)=v_0+v_1(x-1)+\left(\sum_{j\ge2}v_j\right)(x-1)^2
+              +\left(\sum_{j\ge3}(j-2)v_j\right)(x-1)^2(x-2).
+\]
+Indeed the displayed polynomial has the prescribed four Hermite data.
+Set $W(x)=n^2 K(x)/g(x)^2$ for $x>2$. The function $xW(x)$ is strictly
+decreasing there. Up to positive constants the four summands become
+\[
+ \frac{x}{(x-1)^2(x-2)^2},\qquad
+ \frac{x}{(x-1)(x-2)^2},\qquad
+ \frac{x}{(x-2)^2},\qquad
+ \frac{x}{x-2},
+\]
+each strictly decreasing. Differentiation at $n$ and
+\eqref{eq:slack-endpoint} now give
+\[
+  w:=W(n)=\frac{2n^2 d(n)d'(n)}{R(n)^2}
+         =\frac{2E^2}{\lambda}.
+\]
+By \eqref{eq:slack-slope} and the bound on $E$ we have $0<w<6$
+and $w<0.929\cdot2E$. Thus \eqref{eq:slack-gain} gives
+$\rho^2\le1-w/n$.
+
+\subsection{One square handles both sides of the endpoint}
+
+Choose
+\[
+          L=\frac{w}{1-w/n},\qquad
+          p=d,\qquad b=\sqrt{L/n}\,(R-d).
+\]
+These polynomials have the required degree, values at zero and
+prescribed zeros. For $x>2$ put $\xi=x/n$, $h=1-\xi$ and
+$P=p^2+h b^2$. Using
+$\rho^2=d^2+(h/n)W R^2$ and $(1+L/n)/L=1/w$, expansion gives
+\begin{equation}\label{eq:slack-square}
+ (1+L/n)\rho^2-P
+   =\frac{L}{n}\left[
+      \frac{(\xi d+hR)^2}{\xi}
+           +hR^2\left(\frac{W}{w}-\frac{1}{\xi}\right)\right].
+\end{equation}
+Since $xW(x)$ decreases, the factors $h$ and $W/w-1/\xi$
+have the same sign on either side of $n$. Therefore
+$P\le(1+L/n)\rho^2\le1$ on the entire ray $x>2$.
+
+For $x<0$, every root of $d$ is positive and $d(0)=1$, so
+$P\ge d^2\ge1$. On $[1,2]$ both $J,Q$ belong to $[0,1]$ and
+$|g|\le1/8$, so $P\le(1+L/n)/64<1$. On $[0,1]$, interlacing gives
+\[
+        (1-x/s)Q(x)\le J(x)\le Q(x)\le1 .
+\]
+For the first inequality compare each factor at $z_{i+1}$ with the
+one at $u_i$, and use $1-x/u_k\le1$. Thus $|R-d|\le x(1-x)/s$
+and $|d|\le1-x$, whence
+$P\le(1-x)^2(1+x^2)\le1$ since $L/n<1$.
+Continuity of the quotient supplies the value at zero.
+This proves Proposition~\ref{prop:one-position}.
+
+\section{A direct interpolation obstruction for arbitrary algorithms}
+\label{sec:direct-interpolation}
+
+Consider exact search on a list with $n\ge4$ positions and zero, one or
+two marks. A successful algorithm must report absence on the empty
+input and must otherwise return a marked position. Suppose it uses
+at most $t\ge3$ queries. We give a necessary inequality that can be
+checked using just $t-1$ real nodes and positive weights. No optimization
+over intermediate quantum states is needed.
+
+\subsection{The three polynomials and their terminal data}
+We use the harmonic coordinates of Section~\ref{sec:layers}. Here are the properties needed, including the
+extension to nodes outside the physical interval. All inner products
+are real after realification.
+
+There are vector polynomials $A,B,C$ of degrees at most $t,t-1,t-2$
+respectively satisfying the identity
+\begin{equation}\label{eq:int-energy}
+  1=\|A(x)\|^2+x(n-x)\|B(x)\|^2+
+      x(n-x)(x-1)(n-1-x)\|C(x)\|^2
+                    \qquad (x\in\mathbb R).
+\end{equation}
+In fact, start with a constant unit vector in layer zero. Extend the
+query action on each matched pair in layers $j,j+1$ by
+\[
+  (a,b)\ \longmapsto\
+  \frac{1}{m}\big((m-2r)a+2r(m-r)b,\;2a-(m-2r)b\big),
+      \qquad m=n-2j,\quad r=x-j,\quad j=0,1 .
+\]
+This polynomial action preserves $a^2+r(m-r)b^2$ by expansion.
+Successive layer weights in \eqref{eq:int-energy} differ by precisely
+the multiplier $r(m-r)$. Idle directions and input-independent gates
+preserve the identity as well. After $k$ calls the degree in layer $j$
+is at most $k-j$, by induction with a negative bound denoting zero.
+At $x=0,1$, the absent higher layers cannot affect the present layers,
+since at the relevant cut $r=0$. Thus the coordinates on the promised
+weights agree with the physical algorithm. For $x>n$ the identity is a
+polynomial equality, with no assertion that the extended query is unitary.
+
+\subsection{The exact output imposes correlations across weights}
+Use orthogonal output labels, placing any final measurement into a coherent register. Let $\chi_i$ be the final unit state at the singleton $\{i\}$, supported on label $i$. For $i\ne j$ let $\eta_{ij}$ be the component of the final state at $\{i,j\}$ on label $i$. The whole state is $\eta_{ij}+\eta_{ji}$. Define
+\[
+ m_i=\frac1{n-1}\sum_{j\ne i}\eta_{ij},\quad r_{ij}=\eta_{ij}-m_i,\quad
+ m=\frac1n\sum_i\|m_i\|^2,\quad h=\frac1n\sum_i\langle\chi_i,m_i\rangle .
+\]
+Then $h^2\le m$ and
+\[
+                 R=\frac{2}{n(n-1)}\sum_{i\ne j}\|r_{ij}\|^2=1-2m\ge0 .
+\]
+The seven terminal entries used in the certificate, in order, are
+\begin{align}
+ &\big(\langle A_0,A_1\rangle,\ \|A_1\|^2,\ \langle A_0,A_2\rangle,\
+     \langle A_1,A_2\rangle,\ \|A_2\|^2,\ \langle B_1,B_2\rangle,\ \|C\|^2\big)
+       \nonumber\\
+ &\hspace{17mm}=\left(0,\frac1n,0,\frac{2h}n,\frac{4m}n,
+                          \frac h n,\frac{R}{2(n-2)^2}\right).\label{eq:terminal}
+\end{align}
+Indeed $A_1=\sum_i\chi_i/n$, $A_2=2\sum_i m_i/n$, and the zero state has an orthogonal output label. With $\bar m=A_2/2$, the linear terms are
+\[
+         d_{1,i}=\chi_i-A_1,\qquad
+         d_{2,i}=m_i-\bar m+\frac{1}{n-2}\sum_{j\ne i}r_{ji}.
+\]
+The residual part has zero total and is orthogonal to $\chi_i$ at index $i$, giving the claimed cross product. The residual functions $r_{ij}+r_{ji}$ have mean zero and average squared norm $R$. Their linear projection has average squared norm $R/(n-2)$ by the formula for $d_{2,i}$ and orthogonality of label spaces in the sum over $j$. The remaining $R(n-3)/(n-2)$ belongs to layer two. Dividing by its norm multiplier $2(n-2)(n-3)$ proves the last entry.
+
+Write $A_i=A(i)$ and similarly for $B,C$. The terminal output conditions give
+\begin{align}
+ &\|A_0\|=1,\qquad A_0\perp A_1,A_2,\qquad
+ \|A_1\|^2=\|B_1\|^2=1/n, \nonumber\\
+ &\|A_2\|^2=4m_*/n,\qquad
+ \|B_2\|^2=\|A_2\|^2/4+\|C_2\|^2,\qquad
+ \|C_2\|^2=\frac{1-2m_*}{2(n-2)^2},\label{eq:int-terminal}\\
+ &\langle A_1,A_2\rangle=2\langle B_1,B_2\rangle,\qquad
+                 0\le m_*\le1/2.\nonumber
+\end{align}
+Here $m_*$ is the average squared norm of the mean output component
+for a fixed marked address, averaged over the other marked address.
+These relations follow from the terminal Gram entries in \eqref{eq:terminal} and \eqref{eq:int-energy} at $1,2$.
+In particular they impose no uniformity assumption on the choice of
+which marked address to return.
+
+\subsection{Interpolation with one negative coefficient}
+If real $d_i$ are nonzero with exactly one negative entry, and
+$D=\sum_i e_i^2/d_i<0$, then for vectors $v_i$ in a common real space,
+\begin{equation}\label{eq:int-reverse}
+           \sum_i d_i\|v_i\|^2\ \ge\
+                     \frac{\|\sum_i e_i v_i\|^2}{D}.
+\end{equation}
+Indeed, on $\sum_i e_i v_i=0$ the left side is nonnegative.
+Eliminate the term with $d_j<0$ and use Cauchy--Schwarz on the others,
+since $\sum_{i\ne j}e_i^2/d_i<e_j^2/|d_j|$. For a general vector list
+subtract $(e_i/d_i)(\sum_k e_k v_k)/D$ from each $v_i$ and expand.
+When all $d_i>0$ the usual Cauchy--Schwarz inequality gives the
+same display with positive $D$ if the $e_i$ are not all zero.
+
+Choose $2<z_1<\cdots<z_{t-2}<n<z_{t-1}$. Put
+\[
+ H(x)=\prod_i(1-x/z_i),\qquad
+ c_i=\frac{1}{g(z_i)}\prod_{j\ne i}\frac{z_j}{z_j-z_i},
+ \qquad a=\frac{2}{H(1)},\quad b=\frac{1}{H(2)}.
+\]
+Interpolation at $1,2,z_1,\ldots,z_{t-1}$ evaluated at zero gives
+\begin{equation}\label{eq:int-functional}
+ \sum_i c_i V(z_i)=V(0)-aV(1)+bV(2)
+                         \qquad(\deg V\le t).
+\end{equation}
+For arbitrary $y_i>0$ let
+\[
+    w_i=c_i^2/y_i,\quad Y=\sum_i y_i,\quad W=\sum_i w_i,
+    \qquad Z=-\sum_i\frac{y_i z_i}{n-z_i}.
+\]
+Require $Z\ge Y$, equivalently $\sum_i y_i/(n-z_i)\le0$.
+We admit either of two cases.
+\begin{itemize}
+\item If $z_{t-2}\le n-1$, set $\kappa=0$.
+\item If precisely one node lies in $(n-1,n)$ and all earlier nodes
+are strictly below $n-1$, require
+\[
+       T=\sum_i\frac{y_i z_i(z_i-1)}{(n-z_i)(n-1-z_i)}<0,
+                      \qquad \kappa=-Y/T .
+\]
+\end{itemize}
+
+\begin{theorem}\label{th:int-obstruction}
+For every such choice of nodes and weights, an exact $t$-query
+search algorithm requires
+\begin{equation}\label{eq:int-obstruction}
+  YW\ \ge\ 1+\frac{P Q}{P+Q}\rho^2-\frac{Q}{2},\qquad
+  \rho=\frac{a}{2b},\quad
+  P=\frac{4b^2}{n}(1-Y/Z),\quad
+  Q=\frac{4b^2}{(n-2)^2}(Y/Z+\kappa).
+\end{equation}
+In particular, a simpler necessary condition is
+\begin{equation}\label{eq:int-coarse}
+        YW+\frac{2b^2(1+\kappa)}{(n-2)^2}\ge1 .
+\end{equation}
+\end{theorem}
+\begin{proof}
+Sum \eqref{eq:int-energy} over the nodes with weights $w_i$ and
+multiply by $Y$. For layer zero, ordinary Cauchy--Schwarz
+and \eqref{eq:int-functional} with $V=A$ give a contribution at least
+\[
+              \|A_0-aA_1+bA_2\|^2=1+\|aA_1-bA_2\|^2.
+\]
+For the next layer, take $d_i=w_i z_i(n-z_i)$ and $e_i=c_i z_i$.
+Here $D=-Z$, with exactly one negative $d_i$.
+By \eqref{eq:int-reverse} and \eqref{eq:int-functional} with $V=xB$,
+the contribution is at least $-(Y/Z)\|aB_1-2bB_2\|^2$.
+For the last layer, all terms are nonnegative in the first node case.
+In the second case take
+\[
+    d_i=w_i z_i(n-z_i)(z_i-1)(n-1-z_i),\qquad e_i=c_i z_i(z_i-1).
+\]
+There is one negative $d_i$ and $D=T$. Use $V=x(x-1)C$ to obtain
+a contribution at least $-4b^2\kappa\|C_2\|^2$. This bound applies
+in both cases.
+
+By \eqref{eq:int-terminal},
+\[
+     \|aB_1-2bB_2\|^2=\|aA_1-bA_2\|^2+4b^2\|C_2\|^2 .
+\]
+Combining the layers, and using $Y/Z\le1$ and the reverse triangle
+inequality with $s=\sqrt{m_*}$, gives
+\begin{align*}
+ YW&\ge1+(1-Y/Z)\|aA_1-bA_2\|^2-4b^2(Y/Z+\kappa)\|C_2\|^2\\
+   &\ge1+P(s-\rho)^2+Q(s^2-1/2).
+\end{align*}
+Minimizing over all real $s$ proves \eqref{eq:int-obstruction}.
+Dropping the nonnegative term and replacing $Y/Z$ in $Q$ by one proves
+\eqref{eq:int-coarse}.
+\end{proof}
+
+\section{A separation whenever the real detection boundary is within half a position}
+\label{sec:half-position}
+
+Write $M=M_t$. We use the detection characterization and the fallback search algorithm established in Sections~\ref{sec:minimax} and~\ref{sec:detect}.
+
+\begin{theorem}\label{th:half-position}
+Suppose $t\ge129$ and $M_t\ge11029$. For every integer $n$ with
+\[
+                       0\le M_t-n\le\tfrac12
+\]
+we have $D(n)=t$ and $S(n)=t+1$.
+\end{theorem}
+
+This is a conditional statement about each budget separately.
+It does not assume a distribution of the fractional parts of $M_t$.
+
+\subsection{Detector geometry}
+Use the extremizer $q$ of Lemma~\ref{lem:alternate}. Choose the sign $q(M)=1$ and write
+\[
+  \rho_1=1,\quad \rho_2=2,\quad \rho_3<\cdots<\rho_t
+\]
+for the roots in increasing order. The derivative has the $t-2$
+interior contacts $x_1<\cdots<x_{t-2}$ and one root $r\in(1,2)$.
+The logarithmic derivative at $r$ gives
+\[
+ \frac1{r-1}=\frac1{2-r}+\sum_{j=3}^t\frac1{\rho_j-r},
+                         \qquad r<3/2.
+\]
+Write $D_0=|q'(0)|$, $L=q'(M)$, and $\alpha=M/t^2$. Markov's
+inequality gives $3/2\le D_0\le2/\alpha$, hence $\alpha\le4/3$.
+
+\paragraph{A cubic construction giving $\alpha\ge0.62$.}
+Let $k=\lfloor t/3\rfloor$, $B=5.76$, and
+\[
+ F(x)=B\sin^2\!\left(k\arcsin\sqrt{x/(Bk^2)}\right).
+\]
+This is a polynomial of degree $k$ by the Chebyshev identity, with
+values in $[0,B]$ on $[0,Bk^2]$. For $j=1,2$, write $\beta_j=F(j)$.
+Then
+\[
+ 0.943\le\beta_1\le1,\qquad 1.778\le\beta_2\le2 .
+\]
+For the lower bounds use $k\arcsin\sqrt{j/(Bk^2)}\ge\sqrt{j/B}$
+and $\sin u\ge u-u^3/6+u^5/120-u^7/5040$ on $[0,1]$.
+The angles are below one by $\arcsin v\le v/\sqrt{1-v^2}$.
+For the upper bounds use $|\sin(kv)|\le k|\sin v|$.
+
+The polynomial $(1-F/\beta_1)(1-F/\beta_2)(1-F/5.3)$ is feasible.
+For $0\le y=F(x)\le2\beta_1$ every factor has modulus at most one.
+On $2\beta_1<y\le2$ the first two have moduli below $1.13$ and
+$0.13$, respectively. For $2\le y\le B$ the product in modulus is
+at most the modulus of
+\[
+              f(y)=(1-y/0.943)(1-y/1.778)(1-y/5.3).
+\]
+This cubic increases on $[2,3]$ by its logarithmic
+derivative and is concave on $[3,5.3]$. Its tangent at $4.01$ is
+below $0.997$ at both ends of the latter interval. Beyond $5.3$
+its modulus increases to $|f(B)|<0.994$. These are rational
+inequalities. Consequently
+\[
+              \alpha\ge B(k/t)^2\ge 5.76(43/131)^2>0.62 .
+\]
+
+\paragraph{Endpoint phase and root spacing.}
+Counting zeros of $q^2-1$ yields a monic quadratic $R$ with
+\begin{equation}\label{eq:half-ode}
+          q(x)^2-1=\frac{x(x-M)R(x)}{t^2(x-r)^2}\,q'(x)^2.
+\end{equation}
+All real contacts have been accounted for. In fact $|q|<1$
+on $(0,2]$ by its product, it is strictly monotone between the
+successive critical points, and $|q|>1$ outside $[0,M]$.
+The two endpoint contacts are simple and the interior contacts
+double, so $R$ is strictly positive on the real line. The endpoint
+limits in \eqref{eq:half-ode} give
+\[
+ R(0)=\frac{2r^2}{\alpha D_0}<9,\qquad
+ R(M)=\frac{2(M-r)^2}{\alpha L}\ge(M-r)^2,
+\]
+the inequality following from Markov's bound $L\le2/\alpha$.
+Thus $R(x)-(x-r)^2$, an affine function nonnegative at $r,M$,
+is nonnegative throughout $[r,M]$. Also
+$(x-3)^2\le R(x)\le(x+3)^2$ for $x\ge3$, by writing $R$ as
+the product of two conjugate linear factors.
+
+On $[r,M]$ set
+\[
+ \phi(x)=\int_x^M \frac{t(u-r)}{\sqrt{u(M-u)R(u)}}\,du
+                   \le 2t\arcsin\sqrt{(M-x)/M}.
+\]
+Then $q(x)=\cos\phi(x)$, since the derivative of the angle in
+modulus agrees by \eqref{eq:half-ode} between consecutive critical
+points, with a continuous increase of the angle when moving left
+through a contact. In particular $\phi(x_{t-2})=\pi$, and hence
+\[
+           M-x_{t-2}\ge M\sin^2\frac{\pi}{2t}>1.52
+\]
+by $\alpha\ge0.62$, $t\ge129$ and $\sin u\ge u-u^3/6$.
+Also $\phi(\rho_j)=(t-j+1/2)\pi$ for $j\ge3$, giving
+\[
+             \rho_j\le M\sin^2\frac{(j-1/2)\pi}{2t}.
+\]
+It follows that
+\begin{align*}
+ D_0&=\sum_{j=1}^t\frac1{\rho_j}
+ \ge\frac32+\frac{4}{\pi^2\alpha}\sum_{j=3}^{t}\frac1{(j-1/2)^2}
+ >\frac32+\frac{0.18}{\alpha},\\
+ \Lambda&:=\frac{2D_0\sqrt{\alpha}}{r}>
+             2\sqrt{\alpha}+\frac{0.24}{\sqrt{\alpha}}>1.87 .
+\end{align*}
+For the sum keep terms $3,4,5$ and integrate $(s-1/2)^{-2}$
+from $6$ to $130$ for the remaining lower bound.
+
+\subsection{Moving the last contact past the endpoint}
+Fix $n=M-d$ with $0\le d\le1/2$. Retain the $t-2$ interior contacts
+and replace the final contact by $v=M+h$ with $h=0.8$.
+By the spacing bound, all retained contacts lie strictly below $n-1$.
+Use the notation of Theorem~\ref{th:int-obstruction}, with
+$z_i=x_i$ for $i<t-1$ and $z_{t-1}=v$.
+
+For a variable last node $u>x_{t-2}$ write $c(u)>0$ for the
+absolute value of its interpolation coefficient, and $p_i(u)>0$
+for the absolute values of the other coefficients. The derivative
+factorization gives
+\[
+  c(u)=\frac{2}{(u-1)(u-2)}\prod_i\frac{x_i}{u-x_i},
+  \qquad c(u)q'(u)=\frac{2D_0(u-r)}{r(u-1)(u-2)} .
+\]
+Combining this with \eqref{eq:half-ode}, we obtain
+\begin{equation}\label{eq:half-exact}
+ M c(u)\sqrt{|q(u)^2-1|}
+   =\Lambda\sqrt{|u-M|}\,E(u),\qquad
+ E(u)=\frac{\sqrt{MuR(u)}}{(u-1)(u-2)}.
+\end{equation}
+For $M-1/2\le u\le M+0.8$, using
+$u-3\le\sqrt{R(u)}\le u+3$ and $M\ge11029$ gives
+$0.999<E(u)<1.001$.
+
+Put $Q_v=q(v)$ and $J=\sqrt{Q_v^2-1}$. The formula for $R(M)$
+and $\alpha\le4/3$ give
+$L\ge(3/2)(M-1.5)^2/(M+3)^2>1.4$.
+Thus $Q_v\ge1+hL>2$ by expansion of the product of root factors
+at $M$. At $n$ the phase bound gives
+\[
+     0\le\phi(n)\le\frac{2\sqrt{d/\alpha}}{\sqrt{1-d/M}}<1.8,
+           \qquad q(n)\ge-0.24\sqrt{1-q(n)^2}.
+\]
+For the last inequality use $\cot(1.8)>-0.24$, for instance by
+the alternating Taylor bounds for sine and cosine through degrees
+seven and ten, respectively. It now follows from \eqref{eq:half-exact} that
+\begin{align}
+ 0.98 n c(v)J+v c(n)q(n)
+ &\ge \Lambda\big(0.98\cdot0.998\sqrt{0.8}
+                         -0.24\cdot1.002\sqrt{0.5}\big)
+     >1.31\ge v-n .\label{eq:half-margin}
+\end{align}
+
+The signs in interpolation of $q$ alternate, agreeing at the retained
+contacts after multiplying by $q(0)$. Hence
+$\sum_i p_i(u)=1-c(u)q(u)$ for $u=n,v$.
+Also $p_i(u)$ is proportional to $u/(u-x_i)$. Consequently
+\begin{align*}
+ \theta&:=\frac{v-n}{c(v)}\sum_i\frac{p_i(v)}{n-x_i}\\
+ &=\frac{1}{c(v)}\left(\frac vn\sum_i p_i(n)-\sum_i p_i(v)\right)
+    = Q_v+\frac{v-n-vc(n)q(n)}{n c(v)}
+    \le Q_v+0.98 J ,
+\end{align*}
+where the last inequality uses \eqref{eq:half-margin}.
+
+\subsection{Choosing the positive weights}
+For $0\le\lambda\le1$, let
+\[
+ f_i(\lambda)=\sqrt{1+\lambda\frac{v-n}{n-z_i}},\qquad
+ s(\lambda)=\sum_{i=1}^{t-1}|c_i|f_i(\lambda).
+\]
+Choose a maximizer $\lambda_*$, which is strictly below one since
+the derivative of the last term tends to $-\infty$ there.
+Set $y_i=|c_i|/f_i(\lambda_*)$. The derivative condition gives
+$\sum_i y_i/(n-z_i)\le0$, with equality if $\lambda_*>0$.
+Thus $Z\ge Y$ and
+\[
+     W=\sum_i y_i f_i(\lambda_*)^2=Y=s(\lambda_*).
+\]
+Using $\sqrt{1+u}\le1+u/2$ on the interior terms and retaining
+the exact exterior term gives, with $U=Q_v+0.98J>1$,
+\[
+ s(\lambda)
+ \le 1-c(v)Q_v+c(v)\left(\frac{U\lambda}{2}
+                                  +\sqrt{1-\lambda}\right)
+ \le 1-c(v)\left(Q_v-\frac{U+U^{-1}}2\right).
+\]
+The last bound follows by maximizing the scalar expression in
+parentheses. Since $Q_v^2-J^2=1$ and $Q_v>2$, we have
+\[
+ 1-s(\lambda_*)\ge
+        \frac{1-0.98^2}{2}\,c(v)J\,\frac{J}{U}
+            >\frac{0.014}{M},
+\]
+using $J/U>0.45$ and $Mc(v)J\ge1.87\sqrt{0.8}\cdot0.999$.
+
+To control the error in \eqref{eq:int-coarse}, set
+$V(x)=\prod_{j=3}^t(1-x/\rho_j)$. The first contact $x_1$ is at least 3, since $1=g(x_1)V(x_1)$ and $0<V(x_1)\le1$. On $[0,x_1]$ the logarithm of $V$ is concave. The estimate $\log g(x)<0.39x$ from Section~\ref{sec:one-position} gives
+\[
+     V(2)\ge V(x_1)^{2/x_1}
+           =g(x_1)^{-2/x_1}>\exp(-0.78).
+\]
+For $2\le i\le t-2$ we have $x_i>\rho_{i+1}$ by interlacing. The extra last factor of $V(2)$ is at most one. Consequently
+\[
+ H(2)=(1-2/v)\prod_{i=1}^{t-2}(1-2/x_i)
+       \ge (1-2/v)(1-2/x_1)V(2).
+\]
+Thus $b<3\exp(0.78)/(1-2/11029)<7$, using
+$\exp(0.78)\le(1-0.078)^{-10}$. Since $\kappa=0$,
+\[
+          YW+\frac{2b^2}{(n-2)^2}
+      \le s(\lambda_*)+\frac{98}{(M-2.5)^2}<1 .
+\]
+This contradicts \eqref{eq:int-coarse} for every exact $t$-query
+search algorithm. We have $D(n)\le t<S(n)\le D(n)+1$, proving
+Theorem~\ref{th:half-position}.
+
+\section{Finite certificates and completion of the proof}\label{sec:finite}
+For $2\le t\le128$ let $N_t=\lfloor M_t\rfloor$. The table below lists the computed thresholds and includes $N_1=1$ for indexing. The final length $N_t$ can be searched in $t$ queries precisely for the following budgets in this finite range.
+\[
+ \mathcal E=\{2,25,35,37,41,43,58,62,70,75,78,85,91,114,122\}.
+\]
+Put $U_t=N_t-1_{t\notin\mathcal E}$. For $t\ge3$ our upper certificates establish $S(U_t)\le t$. All smaller lengths follow by padding. Every remaining endpoint is ruled out by Theorem~\ref{th:int-obstruction}.
+
+\begin{table}[ht]
+\centering\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Budget $t$ & \multicolumn{8}{c}{Last length $N_t$ in increasing order of $t$}\\
+\midrule
+$1$--$8$ & 1 & 3 & 6 & 11 & 17 & 24 & 33 & 43 \\
+$9$--$16$ & 54 & 67 & 81 & 97 & 114 & 132 & 151 & 172 \\
+$17$--$24$ & 194 & 218 & 243 & 269 & 297 & 326 & 356 & 388 \\
+$25$--$32$ & 420 & 455 & 491 & 528 & 566 & 606 & 647 & 689 \\
+$33$--$40$ & 733 & 778 & 824 & 872 & 921 & 972 & 1024 & 1077 \\
+$41$--$48$ & 1131 & 1187 & 1244 & 1303 & 1363 & 1424 & 1487 & 1551 \\
+$49$--$56$ & 1616 & 1683 & 1751 & 1820 & 1891 & 1963 & 2036 & 2111 \\
+$57$--$64$ & 2187 & 2264 & 2343 & 2423 & 2505 & 2587 & 2672 & 2757 \\
+$65$--$72$ & 2844 & 2932 & 3022 & 3113 & 3205 & 3298 & 3393 & 3490 \\
+$73$--$80$ & 3587 & 3686 & 3786 & 3888 & 3991 & 4095 & 4201 & 4308 \\
+$81$--$88$ & 4417 & 4526 & 4637 & 4750 & 4863 & 4979 & 5095 & 5213 \\
+$89$--$96$ & 5332 & 5453 & 5574 & 5698 & 5822 & 5948 & 6075 & 6204 \\
+$97$--$104$ & 6334 & 6465 & 6598 & 6732 & 6867 & 7004 & 7142 & 7281 \\
+$105$--$112$ & 7422 & 7564 & 7707 & 7852 & 7998 & 8145 & 8294 & 8444 \\
+$113$--$120$ & 8596 & 8748 & 8903 & 9058 & 9215 & 9373 & 9533 & 9694 \\
+$121$--$128$ & 9856 & 10019 & 10184 & 10351 & 10518 & 10687 & 10858 & 11029 \\
+\bottomrule
+\end{tabular}
+\caption{Detection thresholds. The auxiliary $N_1=1$ is included for indexing. Each row gives eight consecutive thresholds.}\label{tab:thresholds}
+\end{table}
+
+\subsection{The certificates for $N_t$}
+Write $g(x)=(1-x)(1-x/2)$. At $n=N_t$ the data in \texttt{detection.json} give a polynomial $p=\prod_{j=1}^t(1-x/r_j)$ with $r_1=1,r_2=2$ and increasing positive roots below $n$. It satisfies $|p|\le1$ on $[0,n]$. Indeed the bound on $[0,2]$ follows factor by factor. On each remaining gap after 2, including the last interval up to $n$, put $F=p^2$. Its logarithm is concave between zeros. At a supplied test point $a$ with $F(a)>0$ put $h=\max_x F'(a)(x-a)$ over that closed interval. It suffices to take the endpoints. The integer checks in \texttt{detection.py} establish $h<F(a)$ and
+\[
+          F(x)\le F(a)e^{h/F(a)}
+                   \le\frac{F(a)^2}{F(a)-h}\le1 .
+\]
+The last test uses the nonzero endpoint $a=n$.
+
+At $n=N_t+1$ use the $t-1$ distinct nodes $z_i$ supplied in the same file, all in $(2,n-1]$ except the final node $n$. If a detector with $t$ calls existed, apply \eqref{eq:lower} and interpolate $p/g$ at these nodes. Necessarily
+\[
+   1\le \sum_i \frac{1}{g(z_i)}\prod_{j\ne i}\frac{z_j}{|z_i-z_j|}.
+\]
+The verifier upper rounds every summand in units of $10^{-22}$ and obtains a sum strictly below one for each $2\le t\le128$. This proves the thresholds, including $11029\le M_{128}<11030$.
+
+\subsection{The 126 positive witnesses}
+At $n=U_t$ for each $3\le t\le128$, the file \texttt{contacts.json} specifies $t-1$ distinct nodes $z_i>2$, real rational coefficients $\alpha_i,\beta_i$ with $\sum\alpha_i=1$, $\sum\beta_i=0$, and a rational $r\in(0,1)$. Define
+\[
+ H(x)=\prod_i(1-x/z_i),\qquad
+ (p(x),b(x))=g(x)H(x)\sum_i\frac{(\alpha_i,\beta_i)}{1-x/z_i}.
+\]
+After cancellation these are polynomials of degree at most $t$ satisfying \eqref{eq:pb}. To check Lemma~\ref{lem:suff} consider the rational function
+\begin{equation}\label{eq:partial}
+ J(x)=\frac{r-p^2-(1-x/n)b^2}{xH^2}+\frac{1-r}{x}
+     =a(x-1)^2+d(x-1)+c+
+           \sum_i\left(\frac{A_i}{(x-z_i)^2}+\frac{C_i}{x-z_i}\right).
+\end{equation}
+The apparent pole at zero is removable and the polynomial part has degree at most two by counting degrees. The quantity whose sign is needed, away from the poles and zero, is
+\[
+ \frac{1-p^2-(1-x/n)b^2}{xH^2}
+      = J(x)+(1-r)\frac{H(x)^{-2}-1}{x}.
+\]
+For $x<0$ or $0<x\le1$ the correction is nonnegative, by the locations of the nodes. For $x>1$ it is at least $-(1-r)$. Thus it suffices to show $J(x)>1-r$ off the poles. Continuity then supplies the required nonnegativity of the polynomial at the omitted points.
+
+\paragraph{Exact identities used by the checker.}
+For each index put $z=z_i$, $h=1-z/n$, $\alpha=\alpha_i$, $\beta=\beta_i$ and
+\[
+ \ell=\prod_{j\ne i}\frac{z_j}{z_j-z},\quad
+ L=\sum_{j\ne i}\frac1{z-z_j},\quad
+ (S,T)=\sum_{j\ne i}\frac{z_j(\alpha_j,\beta_j)}{z_j-z},\quad
+ q=\alpha^2+h\beta^2 .
+\]
+The principal part obtained by expansion at $z$ is
+\begin{align*}
+ A_i&=z\big(r\ell^2-g(z)^2 q\big),\\
+ C_i&=-A_i/z-2zr\ell^2 L-zg(z)^2
+          \left[2\Big(\frac1{z-1}+\frac1{z-2}\Big)q-\frac{\beta^2}n\right]\\
+    &\hspace{18mm}+2g(z)^2(\alpha S+h\beta T).
+\end{align*}
+Subtract these principal parts from $J$ and evaluate the result at 1 and 2 and its derivative at 1. This determines $c,a+d+c,d$. For those evaluations one may replace $J$ by $r/(xH^2)+(1-r)/x$ before subtracting the principal parts, since $p^2$ and $b^2$ have double zeros at 1 and 2.
+
+
+\paragraph{Global check.}
+All $A_i$ and $a$ are positive in the verified instances. Each pole pair contributes at least $-C_i^2/(4A_i)$ by completing the square. For $x\le64$ use the distance bound $-|C_i|/(z_i-64)$ when $z_i>128$, and bound the quadratic below by $c-d^2/(4a)$. For $x\ge64$ use the square bounds and the value of the quadratic at 64, checking its derivative there is positive. Both lower bounds exceed $1-r$. The program \texttt{contacts.py} uses outward rounded intervals with denominator $2^{192}$ and checks denominators exclude zero. Thus the inequality holds on the whole real line, including the exterior rays. This proves $S(U_t)\le t$.
+
+\subsection{All 112 obstructions by interpolation}
+For $t=3$, $n=6$, take $z=(5,10)$ and $y=(1,5)$.
+Then $Y=6$, $Z=15/2$, $W=721/6480$, $\rho=2/3$,
+$P=125/216$, and $Q=125/144$. The right side of
+\eqref{eq:int-obstruction} exceeds $YW$ by exactly $683/12960$.
+
+For the other 111 pairs use the node lists in the
+\texttt{restrict} records of \texttt{contacts.json}. Each has precisely one node in $(n-1,n)$. The program
+\texttt{check.py} constructs positive rational weights, checks $Z\ge Y$
+and $T<0$, and proves a strict violation of \eqref{eq:int-coarse}.
+For each interior node, round
+$|c_i|/\sqrt{1+u/(n-z_i)}$ down to a multiple of $10^{-40}$
+using integer square root, where $u$ is the supplied scaled parameter.
+Round each interior $y_i/(n-z_i)$ upwards on the same grid. Multiply
+their sum by $z_{t-1}-n$ and round upwards to obtain $y_{t-1}$.
+This enforces $Z\ge Y$ exactly. Upper bounds for $W,T$ are obtained
+by rounding their individual terms upwards. An upper bound for $b$
+is obtained directly from its product. For negative $T$, an upper
+bound on $T$ that remains negative gives an upper bound on $\kappa$.
+All final comparisons are rational.
+
+Thus the same 112 exclusions formerly certified by successive quadratic
+forms follow from terminal interpolation alone. This argument needs
+neither the intermediate potential data nor a semidefinite solver.
+It supplies a necessary condition for arbitrary budgets and lengths.
+The numerical verification here concerns only the indicated finite list.
+
+\subsection{The two smallest lengths}\label{sec:end}
+At length two query both bits. At length three use active address basis vectors $e_i$, their uniform superposition $u$, an idle unit vector $h$ and an idle copy of the subspace $u^\perp$. Put $r_i=e_i-u/\sqrt3$, with $r'_i$ the corresponding copy. Start in $\sqrt3\,u/2+h/2$. Make a phase call, fix $u,h$ and apply the isometry
+\[
+                    r_i\longmapsto -r_i/2+\sqrt3\,r'_i/2
+\]
+on the active centered subspace, then make a second phase call. At zero the initial state is unchanged. At singleton $i$ and at the pair missing $i$ the respective final states are
+\[
+          -e_i/2+h/2-\sqrt3\,r'_i/2,\qquad
+          -e_i/2+h/2+\sqrt3\,r'_i/2 .
+\]
+Each set of three is orthonormal and orthogonal to the zero state. The cross inner product for singleton $i$ and pair missing $j$ is $1/2$ if $i\ne j$ and zero otherwise. These are the Gram entries of the target states
+\[
+       \frac1{\sqrt2}\sum_{j\ne i}|i,j\rangle,\qquad
+       \frac1{\sqrt2}\sum_{i\ne j}|i,j\rangle,
+\]
+with an extra orthogonal zero flag. Equality of the Gram matrices gives a fixed isometry on their spans by linearity and norm preservation. Extend it to a unitary after padding. The first output register is always marked on positive inputs. The 49 entries are checked by \texttt{three.py}.
+
+\subsection{Proof of Theorem~\ref{th:main}}
+The two small lengths, the 126 address constructions and the 112 obstructions establish the finite classification by monotonicity and the fallback algorithm. For all $t\le128$, $D(n+1)\le t$ implies $n+1\le N_t$, so $n\le U_t$ and $S(n)\le t$.
+
+For $t\ge129$ apply Lemma~\ref{lem:firstpeak} and Proposition~\ref{prop:one-position} at the real length $m=M_t-0.93$. The extremizer at $M_t$ supplies the required longer detector. For any integer $n\le m$ the same polynomials work, since
+\[
+ \frac{1-p^2-(1-x/n)b^2}{x}
+ =\frac{1-p^2-(1-x/m)b^2}{x}
+      +\left(\frac1n-\frac1m\right)b^2 .
+\]
+Lemma~\ref{lem:suff} now gives $S(n)\le t$. This includes every budget $t$ with $D(n+1)\le t$. The other large-budget implication is Theorem~\ref{th:half-position}. Together with detection and the fallback algorithm this proves Theorem~\ref{th:main}.\qed
+
+\subsection{Seven further budgets and the unresolved interval}\label{sec:examples}
+Theorem~\ref{th:main} has real thresholds. We illustrate its use by enclosing seven of them between rational numbers $\ell\le M_t<u$ and applying the theorem to $n=\lfloor M_t\rfloor$. The final column identifies the argument for the endpoint. Every smaller length in the same budget satisfies $S=D$ by the main theorem.
+\begin{center}\small
+\begin{tabular}{rrrrrl}
+\toprule
+$t$ & $\ell$ & $u$ & $n$ & $S(n)$ & Endpoint argument\\
+\midrule
+129 & 11202.675 & 11202.678 & 11202 & 130 & Interpolation\\
+130 & 11377.029 & 11377.032 & 11377 & 131 & Half-position bound\\
+131 & 11552.730 & 11552.733 & 11552 & 132 & Interpolation\\
+132 & 11729.777 & 11729.780 & 11729 & 133 & Interpolation\\
+133 & 11908.170 & 11908.173 & 11908 & 134 & Half-position bound\\
+134 & 12087.909 & 12087.912 & 12087 & 134 & Amplitude construction\\
+135 & 12268.995 & 12268.998 & 12268 & 135 & Uniform upper bound\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The script \texttt{examples.py} checks the lower endpoint by a feasible polynomial and the upper endpoint by interpolation at real nodes as in Section~\ref{sec:finite}. For the latter test use the continuous condition \eqref{eq:real} at length $u$. The input file \texttt{new\_examples.json} records $\ell,u$ in thousandths. The scales for roots and nodes are $10^{12}$ in the detection check and $10^{16}$ for address certificates. The amplitude coefficients have denominator $10^{30}$.
+
+At budgets 129 and 134 the real boundaries both have fractional parts strictly between $0.5$ and $0.93$, yet the address costs behave differently. We resolve the first by \eqref{eq:int-coarse} and the second by Lemma~\ref{lem:suff} with the partial fraction check. All seven budgets combined add 1239 lengths and five gaps, yielding the counts on the first page.
+
+\paragraph{Reproducibility and scope.}
+Run \texttt{python verify.py} from the extracted directory. The software checks the finite certificates and the rational comparisons used in the proof. The analytic derivations require separate review. All bounds concern the exact oracle model with arbitrary input-independent gates. They do not measure hardware performance or gate complexity. The optional appendix characterizes the two-polynomial construction used above and is independent of the proof of the main theorem.
+
+\appendix
+
+\section{A minimax formula for the two-polynomial construction}
+\label{sec:addressminimax}
+
+Fix a real length $n>2$ and an integer $t\ge3$. Put $m=t-1$ and
+$g(x)=(1-x)(1-x/2)$. Consider pairs of real polynomials $p,b$ of
+degree at most $t$ such that
+\begin{equation}\label{eq:mmnorm}
+ g\mid p,\qquad g\mid b,\qquad p(0)=1,\qquad b(0)=0.
+\end{equation}
+Write $P(x)=p(x)^2+(1-x/n)b(x)^2$. The construction asks whether
+\begin{equation}\label{eq:mmglobal}
+                  \frac{1-P(x)}{x}\ge0\qquad (x\in\mathbb R),
+\end{equation}
+with the polynomial value at zero. At integer $n$, a positive answer
+gives an exact $t$-query search with an absence report by the synthesis
+argument in Lemma~\ref{lem:suff}.
+The equivalence below concerns this construction. No converse for
+arbitrary search algorithms is assumed.
+
+Take ordered nodes and an auxiliary variable in the domain
+\[
+  2<z_1<\cdots<z_{m-1}<n<z_m,\qquad
+  0\le\ell\le a:=z_m-n.
+\]
+For these parameters set
+\begin{align*}
+ c_i&=\frac{1}{g(z_i)}\prod_{j\ne i}\frac{z_j}{z_j-z_i},
+ & f_i&=\sqrt{1+\frac{\ell}{n-z_i}},\\
+ s(z,\ell)&=\sum_i |c_i|f_i,
+ & M(z)&=\max_{0\le\ell\le a}s(z,\ell).
+\end{align*}
+
+\begin{theorem}\label{th:addressminimax}
+There is a unique interior critical point of $s$ in all $m+1$
+variables. It realizes $\sigma=\min_z M(z)>0$, and
+\begin{equation}\label{eq:mmvalue}
+       \min_{p,b\ {\rm satisfying}\ \eqref{eq:mmnorm}}\ 
+       \sup_{x\ge2}P(x)=\frac{1}{\sigma^2}.
+\end{equation}
+A pair satisfying both \eqref{eq:mmnorm} and \eqref{eq:mmglobal}
+exists if and only if $\sigma\ge1$. In that case the pair constructed
+below from the critical point works on the whole real line.
+\end{theorem}
+
+\subsection{Existence of a critical point}
+
+The function $s$ is strictly concave in $\ell$ and the last summand
+has derivative tending to $-\infty$ as $\ell$ increases to $a$.
+The maximizing $\ell$ is unique and lies in $[0,a)$. Continuity of
+$M$ and of this maximizer follows by writing $\ell=a\theta$ with
+$0\le\theta\le1$ and using compactness and uniqueness.
+
+A minimizing sequence cannot have $z_m\to\infty$. Indeed
+$|c_1|\ge1/g(n)$ and the first summand at $\ell=a/2$ then diverges.
+With bounded nodes, a collision of two nodes or $z_1\to2$ forces
+$s(z,0)\to\infty$. If $z_{m-1}\to n$ while $a$ stays bounded away
+from zero, use the penultimate summand at $\ell=a/2$ instead.
+Thus after passing to a subsequence, the only possible boundary
+limit has $a=0$ and all other nodes strictly ordered in $(2,n)$.
+There $M$ extends continuously by $s(z,0)$. Near that limit
+$\partial_\ell s(z,0)<0$ since the last contribution is
+$-|c_m|/(2a)$ and the others stay bounded. Consequently $M=s(z,0)$
+there. Increasing $z_m$ slightly strictly decreases every $|c_i|$,
+so this boundary limit cannot realize the infimum.
+
+At an interior minimizer of $M$, the maximizing $\ell$ cannot be zero.
+Indeed the derivative of $M$ with respect to $z_m$ would then be
+$\partial_{z_m}s(z,0)<0$. To justify this differentiation, compare
+the change in the maximum with changes at the two respective optimizers
+before and after perturbation, using the fixed interval for $\theta$.
+Both difference quotients converge to the same partial derivative by
+continuity of the optimizer and smoothness near it. Since the optimizer
+is interior, $\partial_\ell s=0$, and the same argument in every
+node coordinate yields $\partial_{z_i}s=0$.
+
+\subsection{A lower bound at any choice of nodes}
+
+For each fixed $z$, take its maximizing $\ell$. Define
+\[
+  h_i=1-z_i/n,\qquad y_i=|c_i|/f_i,\qquad w_i=c_i^2/y_i.
+\]
+The sign of $\partial_\ell s$ at the maximum gives
+\[
+  \sum_i y_i/h_i\le0,\qquad
+  \ell\sum_i y_i/h_i=0,\qquad
+  \sum_i y_i=\sum_i w_i=M(z).
+\]
+The last equality follows by summing $w_i=y_i f_i^2$.
+Interpolation of $p/g$ and $b/g$, of degree at most $m-1$, gives
+$\sum_i c_i p(z_i)=1$ and $\sum_i c_i b(z_i)=0$. Since only $h_m$
+is negative,
+\[
+  c_m^2 b(z_m)^2
+  \le \left(\sum_{i<m}y_i/h_i\right)
+       \left(\sum_{i<m}w_i h_i b(z_i)^2\right)
+  \le \frac{y_m}{-h_m}\sum_{i<m}w_i h_i b(z_i)^2.
+\]
+Thus $\sum_i w_i h_i b(z_i)^2\ge0$. By Cauchy--Schwarz,
+\begin{equation}\label{eq:mmdual}
+   1\le M(z)\sum_i w_i p(z_i)^2
+      \le M(z)\sum_i w_i P(z_i)
+      \le M(z)^2\max_i P(z_i).
+\end{equation}
+
+\subsection{A double contact at every stationary node}
+
+Now let $(z,\ell)$ be any interior critical point and put $s=s(z,\ell)$.
+The strict concavity makes this $\ell$ the maximizer at $z$. Define
+\[
+ H(x)=\prod_i(1-x/z_i),\qquad
+ \alpha_i=\frac{|c_i|}{s f_i},\qquad
+ \beta_i=\frac{\sqrt{n\ell}}{n-z_i}\alpha_i,\qquad
+ (p,b)=g(x)H(x)\sum_i\frac{(\alpha_i,\beta_i)}{1-x/z_i}.
+\]
+The sums of the $\alpha_i$ and $\beta_i$ are $1$ and $0$, respectively,
+by $\partial_\ell s=0$. These are polynomials satisfying
+\eqref{eq:mmnorm}. Write $\epsilon_i=\operatorname{sgn}c_i$ and
+$f(x)=\sqrt{1+\ell/(n-x)}$ in neighborhoods of the nodes. Then
+\[
+ p(z_i)=\frac{\epsilon_i}{sf_i},\qquad
+ b(z_i)=\frac{\sqrt{n\ell}}{n-z_i}p(z_i),\qquad
+ q(z_i)=\epsilon_i f_i,\qquad
+ q=s\big(p+\sqrt{\ell/n}\,b\big).
+\]
+In particular $P(z_i)=1/s^2$.
+
+To see the derivative condition, hold the polynomial $q$ fixed while
+varying the nodes in the interpolation identity
+$q(0)=\sum_j c_j q(z_j)$. Differentiate in $z_i$ and subtract the result
+from $\partial_{z_i}s=0$ at the critical point. The derivatives of the
+interpolation coefficients cancel, so $q'(z_i)=\epsilon_i f'(z_i)$.
+Consequently
+\[
+ s^2P'(z_i)=\frac{2\epsilon_i q'(z_i)}{f_i}
+             -\frac{\ell}{(n-z_i)^2 f_i^2}=0 .
+\]
+Counting degrees gives the exact identity
+\begin{equation}\label{eq:mmcubic}
+                   1-s^2P(x)=H(x)^2 L(x),\qquad \deg L\le3.
+\end{equation}
+Since $P$ vanishes to order at least two at 1 and 2, the cubic $L$
+interpolates both the value and derivative of $H^{-2}$ there.
+
+\subsection{The sign of the cubic and uniqueness}
+
+Write $H(1+u)^{-2}=\sum_{j\ge0}d_j u^j$. The coefficients are positive
+and the radius of convergence is $z_1-1>1$. Hermite interpolation gives
+\begin{align*}
+ L(1+u)&=d_0+d_1u+Ju^2+Ku^2(u-1),\\
+ J&=\sum_{j\ge2}d_j,\qquad K=\sum_{j\ge3}(j-2)d_j .
+\end{align*}
+In particular $L(x)>0$ for $x\ge2$, so $P(x)\le1/s^2$ there with
+equality precisely at the nodes. Applying \eqref{eq:mmdual} to this
+pair and any other nodes $z'$ gives $s\le M(z')$. Equality requires
+every $z'_i$ to be a contact, because all weights in
+\eqref{eq:mmdual} are strictly positive. Ordering forces $z'=z$.
+This proves uniqueness of the node minimizer and of the critical point,
+and establishes \eqref{eq:mmvalue}. It also proves the necessity of
+$\sigma\ge1$ for \eqref{eq:mmglobal}.
+
+It remains to check $x<2$ when $s=\sigma\ge1$. Put $\delta=s^2-1$.
+By \eqref{eq:mmcubic}, $L(0)=-\delta$, so for $0\le u\le1$,
+\[
+ L(1+u)=d_0(1-u^2)+d_1(u+u^2)+K(u^2+u^3)-\delta u^2
+          \ge-\delta .
+\]
+For $u\le0$ the cubic is increasing. Indeed,
+$J-K=d_2-\sum_{j\ge4}(j-3)d_j\le d_2$. If $J-K\le0$ this is
+immediate from $L'(1+u)=d_1+2(J-K)u+3Ku^2$. Otherwise use
+$d_2^2\le (3/2)d_1d_3<3d_1K$, so this derivative has negative
+discriminant. For the moment inequality just used, let $V$ be the
+sum of two independent exponential variables of rate $z_i-1$ for
+each $i$, all variables independent. Then
+$H(1+u)^{-2}=d_0\mathbb E e^{uV}$. Apply Cauchy--Schwarz to
+$(\mathbb E V^2)^2\le\mathbb E V\,\mathbb E V^3$.
+
+We have proved $L(x)\ge-\delta$ on $[0,2]$. There $0\le H(x)^2\le1$,
+so \eqref{eq:mmcubic} implies $P(x)\le1$. For $x<0$, each product
+$g(x)\prod_{j\ne i}(1-x/z_j)$ is at least one. Their convex combination
+$p(x)$ is therefore at least one, giving $P(x)\ge1$. Continuity fills
+in the quotient at zero. This proves sufficiency and completes the
+proof of Theorem~\ref{th:addressminimax}.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{bbht} M. Boyer, G. Brassard, P. H{\o}yer and A. Tapp.
+\emph{Tight bounds on quantum searching}. \arx{quant-ph/9605034}.
+\bibitem{he} X. He, X. Sun, G. Yang and P. Yuan.
+\emph{Exact quantum query complexity of weight decision problems via Chebyshev polynomials}. \arx{1801.05717}.
+\bibitem{xu} G. Xu, M. Liu, M. Wu and H. Zhang.
+\emph{Distribution of symmetric partial Boolean functions by query complexity and real degree}. \arx{2611.38909}.
+\bibitem{barnum} H. N. Barnum.
+\emph{Semidefinite programming characterization and spectral adversary method for quantum complexity with noncommuting unitary queries}. \arx{quant-ph/0703141}.
+\bibitem{mjm} A. Montanaro, R. Jozsa and G. Mitchison.
+\emph{On exact quantum query complexity}. \arx{1111.0475}.
+\bibitem{lee} T. Lee, R. Mittal, B. W. Reichardt, R. \v{S}palek and M. Szegedy.
+\emph{Quantum query complexity of state conversion}. \arx{1011.3020}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,171 @@
+\section{Uniform bounds for the detector parameters}\label{sec:parameters}
+
+We give a finite interval calculation with bounds independent of the degree.
+Let $M$ be the maximal real length for the degree-$t$ extremizer
+$P=gq$, where $g=(1-x)(1-x/2)$ and $q(0)=1$. Write $r_1<\cdots<r_{t-2}$
+for the roots of $q$. Let $z$ be the first contact to the right of 2,
+$a$ the critical point in $(1,2)$, and set
+\[
+ h=\frac{t}{\sqrt M},\qquad U=\frac{P'}{t(x-a)},\qquad
+ 1-P^2=x(M-x)U^2 R .
+\]
+The last equation defines a monic quadratic $R$. In fact every root of
+$U$ is an interior contact where $1-P^2$ has a double zero. The endpoint
+zeros account for two further factors, and the leading coefficients give
+monicity. The quotient is nonnegative on the real line by the interval
+bound and the monotonicity of $|P|$ outside $[0,M]$. Thus
+$R(x)=(x-c)^2+d^2$ for real $c,d$.
+
+\begin{lemma}\label{lem:params}
+For $t\ge129$ and $M\ge11029$ we obtain
+\[
+\begin{gathered}
+ 1.215<h<1.225,\qquad 1.45<a<1.46,\qquad z>5.55,\\
+ R(0)>3,\qquad 2.3<R(1)<2.4,\qquad 3.15<R(2)<3.3 .
+\end{gathered}
+\]
+\end{lemma}
+
+\begin{proof}
+We detail the interval implications in \texttt{parameters.py}. All
+decimals in the bounds denote rationals. Write
+\[
+ \sigma=\sum_i\frac1{r_i},\quad
+ W(x)=\sum_i\left[-\log(1-x/r_i)-x/r_i\right],\quad
+ L(x)=\frac1{x-1}+\frac1{x-2}.
+\]
+For $0<x<r_1$, $-\log q(x)=x\sigma+W(x)$ and
+$W'(x)=\sum_i x/[r_i(r_i-x)]$.
+
+\paragraph{Starting bounds.}
+Put $\theta(x)=\arcsin\sqrt{x/M}$. The real trigonometric polynomial
+$P(M\sin^2\theta)$ has degree at most $2t$ and modulus at most one.
+By the sharp trigonometric Bernstein inequality $|f'|\le
+2t\sqrt{1-f^2}$, the change in $\arccos f$ is at most $2t$ times
+the interval length. This follows by integration between the finitely
+many contacts, taking limits at the ends. From 2 to $r_i$ the polynomial
+goes from zero to zero through $i$ alternating contacts. From $r_i$ to
+$M$ there are $t-1-i$ alternating contacts, including $M$. Hence
+\begin{equation}\label{eq:param_angles}
+ \theta(2)+\frac{i\pi}{2t}\le\theta(r_i)
+ \le\frac{(i+3/2)\pi}{2t}=:\beta_i,\qquad
+ B_i:=M\sin^2\beta_i\ge r_i .
+\end{equation}
+In particular $r_i\ge i^2/h^2$ by the chord bound for sine.
+For $1\le i\le J=16$, put $b_i=(i+3/2)\pi/2$ and
+$E_i=(1-b_i^2/(6\cdot129^2))^2$. Since
+$\sin y/y\ge1-y^2/6$, we have
+\[
+  E_i(\sqrt2+i\pi/(2h))^2\le r_i,\qquad
+  E_i(b_i/h)^2\le B_i\le(b_i/h)^2 .
+\]
+The $B_i$ are the last $t-2$ roots of $T_t(1-2x/M)$.
+Using its derivative at zero gives
+\[
+ S:=\sum_i B_i^{-1}
+  = h^2\left[2-\sum_{j=0}^{1}
+       \frac1{t^2\sin^2((j+1/2)\pi/(2t))}\right]\le\sigma .
+\]
+The same sine bounds with $i=j-1$ enclose this expression.
+
+We have $P(z)=1$, so $\sigma\le\log g(z)/z$. The tangent to
+$\log g$ at $6.70$ has slope below $0.39$ and negative intercept.
+Thus $\sigma<0.39$ and the bound on $S$ gives $h<1.41$.
+At zero the Markov inequality gives $1.5+\sigma=|P'(0)|\le 2h^2$,
+so $h>0.86$. The above bounds give $r_1>5.604$. Also $z>3$,
+since $g(x)\le1$ on $[2,3]$ and $0<q(x)<1$ there.
+
+\paragraph{Bounding the small arguments.}
+For the tail $i>J$ use $r_i\ge r_*=(J+1)^2/h^2$ and
+$\sum_{i>J}r_i^{-2}\le A=h^4/(3J^3)$ by integral comparison.
+The omitted terms of $W,W'$ are nonnegative and bounded above by
+\[
+ \frac{x^2 A}{2(1-x/r_*)},\qquad \frac{x A}{1-x/r_*},
+ \qquad 0<x<r_1,\quad x<r_*,
+\]
+respectively, using the logarithmic series. For $Z=5.604$ let
+$F=\log g-W$ on $(2,r_1)$, $b=F(Z)/Z$ and $m=2/(\overline r_1-1)^2$
+for an upper bound $\overline r_1$ on $r_1$. Since $P(Z)\le1$ and
+$F''\le-m$, we obtain
+\[
+ b\le\sigma=\frac{F(z)}{z}
+ \le b+\frac{(F'(Z)-b)^2}{6m}.
+\]
+Indeed the downward quadratic bound on $F(x)-bx$ from its value zero
+at $Z$ has maximum $(F'(Z)-b)^2/(2m)$, and $z>3$.
+At $a$, $L(a)=D:=\sigma+W'(a)$ gives
+\[
+ a=\frac32-\frac D{4+2\sqrt{4+D^2}} .
+\]
+The defining identity for $R$ at $0,1,2$ now yields
+\begin{align*}
+ R(0)&=\frac{2h^2 a^2}{1.5+\sigma},&
+ R(1)&=\frac{4h^2(a-1)^2}{(1-1/M)q(1)^2},\\
+ R(2)&=\frac{2h^2(2-a)^2}{(1-2/M)q(2)^2},&
+ R(0)&=2R(1)-R(2)+2 .
+\end{align*}
+These also bound $c=(1+R(0)-R(1))/2=(3+R(1)-R(2))/2$
+and $d^2=R(0)-c^2$.
+
+\paragraph{Refining all free roots.}
+Refine only when the current bounds imply $0<c<a$ and $c<r_1$.
+Write $\lambda=a-c$ locally and let $m_0$ be the current lower bound
+on $r_1$, with $m_0>a$. For $x\ge m_0$ set
+$\Delta(x)=1-(x-a)/\sqrt{R(x)}$. Then
+\[
+ \frac{\lambda}{x}+\frac{C_-}{x^2}\le\Delta(x)
+ \le\frac{\lambda}{x}+\frac{C_+}{x^2},
+\]
+where one may use
+\begin{align*}
+ C_-&=\lambda c+\frac{d^2(1-a/m_0)}{2(1+d^2/(m_0-c)^2)},\\
+ C_+&=\frac{\lambda c}{1-c/m_0}+\frac{d^2}{2(1-c/m_0)^2}.
+\end{align*}
+Indeed expand $\Delta$ as $\lambda/(x-c)$ plus
+$(x-a)/(x-c)$ times $1-(1+d^2/(x-c)^2)^{-1/2}$.
+For $u\ge0$, $u/[2(1+u)]\le1-(1+u)^{-1/2}\le u/2$.
+
+Between contacts, $|P'|/\sqrt{1-P^2}$ equals
+$t(1-\Delta(x))/\sqrt{x(M-x)}$ for $x\ge r_1$. Its integral from
+$r_i$ to $M$ is the total angular variation
+$(t-i-3/2)\pi$, since there are no stationary points there other
+than the contacts. It follows that
+\[
+ \beta_i-\theta(r_i)=
+ \frac12\int_{r_i}^M\frac{\Delta(x)}{\sqrt{x(M-x)}}\,dx .
+\]
+Substitution of $x=M\sin^2\theta$ in the bounds above gives
+\[
+ \beta_i-\theta(r_i)
+ =\sqrt{\frac{1-r_i/M}{M r_i}}\,y_i,\qquad
+ \lambda+C_-\left(\frac1{3r_i}+\frac2{3M}\right)\le y_i
+ \le \lambda+C_+\left(\frac1{3r_i}+\frac2{3M}\right).
+\]
+The second derivative of $\sin^2\theta$ is at most 2 everywhere
+and nonnegative through $\pi/4$. Consequently, with $b'_i=B_i-r_i$,
+\[
+ 0\le b'_i\le2y_i+y_i^2/r_i,\qquad
+ b'_i\ge 2(1-r_i/M)y_i\quad (i\le J),
+\]
+as $\beta_J<\pi/4$. For $i>J$ use $r_i\ge r_*$ in the upper
+bound, giving a common upper bound $b'_*$. These enclosures refine
+$r_i=B_i-b'_i$ and give
+\[
+ 0\le \sigma-S-\sum_{i=1}^{J}\frac{b'_i}{r_iB_i}
+ \le b'_* A .
+\]
+
+\paragraph{Exhaustion of the parameter range.}
+The checker covers $[0.86,1.41]$ by 550 closed intervals of width
+$0.001$, always allowing $0\le 1/M\le1/11029$. It intersects the
+bounds above for twelve passes per interval, dropping a box only
+on an empty intersection. Each arithmetic enclosure uses decimal
+endpoints at precision 26, nearest rounding followed by the adjacent
+number outwards, including for square root, logarithm and exponential.
+A bound on $\pi$ is checked using Machin's identity with alternating
+series remainders. No convergence assumption is used. Four intervals
+remain. Their joint enclosures satisfy the stated bounds on $h,a,R$
+and $L(5.55)-\sigma-W'(5.55)>0$. Since the latter expression is the
+logarithmic derivative of $P$ at $5.55$ and decreases strictly to its
+first zero after 2 at $z$, this proves $z>5.55$.
+\end{proof}

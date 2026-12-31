@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>量子搜索能省几次查询？</title>
+<style>
+:root{font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;color:#152f3f;background:#faf9f5;font-variant-numeric:tabular-nums;--teal:#00685e;--red:#b84217;--sub:#496171;--line:#ccd6d4}
+*{box-sizing:border-box}body{max-width:1070px;margin:auto;padding:clamp(19px,4vw,55px) max(16px,4vw)}p,h1,h2,figure{margin:0}
+a{color:var(--teal);text-underline-offset:4px}header>div,footer{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:.84rem;gap:10px;color:var(--teal)}
+header>p{max-width:760px;color:var(--sub)}h1{font:700 clamp(1.7rem,3.7vw,2.7rem)/1.35 "Songti SC",SimSun,serif;margin:15px 0 8px;text-wrap:balance}
+h2{font-size:1.08rem}button,select{font:inherit;color:inherit;background:transparent;padding:6px 11px;border:1px solid #9aafad;border-radius:5px;cursor:pointer}
+button:enabled:hover,select:hover{background:#e6f0eb}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #bd4d21;outline-offset:3px}
+main{margin:24px 0 18px;border-block:1px solid var(--line)}
+section{padding-block:25px}section+section,details{border-top:1px solid var(--line)}
+h1 span{white-space:nowrap}#limits{white-space:pre-line;font-size:.79rem}h2{display:flex;align-items:baseline;gap:12px;font-size:clamp(1rem,2.2vw,1.36rem)}
+h2>small{color:var(--red);font:600 .85rem system-ui}
+.small,summary,footer,figcaption,th{font-size:.87rem;color:var(--sub)}
+section>p{margin:5px 0 16px}.two{display:grid;grid-template-columns:34% 1fr;gap:6%;align-items:center}
+input{width:100%;margin:8px 0;cursor:pointer;accent-color:var(--teal)}
+output{font-size:clamp(1.2rem,3vw,1.62rem);color:var(--teal);font-weight:700}
+label{font-size:.9rem;font-weight:600;display:block}
+.edges,.legend,.spread{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.edges{color:var(--sub);font-size:.78rem}.spread{font-size:.9rem}
+.bar{display:flex;width:100%;height:33px;margin:8px 0 4px;background:var(--teal)}
+#less{background:var(--teal)}#more{background:#97caba}
+.legend{font-weight:700;font-size:.96rem;margin-top:8px}.legend span:before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;background:var(--teal)}.legend span+span:before{background:#8ebfad}
+figcaption{margin-top:6px}button{padding:4px 8px;font-size:.81rem}
+#scale{position:relative;margin-top:12px;padding:4px 0 8px}
+.track{height:11px;background:#dfe6e2;margin:5px 0;position:relative}
+.track i{display:block;height:100%;min-width:3px;position:absolute;background:var(--teal)}
+#safeBar{background:#aa421c}
+#marker{position:absolute;top:0;bottom:0;border-left:2px dashed #172b3a;pointer-events:none}
+#marker:before{content:"";position:absolute;top:-2px;left:-5px;border:4px solid transparent;border-top-color:#172b3a}
+.name{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;font-size:.88rem}
+.range{font: .78rem/1.55 ui-monospace,Consolas,monospace;letter-spacing:-.03em;color:var(--sub);margin-bottom:10px}
+#answer{background:#e8f0ea;padding:11px 15px;font-size:.93rem;margin:14px 0 10px;border-left:3px solid var(--teal)}
+details{padding:16px 0}summary{cursor:pointer;font-weight:600;color:var(--teal)}.scroll{overflow:auto;margin-block:12px}
+table{white-space:nowrap;font-size:.85rem;width:100%;border-collapse:collapse}td,th{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}.spot{background:#e8f0ea}
+strong{color:var(--teal)}
+@media(max-width:720px){.two{grid-template-columns:1fr;gap:14px}.range{font-size:.75rem}section{padding-block:20px}#scale{margin-top:5px}.legend{font-size:.9rem}.spread{gap:3px}h1{font-size:clamp(1.48rem,7.2vw,1.7rem)}h1 span{display:block}h2{line-height:1.5}section>p{margin-bottom:10px}}
+</style></head>
+<body><header><div><b>量子查询复杂度　/　研究草稿 06</b><span>RuoyuLiu · 待独立复核</span></div>
+<h1>允许一点错误，<wbr><span>量子搜索能少查几次？</span></h1>
+<p>在 n 个位置中，最多有两个被标记。找到任意一个就算成功，若没有标记，正确答案是报空。下面比较每个输入的最坏错误率。一次查询指一次量子比特预言机调用。</p></header>
+<main><section><h2><small>01</small> 允许出错与完全正确相比</h2>
+<p class="small">规定每个长度的错误率最多为 E / n。拖动 E，查看当统计范围越来越大时，各种节省次数对应的长度占比。</p>
+<div class="two"><div>
+<div class="spread"><label for="factor">错误率系数 E</label><button id="base">恢复 E = 1</button></div>
+<output id="ev" for="factor"></output>
+<input type="range" min="0" max="400" step="1" value="100" id="factor">
+<div class="edges"><span>0 · 完全正确</span><span>4</span></div></div>
+<figure aria-live="polite"><div class="spread"><b>平均每个长度节省</b><output id="mean"></output></div>
+<div class="bar" aria-hidden="true"><div id="less"></div><div id="more"></div></div>
+<div class="legend"><span id="la"></span><span id="lb"></span></div>
+<figcaption>所有长度等权。空表绝不误报时，极限比例相同。单个长度的结果可能不同。</figcaption>
+</figure></div></section>
+<section><h2><small>02</small> 空表允许误报与绝不误报相比</h2>
+<p class="small">固定长度 26,927,277,964。两种规则都限制非空输入的所有错误。横条标出查 200,000 次时最优错误率的范围。虚线是你选的上限，横轴已放大。</p>
+<div class="two"><div>
+<div class="spread"><label for="cap">每个输入的错误率上限</label><button id="example">恢复论文示例</button></div>
+<output id="captext" for="cap"></output>
+<input type="range" min="1259073" max="1259101" step="1" value="1259096" id="cap">
+<div class="edges"><span>1.259073</span><span>1.259101</span></div>
+<p class="small">刻度和区间数值的单位为 10⁻²²。</p>
+</div><figure aria-live="polite">
+<div class="name"><b>允许误报</b><strong id="free"></strong></div>
+<div id="scale"><div class="track"><i id="freeBar"></i></div><div id="marker"></div>
+<div class="track" style="margin-top:20px"><i id="safeBar"></i></div></div>
+<div class="name"><b style="color:#a6401b">空表绝不误报</b><strong id="safe"></strong></div>
+<figcaption id="limits"></figcaption>
+</figure></div>
+<div id="answer" role="status"></div>
+<p class="small">这个窗口内，199,999 次都不够，200,001 次都足够。上限落在横条内部时，现有界可能无法判断 200,000 次是否足够。橙色短条设有 3 像素的最小可见宽度，判断采用原始十进制数。</p></section>
+<details><summary>查看 15 个查询预算的概率界与未决结果</summary>
+<div class="scroll" tabindex="0"><table><thead><tr><th>查询预算 t</th><th>末端长度 Nₜ</th><th>允许误报的最优错误率区间</th><th>空表绝不误报的最优错误率区间</th><th>固定预算比较</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="small">表内数字为完整科学记数法。每一行都使用该预算恰可准确判定有无标记的最大长度。区间重叠时无法据此判定两者相等。表格是选定算例，第一节的比例来自解析推导。</p></details>
+</main><footer><span>离线复算示意 · 理想查询模型 · 非硬件实验</span><span><a href="risk.pdf">英文证明</a>　<a href="bounds.csv">原始数表</a>　<a href="review.md">中文复核说明</a></span></footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const raw=`t,n,exact_endpoint,kappa_minus_delta_lo,kappa_minus_delta_hi,ordinary_lower,ordinary_upper,no_false_alarm_lower,no_false_alarm_upper,strict_gap
+129,11202,extra,1.5798943206002e-1,1.5799243668715e-1,3.4767101004793e-11,3.9234337426430e-11,3.5700396754182e-11,3.9234337426430e-11,not_certified
+130,11377,extra,8.0386477246821e-1,8.0386773104810e-1,9.0159775209413e-10,9.5577743515593e-10,9.2561465970404e-10,9.5577743515593e-10,not_certified
+131,11552,extra,1.0337621111053e-1,1.0337912469366e-1,1.3737169158744e-11,1.6073806263335e-11,1.4100335504153e-11,1.6073806263335e-11,not_certified
+132,11729,extra,5.6523748094781e-2,5.6526617699924e-2,3.7949825572047e-12,4.8645679953803e-12,3.8945539321598e-12,4.8645679953803e-12,not_certified
+133,11908,extra,6.6330738352475e-1,6.6331021014017e-1,5.6033062502053e-10,5.9459832296229e-10,5.7492205736707e-10,5.9459832296229e-10,not_certified
+134,12087,equal,-7.6272882499631e-2,-7.6270097915090e-2,0,0,0,0,not_certified
+135,12268,equal,-1.6221704988213e-1,-1.6221430639790e-1,0,0,0,0,not_certified
+1000,673182,extra,6.2971728921534e-1,6.2971733921535e-1,1.6509773492122e-13,1.6577108070775e-13,1.6566963962128e-13,1.6577108070775e-13,not_certified
+10000,67318195,extra,6.6910320665312e-1,6.6910320715313e-1,1.8705026970585e-17,1.8711613091150e-17,1.8711502086924e-17,1.8711613091150e-17,not_certified
+100000,6731819491,extra,6.0767812211430e-1,6.0767812211931e-1,1.5433209952115e-21,1.5433745124973e-21,1.5433744162255e-21,1.5433745124973e-21,not_certified
+199999,26927008692,extra,8.0072566630065e-1,8.0072566630191e-1,1.6748379557026e-22,1.6748628824897e-22,1.6748669424147e-22,1.6748669651758e-22,proved
+200000,26927277964,extra,6.9426876993973e-1,6.9426876994099e-1,1.2590757785214e-22,1.2590945186015e-22,1.2590975694562e-22,1.2590975877853e-22,proved
+500000,168295487274,extra,3.0040330463206e-1,3.0040330463227e-1,6.0346279417529e-25,6.0346638575873e-25,6.0346697183783e-25,6.0346697416482e-25,proved
+1000000,673181949097,extra,4.6516949994958e-1,4.6516949994959e-1,9.0436775991242e-26,9.0437045005192e-26,9.0437089029600e-26,9.0437089095210e-26,proved
+100000000,6731819490971136,extra,1.2808546601231e-1,1.2808546601232e-1,6.8568366404242e-35,6.8568368443398e-35,6.8568368777670e-35,6.8568368777684e-35,proved`;
+const data=raw.split("\n").slice(1).map(r=>r.split(","));
+for(const r of data) {
+ const tr=document.createElement("tr");
+ if(r[0]==="200000")tr.className="spot";
+ const pair=i=>r[i]==="0"?"0":"["+r[i]+", "+r[i+1]+"]";
+ for(const x of [r[0],r[1],pair(5),pair(7),r[9]==="proved"?"允许误报更优":r[2]==="equal"?"两者均为零":"未决"]){
+  const td=document.createElement("td");td.textContent=x;tr.appendChild(td);
+ }
+ $("rows").appendChild(tr);
+}
+function law(){
+ const e=+$("factor").value/100,k=2.80052368853360459*Math.sqrt(e)/2;
+ const a=Math.floor(k),b=k-a;
+ $("ev").textContent=e.toFixed(2);
+ $("factor").setAttribute("aria-valuetext",e.toFixed(2));
+ $("mean").textContent=k.toFixed(5)+" 次";
+ $("less").style.width=(1-b)*100+"%";$("more").style.width=b*100+"%";
+ $("la").textContent=(a?"少查 "+a+" 次":"不变")+" · "+(100-b*100).toFixed(2)+"%";
+ $("lb").textContent="少查 "+(a+1)+" 次 · "+(b*100).toFixed(2)+"%";
+ $("lb").hidden=b===0;
+}
+const sample=data.find(r=>r[0]==="200000");
+// Every endpoint of this row is stored in units of 10^-35.
+const vals=sample.slice(5,9).map(s=>{
+ if(!/^1\.\d{13}e-22$/.test(s))throw Error("Unexpected scale");
+ return BigInt(s.split("e")[0].replace(".",""));
+});
+const low=12590730000000n,high=12591010000000n;
+function pos(v){return 100*Number(v-low)/Number(high-low)}
+const coeff=x=>x.split("e")[0];
+$("limits").textContent="绿条　"+coeff(sample[5])+" 至 "+coeff(sample[6])+"\n橙条　"+coeff(sample[7])+" 至 "+coeff(sample[8]);
+for(const [id,j] of [["freeBar",0],["safeBar",2]]){
+ $(id).style.left=pos(vals[j])+"%";
+ $(id).style.width=pos(vals[j+1])-pos(vals[j])+"%";
+}
+function compare(){
+ const v=BigInt($("cap").value)*10000000n;
+ const status=i=>v>=vals[i+1]?0:v<vals[i]?1:2;
+ const f=status(0),s=status(2);
+ const label=["恰需 200,000 次","恰需 200,001 次","需 200,000 或 200,001 次"];
+ $("captext").textContent=(Number($("cap").value)/1e6).toFixed(6)+" × 10⁻²²";
+ $("cap").setAttribute("aria-valuetext",$("captext").textContent);
+ $("marker").style.left=pos(v)+"%";
+ $("free").textContent=label[f]; $("safe").textContent=label[s];
+ $("answer").textContent=f===2||s===2?"至少有一种规则仍待判定。现有界无法确认两者需要的查询次数是否不同。":
+ f!==s?"此时，空表绝不误报恰好多花一次查询。论文示例的上限是在得到界后选定的。":
+ "此时两种规则所需的最少查询次数相同，都"+label[f]+"。";
+}
+$("factor").oninput=law;$("cap").oninput=compare;
+$("base").onclick=()=>{$("factor").value=100;law()};
+$("example").onclick=()=>{$("cap").value=1259096;compare()};
+law();compare();
+</script></body></html>

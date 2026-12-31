@@ -1,0 +1,206 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=27mm,right=27mm,top=26mm,bottom=27mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142E44}
+\definecolor{accent}{HTML}{006C65}
+\definecolor{grey}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+ pdftitle={A fixed error cap for quantum search},
+ pdfsubject={Unpublished research draft for independent review}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{accent} QUANTUM QUERY COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{grey} A fixed error cap}
+\fancyfoot[L]{\sffamily\footnotesize\color{grey} Research draft \enspace / \enspace 27 December 2026}
+\fancyfoot[R]{\sffamily\color{accent}\bfseries\thepage}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2.0em}
+\renewcommand{\arraystretch}{1.23}
+\renewcommand{\headrulewidth}{0.4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\fracp}[1]{\left\{#1\right\}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ang}[1]{\left\langle #1\right\rangle}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\allowdisplaybreaks[2]
+\widowpenalty=10000\clubpenalty=10000
+\raggedbottom
+\begin{document}
+\noindent{\color{accent}\sffamily\bfseries SUPPLEMENT TO VI\enspace / \enspace FOR INDEPENDENT REVIEW}\par
+\vspace{6pt}
+\noindent{\color{ink}\sffamily\bfseries\fontsize{22}{26}\selectfont
+One extra quantum query under\\a fixed error rule\par}
+\vspace{7pt}
+\noindent{\color{grey}\sffamily RuoyuLiu\hfill 27 December 2026}\par
+\noindent{\color{grey}\small AI-assisted derivation, verification and writing. Human review and authorship pending.}
+\vspace{5pt}\par
+\noindent{\color{accent}\rule{\linewidth}{1.1pt}}\par
+
+
+\noindent\textbf{Question.}
+In the model of VI, search a bit list of length $n$ with at most two marks. Return any marked address, or report absence on the empty list. Fix the failure cap
+\[
+                  \epsilon_n=1/(16n^2)
+\]
+separately on every input. Write $Q_1$ for the minimum worst-case queries, and $Q_0$ for the minimum when the empty input must additionally be answered with certainty. Errors on nonempty inputs include wrong addresses under both rules. Let $D$ be the exact detection cost and $N_t$ the largest length with $D\le t$.
+
+\begin{theorem}\label{th:main}
+Among all integer lengths
+\[
+             11\,203\le n\le 6\,731\,819\,490\,971\,136
+\]
+there is exactly one for which $Q_0\ne Q_1$. There
+\[
+ n=2\,234\,076\,591,\qquad Q_1=57\,608,\qquad Q_0=57\,609.
+\]
+Throughout the range $D\le Q_1\le Q_0\le D+1$. The number of lengths with $Q_1=D+1$ is $26\,008\,411$. For $Q_0=D+1$ it is $26\,008\,412$.
+\end{theorem}
+
+At the exceptional length the upper bound on ordinary risk, the cap, and the lower bound with no false alarms satisfy respectively
+\[
+ r_1(57\,608,n)^2<1.252224\cdot10^{-20}
+ <\epsilon_n<1.252233\cdot10^{-20}<r_0(57\,608,n)^2 .
+\]
+The gap of one is the most possible, since one extra call can verify the output. In particular if $t$ calls suffice under the ordinary rule but fail under the stricter one, $t-1$ ordinary calls are impossible.
+
+\paragraph{Scope and sequence of the analysis.}
+This supplement uses the notation, model, equations and earlier dependencies of the included working paper VI, \emph{The price of forbidding false alarms in quantum search}. It is not an independent proof of those prerequisites. VI selected a numerical cap between two bounds. We subsequently fixed the schedule above and a range of budgets before the scan. The original bounds in VI left thirteen endpoint budgets open and certified no separation for this schedule. Sections 1--2 sharpen the estimates after this scan. The extension from endpoints to all intervening lengths is also a subsequent deduction. The result concerns ideal query counts, with no claim of hardware feasibility, priority, or uniqueness beyond the finite range.
+
+
+\newpage
+\section{Ruling out a saving below exact detection}
+\begin{lemma}\label{lem:next}
+For $t\ge129$, $t$ calls cannot achieve the ordinary cap at $n=N_t+1$.
+\end{lemma}
+\begin{proof}
+We give finite estimates to the right of $M=M_t$. In the notation of VI, Section 3, $M<n\le M+1$ and $1.21<t/\sqrt n<1.23$ by II's expansion. For $M\le y\le n$ the contacts move right, so $s_1>5.45$, $\sum 1/s_i<0.575$ and $1.435<r_y<1.5$ persist. The logarithmic derivative argument of II, Section 4, gives
+\[
+ 0<-\partial_y\log A_y<0.5/y,\qquad \partial_y\log\rho_y=E_y/y.
+\]
+Indeed its bounds use only $s_1>5.45$, $1.5<\sigma_y$, $1.435<r_y<1.5$ and $E_y/A_y<1+2/y$. Starting at $N_t$ with VI (3) and integrating for one unit gives $2.44<A<2.52$. From $\rho_M=1$ we get $1\le\rho^2\le\exp(5.1/(n-1))<1.001$. Consequently $3.9<w_\infty<4.4$.
+
+For the cubic in II, Section 5, use the same positive Hermite coefficients $C_i$. With the slightly larger $\rho^2$ their bounds are
+\[
+ C_0<4.3,\quad C_1<6.1,\quad C_3=w_\infty/4<1.1,\qquad
+ C_2=C_1-C_0+2C_3+\rho^2-1<8.5.
+\]
+Here $C_0\le1.001\exp(1.15/(1-1/5.45))/(1-1/n)$ and $C_1/C_0<1.41$. Substitution in the convex secant estimate of II at $v=0.184$ gives $|F(x)-w|\le160|1/x-1/n|$ and $F(x)\le w_\infty+160/x$ for $x\ge5.45$.
+
+The last contact is more than one unit from $n$ by angular Bernstein as in II, Section 6.2. There, for $x=n-v$ and $0<v\le1$, the phase derivative satisfies
+\[
+ 1.20<1.21\sqrt{\frac{3.9}{3.9+160/(n-1)}}
+ \le\sqrt v\,\theta'(v)
+ \le1.23\sqrt{\frac n{n-1}}\left(1+\frac2{n-1}\right)<1.24.
+\]
+The same calculation gives $\cos\theta(1)\in(-0.80,-0.73)$ and $g(n-1)J(n-1)/(np(n))\in(0.27,0.44)$, using $2.44<A<2.52$. Thus exactly one interior node is in $(n-1,n)$ and $T<-n/4$. VI (6) now gives $W\le1-3.9/n+160/n^2$, since $\rho\ge1$.
+
+At $j=1,2$, $H(j)\ge J(j)\ge J_M(j)$ by interlacing and contact motion. The phase formula of VI, Section 3.1, with the box of Section 7.1 gives $a<3.25$, $b<2.68$, so $B<6$. Hence the converse in VI, Section 7.2, through its bound on $W$ applies unchanged. For $r=1/(4n)$ it requires
+\[
+ n(1-W)\le3(1+70/n+1.42/\sqrt n)+33/n<3.1 .
+\]
+This contradicts $n(1-W)\ge3.9-160/n>3.88$.
+\end{proof}
+
+For longer lists the same impossibility follows by padding with known zeros, since the cap decreases with length. Thus in $N_t<n\le N_{t+1}$ at least $t+1$ queries are necessary. By I they suffice even for exact search at every interior length. Only the last length needs further consideration.
+
+
+\section{A stronger necessary condition at the endpoint}
+In this section $n=N_t$, $n\ge147\,000$ and $\Delta=\kappa-(M_t-n)$. We keep the notation of VI, including the surplus $\mathcal S$ in (10) of VI.
+\begin{lemma}\label{lem:pin}
+If $t$ calls achieve the ordinary cap, then
+\[
+ C(1-8/n)[\Delta-35/n]_+
+       \le \tfrac14(1+60/n+0.40/\sqrt n).
+\]
+\end{lemma}
+\begin{proof}
+The exterior estimates (7)--(8) of VI remain valid for $n\ge147\,000$. Indeed $2.45<E_n<2.52$, $w<4.5$ and
+\[
+ \frac{5(1-1/14^2)}{4.5(1+5/n)}>1,\qquad 2E_n/w<1.36
+\]
+suffice in that proof. Write $z=z_e$, $\ell=z-n$, $u=\sqrt{n\mathcal S}$, and take $r=1/(4n)$. In particular $3.9<\ell<5$, $y_e z\ge\ell$, $y_e z/\ell^2<1.36$.
+
+We need the positive exterior term of the quadratic row. Write $d_i=d_i^C$ and $l_i=c_i z_i(z_i-1)$ as in VI. Subtract the signed minimizer from this list of vectors, writing
+\[
+ R_i=\mathcal C(z_i)-\frac{l_i}{d_i}\frac{2b\mathcal C_2}{T},
+ \qquad \sum_i l_i R_i=0,\qquad \sum_i d_i\|R_i\|^2\le\mathcal S .
+\]
+Here $d_e>0$ and $m=l_e^2/d_e=y_e z(z-1)/(\ell(\ell+1))<1.36(z-1)$. Removing the exterior term leaves one negative diagonal and inverse sum $T-m<0$. The signed inequality of I gives
+\[
+ \mathcal S\ge d_e\|R_e\|^2+\frac{l_e^2\|R_e\|^2}{T-m}
+       =\frac{|T|}{|T|+m}d_e\|R_e\|^2.
+\]
+Thus $d_e\|R_e\|^2\le7\mathcal S$, as $|T|>n/4$. Put $D_C=z\ell(z-1)(\ell+1)$. Since $d_e=y_e D_C/p(z)^2$ and $2b\|\mathcal C_2\|<3.7/n$,
+\[
+ \sqrt{D_C}\|\mathcal C(z)/p(z)\|
+ \le\sqrt{7\mathcal S/y_e}
+  +\frac{3.7}{n|T|}\sqrt{\frac{z(z-1)}{\ell(\ell+1)}}\le1.35u+4/n.
+\]
+The first two rows of VI (10) give
+\begin{align*}
+ \|\mathcal A(z)/p(z)\|&\le\|X\|+Br+\sqrt{\mathcal S/y_e}\le1+26/n+0.51u,\\
+ \sqrt n\|U_B-\ell\mathcal B(z)/p(z)\|&\le\sqrt{13}\,u.
+\end{align*}
+For the first use $M_g\le6.84/\sqrt n$ and $\|X\|^2\le1+M_g^2+2rM_g$. For the second use VI (8) and $y_e z\ge\ell$. Drop the nonpositive $-1/p(z)^2$ when solving the exterior energy identity for the linear term. The triangle inequality, VI (11) and $B_b\le7/\sqrt n$ then give
+\[
+ \sqrt n M_g\le\sqrt n(\|U_B\|+B_b r)
+ \le\sqrt5(1+30/n+1.86u)+\sqrt{13}\,u+7/(4n)\le2.25+10u.
+\]
+
+In VI (12) we can now use $\mathcal S-20r\sqrt{\mathcal S}\ge-100r^2$. Since $5.65<B<6$, $2.25/B<0.40$, and $37+12.1+12.5/5.65<60$, this gives
+\[
+ 1-W\le2Br(1+60/n+0.40/\sqrt n)+33/n^2 .
+\]
+Finish as in VI, Section 7.2, using $1-W\ge(L-80)/(n^2\rho^2)$ and VI (4), (23).
+\end{proof}
+
+\paragraph{Improving the sufficient condition.}
+The factor $1-0.2/\sqrt n$ in VI, Theorem 4, is valid already at $n\ge10^9$ when $\Delta\sqrt n\ge1000$. The proof is identical. In particular for $v=1/\sqrt n\le1/31\,622$,
+\[
+ \sqrt{3.9-51v^2-60v}-37v>\sqrt{3.8},\qquad
+ (1-v/5)^2(1-v^4)\,0.05>0.22^2,\qquad 0.22-2v>0.2 .
+\]
+The remaining numerical comparisons of that argument are included in \texttt{sharpen.py}.
+
+
+\section{Finite verification and proof of the theorem}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+We report the full scan, including budget 129 as a control. For each $t$ from 129 through $10^8$ use $n=N_t$. Compare $n r_\lambda$ with $1/4$ by the two bounds in VI, Theorem 4. The reported sufficient cases have an explicit construction. The lower tests use strict inequalities. Classifications before and after Section 2 are
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+At budget $t$ and length $N_t$ & VI alone & After refinement\\
+\midrule
+Both rules feasible & $73\,991\,460$ & $73\,991\,460$\\
+Both impossible & $26\,008\,399$ & $26\,008\,411$\\
+Only ordinary feasible & $0$ & $1$\\
+Stricter impossible, ordinary unresolved & $13$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here are details of the filter used for efficiency. At $10^5\le t\le10^8$, compute $v=(a t^2+b)\bmod d$, using either $d=2^{112}$ and the lower enclosures of $\alpha,\beta$ rounded down in those units, or $d=10^{32}$ and the next higher units. Here $a,b$ are scaled integers local to this paragraph. Before reduction the error compared with $M_t$ is below $10^{-10}$ by II and IV, since it is bounded by
+\[
+ 0.17/t^2+(t^2+1)(10^{-32}+10^{-100}).
+\]
+Retest points within $10^{-9}$ of the wrap, with integer rounding as in the code. Away from the wrap, $v/d<0.260128$ implies even ordinary failure at budget $t$, and $v/d>0.260168$ implies feasibility under both rules. Indeed substitute these endpoints with the adverse $10^{-10}$ uncertainty for $\delta_t$ in VI (22), using $n\ge6\cdot10^9$ and $1/\sqrt n<1/77\,000$. The program checks the two strict margins.
+
+This decides $73\,915\,951$ feasible and $25\,980\,143$ impossible cases. The remaining $3\,907$ candidates and $99\,871$ earlier budgets use the full outward comparisons. One implementation takes second differences modulo $2^{112}$ and compares rational risks. Another evaluates the decimal quadratic directly and compares integer products after clearing denominators. Both use the enclosures in IV and VI. The ordered exceptions, including all thirteen unresolved cases, agree.
+
+The file \texttt{edges.csv} gives the complete refinement. Lemma~\ref{lem:pin} rules out ordinary success for twelve of the thirteen. For $t=57\,608$, the improved rotation bound and VI's lower bound at $\lambda=0$ give the strict interval on the first page. Budget 129 is feasible under both rules and its endpoint $11\,202$ is outside the claimed range. Every later endpoint has minimum cost at least $t$ by Lemma~\ref{lem:next} for the preceding block, and at most $t+1$ by I. Interior lengths were settled after Lemma~\ref{lem:next}. This proves the counts and uniqueness.
+\end{proof}
+
+\paragraph{Verification.}
+Run \texttt{python -I -S -B verify.py} from the extracted root. The programs check arithmetic, counts and file integrity. The accompanying proofs, including those in \texttt{VI/}, still need independent mathematical review. The schedule was recorded locally in \texttt{plan.md}. The initial pass is retained separately from the subsequent refinements.
+\end{document}

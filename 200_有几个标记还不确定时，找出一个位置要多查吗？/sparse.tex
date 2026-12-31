@@ -1,0 +1,488 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=27mm,right=27mm,top=26mm,bottom=27mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142E44}
+\definecolor{accent}{HTML}{006C65}
+\definecolor{grey}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+ pdftitle={Exact quantum search at almost every length},
+ pdfsubject={Unpublished research draft for independent review}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{accent} QUANTUM QUERY COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{grey} Sparse promises and exact search}
+\fancyfoot[L]{\sffamily\footnotesize\color{grey} Research draft \enspace / \enspace 27 December 2026}
+\fancyfoot[R]{\sffamily\color{accent}\bfseries\thepage}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2.0em}
+\renewcommand{\arraystretch}{1.23}
+\renewcommand{\headrulewidth}{0.4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ang}[1]{\left\langle #1\right\rangle}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\allowdisplaybreaks[2]
+\widowpenalty=10000\clubpenalty=10000
+\raggedbottom
+\begin{document}
+\noindent{\color{accent}\sffamily\bfseries WORKING PAPER\enspace / \enspace FOR INDEPENDENT REVIEW}\par
+\vspace{6pt}
+\noindent{\color{ink}\sffamily\bfseries\fontsize{22}{26}\selectfont
+Exact quantum search at almost every\\input length under sparse promises\par}
+\vspace{7pt}
+\noindent{\color{grey}\sffamily RuoyuLiu\hfill 27 December 2026}\par
+\noindent{\color{grey}\small AI-assisted derivation, verification and writing. Human review and authorship pending.}
+\vspace{5pt}\par
+\noindent{\color{accent}\rule{\linewidth}{1.1pt}}\par
+
+
+\noindent\textbf{Abstract.}
+A list contains no marked items or a number from a known set $Y$. The algorithm must report absence or give an actual marked address with certainty. For each fixed cap $K$, if $Y=\{1,\ldots,K\}$ then this task costs exactly as many quantum queries as detection at all but $O_K(\sqrt N)$ lengths up to $N$. We give the common integer cost by a continuous polynomial problem. We also give a uniform version for families of nonconsecutive promises. The construction uses a fixed point in a space of correlation matrices to align the readout at all positive weights without a final query. For $Y=\{1,2\}$ we identify the exact detection cost at \emph{every} length, via a weighted approximation problem, and bound the number of possible extra-query lengths at the end of each sufficiently large detection budget by 128. Finite examples have independently checkable integer certificates.
+
+\section{The questions}
+A query sends $|i,b\rangle$ to $|i,b\oplus x_i\rangle$, with an idle address available. Here $x\in\{0,1\}^n$ and $w=|x|$. The promise is $w\in\{0\}\cup Y$ for given nonempty $Y\subseteq\{1,\ldots,n\}$. We allow finite workspace, exact input-independent gates, coherent control, and count the worst-case number of oracle calls. Write $D_Y(n)$ for the minimum number needed to decide whether $w=0$. Write $S_Y(n)$ for the minimum to return an $i$ with $x_i=1$ if possible, or report zero. Both tasks require certainty. Measuring only which kind of output occurs gives $D_Y(n)\le S_Y(n)$.
+
+Set $K=\max Y$, $b=|Y|$ and
+\[
+  g(x)=\prod_{j\in Y}(1-x/j).
+\]
+Our sufficient condition on the promise is
+\begin{equation}\label{eq:eligible}
+  \left|\prod_{j\in Y\setminus\{K\}}(1-x/j)\right|\le1
+                  \qquad(0\le x\le K).
+\end{equation}
+It holds whenever $\min Y\ge K/2$. It also holds for $Y=\{1,\ldots,K\}$. Indeed on $[l,l+1]$ for $0\le l<K$, the first $l$ factors in absolute value have product at most $\prod_{j=1}^l(l+1-j)/j=1$, and each remaining factor is in $[0,1]$.
+
+
+For any real $L\ge K$, let $d_Y(L)$ be the least degree of a real polynomial satisfying
+\begin{equation}\label{eq:continuous}
+ p(0)=1,\qquad p|_Y=0,\qquad |p(x)|\le1\quad(0\le x\le L).
+\end{equation}
+This nondecreasing integer-valued function will serve as a common reference.
+\begin{theorem}\label{th:most}
+Under \eqref{eq:eligible}, put $C_K=10^{6K}$. For $n\ge C_K$,
+\begin{equation}\label{eq:chain}
+  d_Y(n-K+1)\le D_Y(n)\le S_Y(n)\le d_Y(n+C_K),
+  \qquad D_Y(n)\le d_Y(n).
+\end{equation}
+In particular, except at $O_K(\sqrt N)$ integers $K\le n\le N$,
+\[
+                      D_Y(n)=S_Y(n)=d_Y(n).
+\]
+One can take a single exceptional set of size $O(N^{3/4}\sqrt{\log N})$ for all promises satisfying \eqref{eq:eligible} with $K\le\lfloor \log N/(4\log(2\cdot10^6))\rfloor$ simultaneously.
+\end{theorem}
+
+\begin{theorem}\label{th:pair}
+For $Y=\{1,2\}$, suppress the subscript $Y$. For every $n\ge2$,
+\[
+             D(n)=d(n).
+\]
+For every $n\ge10^4$ we also have $S(n)\le d(n+128)$. If $D(n)=t$ and $S(n)>t$, then $n$ is among the final 128 lengths in the $t$-query detection range, provided $n\ge10^4$.
+\end{theorem}
+
+The second conclusion describes \emph{possible} exceptions. It does not assert that all or any of those 128 positions are exceptional. The constants are explicit slack for the proof. We do not expect them to be optimal.
+
+\paragraph{Context and strategy.}
+Quantum search under uncertainty in the number of solutions has a long history \cite{bbht,zalka}. Xu et al.\ \cite[Lemma 3.3]{xu} give an integer-grid necessary condition and the continuous sufficient condition \eqref{eq:continuous} for detection. Our proof derives a continuous restriction on a shorter interval by retaining only the first $K+1$ harmonic layers. This uses the subset-space perspective of \cite{spalek} and is related to the weight decompositions in \cite{deng}. For two positive weights $1,2$, spacing of the last two extrema closes the interval gap. For search, a small change in the \emph{length} gives room for additional address amplitudes. The same decoding operation must serve all weights. Section~\ref{sec:match} obtains that operation by a fixed point. No priority claim is made.
+
+\section{A polynomial constraint on every detector}\label{sec:reference}
+\begin{lemma}\label{lem:reference}
+Let $n\ge2K-1$. A $t$-query detector gives a real polynomial $p$ of degree at most $t$ with $p(0)=1$, $p|_Y=0$ and
+\[
+              |p|\le1 \quad\text{on }[K-1,n-K+1]\cup\{n\}.
+\]
+\end{lemma}
+
+\begin{proof}
+Purify measurements, pad with idle calls, and use the plus and minus response basis to split a bit query into idle and phase branches. Put $h(w)=\min(w,n-w)$ and $J=\lfloor n/2\rfloor$.
+
+For analysis alone, write $X=\{i:x_i=1\}$ and attach a reference register. For fixed $w$ the joint vector is
+\[
+ {\binom nw}^{-1/2}\sum_{|X|=w}|X\rangle|\psi_X\rangle .
+\]
+A query controlled by address $i$ acts on this register by $(-1)^{1_{i\in X}}$. Between calls only the work register changes.
+
+On the space of functions of $j$-subsets of $N$ elements with counting inner product, let $(Uc)_B=\sum_{A\subset B,\ |A|=j}c_A$ for $|B|=j+1$, and let $F=U^*$. Counting the two-step paths gives $FU-UF=(N-2j)I$. In particular $U$ is injective below the middle. Write $\HH_j^N=\ker F$, of dimension $\binom Nj-\binom N{j-1}$ for $j\le N/2$, with the second term zero at $j=0$. For $c\in\HH_j^N$ put
+\[
+ L_{w,j}c=\frac{U^{w-j}c}{(w-j)!},\qquad
+ \norm{L_{w,j}c}^2=\binom{N-2j}{w-j}\norm c^2
+ \quad (j\le w\le N-j).
+\]
+Indeed $FU^a c=a(N-2j-a+1)U^{a-1}c$ by induction. Moving powers of $U$ across an inner product shows that the images for distinct $j$ are orthogonal, since a surplus lowering operator kills a harmonic vector. Their dimensions sum to the full dimension when we use $0\le j\le\min(w,N-w)$. For $N=n$ let $A_{w,j}$ be the isometry obtained by dividing $L_{w,j}$ by the square root of the binomial factor. The initial reference vector lies in its constant layer.
+
+Fix $i$ and take a unit $c\in\HH_j^{n-1}$ for $2j\le n-1$ on the remaining addresses. Extend it by zero on subsets containing $i$, giving $c^0\in\HH_j^n$. For $j<J$ define a second vector of degree $j+1$ by
+\[
+ c^1_{A\cup\{i\}}=-c_A,\qquad
+ c^1_B=(Uc)_B/(n-1-2j)\quad (i\notin B).
+\]
+Here $U$ uses the remaining addresses. The commutation formula gives $Fc^1=0$ on all $n$ addresses and $\norm{c^1}^2=(n-2j)/(n-1-2j)$. Normalize to $\widehat c^1$. At each degree the direct extensions and normalized lifts from one degree below form an orthonormal basis as $c$ ranges over orthonormal bases. Orthogonality follows from $\ker F\perp\im U$ on the remaining addresses, and the dimensions add up. At $j=n/2$ for even $n$, only lifts from below occur.
+
+For $j<h(w)$, use the two normalized evaluations of $c$ on the branches $i\notin X$ and $i\in X$, respectively, as coordinate vectors. With $p=(w-j)/(n-2j)$, the two columns are
+\[
+ A_{w,j}c^0=(\sqrt{1-p},\sqrt p),\qquad
+ A_{w,j+1}\widehat c^1=(\sqrt p,-\sqrt{1-p}).
+\]
+The first follows from the norm formula, and the sign of the second follows by evaluating on the first branch, where $c^1$ gives $(w-j)/(n-1-2j)$ times the evaluation of $c$. Thus the phase call on these two coefficients is
+\[
+ O_j(w)=\begin{pmatrix}1-2p&2\sqrt{p(1-p)}\\2\sqrt{p(1-p)}&2p-1\end{pmatrix}.
+\] For $j=w$ the direct extension has no support on the second branch. For $j=n-w$ its first branch is zero, since $U^{N-2j+1}c=0$ on the $N=n-1$ remaining positions by the norm recurrence. These are exactly the two endpoint signs, also covering the final direct extensions for odd $n$.
+
+
+The coefficient spaces for a layer are $\HH_j^n$ tensored with the work register. All basis changes on these spaces are independent of $w$. Each call uses a direct sum over the address and response labels. It matches disjoint directions in adjacent layers by the displayed reflections. Work gates act within each layer. Complex coefficients may be replaced by their real and imaginary parts, duplicating the real query blocks.
+
+Now keep only edges with $0\le j<K$, idling other query directions. If $n=2K-1$, give each unmatched direct direction at $j=K-1$ a fresh upper partner in a formal layer $K$. This preserves the bottom coefficient for all integer $w\le K$. Indeed the first absent layer cannot be reached, since the off-diagonal entry at $j=h(w)$ is zero if that edge exists. If $h(w)=K$ the omitted upward call acts as $+1$ on its lower direction. The same truncation preserves the bottom coefficient at $w=n$, as edge zero closes there. At these endpoint weights blocks above the first closed edge can be ignored.
+
+For real $w\in[K-1,n-K+1]$ all retained blocks are orthogonal. Take the real overlap of the bottom coefficient with the zero-input final vector. It has absolute value at most one on that interval. Its path expansion starts and ends at layer zero and crosses each edge an even number of times. The radicals thus cancel and each call contributes at most one to the degree. The resulting polynomial also evaluates correctly at the stated integer weights, since paths crossing a closed edge vanish. The bottom coefficient at such a weight is the mean of the workspace states over that slice. Exact detection makes it orthogonal to the zero-input vector on $Y$, and at $n$ its norm is at most one. This proves the lemma.
+\end{proof}
+
+\section{A real approximation problem}\label{sec:minimax}
+Suppose \eqref{eq:eligible} holds, $L>K$ and $t\ge b$. On $[K,L]$ minimize $\|gq\|_\infty$ over real $q$ with $q(0)=1$ and $\deg q\le t-b$. Denote this minimum by $m_t(L)$ and a minimizing product by $p=gq$.
+
+\begin{lemma}\label{lem:alternate}
+Put $r=t-b$. The minimizer is unique. It has $r$ free roots, all simple in $(K,L)$. Its absolute value is at most $1-x/K$ on $[0,K]$. There are $r+1$ alternating extremal points strictly to the right of $K$, the last one being $L$. The function $m_t(L)$ is continuous and strictly increasing from zero to infinity. Consequently there is a unique $M_t>K$ where $m_t(M_t)=1$, and $d_Y(L)\le t$ exactly for $L\le M_t$.
+\end{lemma}
+
+\begin{proof}
+Existence follows by bounding the coefficients via interpolation at $r+1$ distinct points of $(K,L]$. The minimum is positive. Its contact set is finite, since the product is nonconstant. If there were at most $r$ consecutive sign groups among the contacts, choose a polynomial $u$ with one simple root in each intervening gap. Choose its sign so that $g(x)xu(x)$ has the same sign as $p$ at every contact. Subtracting a small multiple of $xu$ from $q$ strictly improves the norm, by compactness away from small neighborhoods of the contacts. Thus there are at least $r+1$ alternating points. Their gaps force exactly $r$ free roots. Uniqueness follows by averaging two minimizers. At every alternating point of the average they coincide, forcing their difference to vanish identically.
+
+There are $b-1$ distinct derivative roots between the prescribed roots. Another $r$ come from the first $r$ contacts, so the last contact must be $L$ and $p'(L)\ne0$. All free factors $1-x/\rho$ with $\rho>K$ have modulus at most one on $[0,K]$. Apply \eqref{eq:eligible} to the remaining product.
+
+Continuity for $L>K$ follows by using a fixed minimizer for upper semicontinuity and the same local interpolation bound for compactness. Equality of the minimum at two distinct lengths would make the longer minimizer optimal on the shorter interval and give an internal contact where its derivative cannot vanish. At $K$ use $q=1$. At infinity a bounded subsequence would imply $\|q(L\,\cdot)\|_{[1/2,1]}=O(L^{-b})$, impossible by interpolation at zero. This proves all assertions.
+\end{proof}
+
+For $n\ge2K$, Lemma~\ref{lem:reference} applied on $[K,n-K+1]$ implies $d_Y(n-K+1)\le D_Y(n)$. Indeed every detector polynomial has the prescribed factors, so its norm there is at least the minimum of Lemma~\ref{lem:alternate}. The continuous upper bound $D_Y(n)\le d_Y(n)$ follows from \cite[Lemma 3.3]{xu}, or from the synthesis below using an idle amplitude to implement the maximal real length.
+
+\subsection{Closing the interval for two possible positive weights}
+In this subsection $Y=\{1,2\}$. The case $n=2$ follows from the two prescribed roots and direct inspection. For $n\ge3$ every detector needs at least two queries by Lemma~\ref{lem:reference}. We show that for $t\ge2$ and $n>M_t$, no $t$-query detector exists.
+
+First, $M_t\ge\csc^2(\pi/(2t))$. Put $a=\lceil t/2\rceil$ and $b'=\lfloor t/2\rfloor$. Write $T_j(\cos v)=\cos(jv)$, and set
+\[
+ A=\csc^2(\pi/(4a)),\qquad B=2\csc^2(\pi/(4b')).
+\]
+The product $T_a(1-2x/A)T_{b'}(1-2x/B)$ vanishes at 1 and 2 and is bounded by one in modulus up to $\min(A,B)$. Both lengths exceed or equal $\csc^2(\pi/(2t))$. For odd $t\ge5$ use $\sin(\pi/(4b'))\le [t/(t-1)]\sin(\pi/(2t))$ by concavity, with $t/(t-1)<\sqrt2$. For $t=3$, $B=4$.
+
+Let $p_*$ be the extremizer at $M_t$. For $t\ge3$ the penultimate contact lies at most at $M_t-1$. To see this, a real polynomial of degree at most $t$ bounded by one in modulus on $[-1,1]$ with value 1 at the right endpoint is at least $T_t(z)$ on $[\cos(\pi/t),1]$. Indeed, use Lagrange interpolation at $\cos(j\pi/t)$, $0\le j\le t$. On the open last interval before 1 the basis functions for $j\ge1$ have signs $(-1)^{j-1}$, so the alternating values of $T_t$ minimize the interpolant. After affine rescaling and choice of sign, the opposite extremal value must be at distance at least $M_t\sin^2(\pi/(2t))\ge1$.
+
+
+Use all $t-2$ interior contacts, followed by $n$ in place of $M_t$. At the interior contacts a putative detector polynomial $p$ has modulus at most one since they lie in $[1,n-1]$. At $n$ the same holds by Lemma~\ref{lem:reference}, whereas $|p_*(n)|>1$ with its last contact sign, since all roots are smaller than $M_t$. The polynomial
+\[
+                    \frac{p_*(x)-p(x)}{x(x-1)(x-2)}
+\]
+has degree at most $t-3$. Its values on those $t-1$ nodes alternate weakly in sign with a strict last sign. This is impossible, as its divided difference of order $t-2$ is zero but all nonzero summands have the same sign. For $t=2$ the two polynomials would coincide, already impossible at $n$. This proves $D(n)=d(n)$.
+
+\section{Producing an address with the same degree}\label{sec:match}
+We first give a synthesis and a matching argument. The estimates ensuring the necessary slack are in the next section.
+
+\subsection{Vector polynomial synthesis}
+Let $u$ be the unit uniform address state, $O_X$ the phase query, $z=1-2w/n$, $s=\sqrt{1-z^2}$ and $v_X=(O_Xu-zu)/s$ when $s>0$. Real vector polynomials $A,B$ of degrees at most $t,t-1$ with
+\[
+                \|A(z)\|^2+(1-z^2)\|B(z)\|^2=1
+\]
+can be synthesized as $u\otimes A(z)+v_X\otimes sB(z)$ in at most $t$ queries. The second term is zero at the endpoints. Here and below label spaces can be padded by zeros.
+
+Indeed one query reflects a selected pair of label directions, one on $u$ and the other on $v_X$, by the matrix with rows $(z,s)$ and $(s,-z)$. Basis changes controlled by the known projections onto $u$ and $u^\perp$ bring the two directions to a single active label. All other labels idle. The phase call preserves $\operatorname{span}(u,v_X)$, and the basis changes are then undone. This implementation never needs to prepare an unknown $v_X$.
+
+For $t>0$ the leading coefficients $A_t,B_{t-1}$ have equal norm and
+$A_t^\tr A_{t-1}=B_{t-1}^\tr B_{t-2}$, with missing coefficients zero. These follow by comparing the top two powers. If the common norm is nonzero, choose those unit directions and write $a,b_0$ for the corresponding scalar components. The reflection sends them to
+\[
+                z(a-zb_0)+b_0,\qquad s(a-zb_0).
+\]
+The top two terms cancel in $a-zb_0$. The other directions already have lower degree. This reduces both bounds by one, as does the case of zero leading coefficients. Iteration and reversal prove the claim, since a constant unit vector is free.
+
+For completeness, take $p_*$ at the maximal length $M_t\ge n$ in Lemma~\ref{lem:alternate}. It equals 1 at 0, has modulus one at $M_t$, and all roots lie inside. Thus $(1-p_*(x)^2)/(x(M_t-x))$ is a polynomial nonnegative on the real line. Factoring into conjugate pairs and even real multiplicities gives a sum of two squares of degree at most $t-1$ each. With $z=1-2x/M_t$ these are the required upper coordinates after multiplying by $M_t/2$. Use the initial state $\sqrt{n/M_t}\,u$ plus the remaining norm on a known idle symbol, which realizes this $z$ at $x=w$. The bottom amplitude $p_*(w)$ distinguishes zero. This proves the detection upper bound directly.
+
+
+\subsection{One decoder for many possible weights}
+Let $\Gamma$ range over the compact convex set of real positive semidefinite $b\times b$ matrices of diagonal one. Denote the columns of its positive semidefinite square root by $\xi_j$ indexed by $j\in Y$. These are unit vectors, continuous in $\Gamma$, with Gram matrix $\Gamma$.
+
+\begin{lemma}\label{lem:match}
+Suppose $K<n$. Let real vector polynomials $A_\Gamma(x)$ of degree $t$ depend continuously on $\Gamma$. Assume for one common unit vector $e$ perpendicular to the column space used for the $\xi_j$ that
+\[
+ A_\Gamma(0)=e,\quad
+ A_\Gamma(j)=\sqrt{j/n}\,\xi_j\ (j\in Y),\quad
+ \|A_\Gamma(n)\|=1 .
+\]
+Suppose also that $\|A_\Gamma(x)\|\le1$ on $[0,n]$ and $\|A_\Gamma(x)\|\ge1$ outside. Then $S_Y(n)\le t$.
+\end{lemma}
+\begin{proof}
+The polynomial
+\[
+  U_\Gamma(x)=\frac{1-\|A_\Gamma(x)\|^2}{x(n-x)}
+\]
+is nonnegative on the real line, of degree $2t-2$ with positive leading coefficient. Take the unique complex polynomial with roots in the closed upper half-plane, positive leading coefficient and modulus squared $U_\Gamma$ on the real line. It takes half the multiplicity of each real root. Its coefficients are continuous. Indeed, along a convergent sequence the roots stay bounded by the nonvanishing leading term, and every subsequential limit must give the same factor by uniqueness. Write $Q_\Gamma$ for the vector of real and imaginary parts.
+
+Now $\|Q_\Gamma(j)\|^2=1/(nj)$. The Gram matrix of $\sqrt{nj}Q_\Gamma(j)$, $j\in Y$, is a continuous self-map of the stated convex compact set. Brouwer's theorem gives a fixed point. Equality of Gram matrices yields a single input-independent isometry sending $\sqrt{nj}Q_\Gamma(j)$ to $-\xi_j$ at every prescribed $j$, by defining the map on linear combinations and using norm preservation.
+
+Use synthesis at this fixed point with $x=n(1-z)/2$, bottom vector $A_\Gamma(x)$ and upper polynomial $nQ_\Gamma(x)/2$. Apply the isometry on the $u^\perp$ branch. At positive weight $j\in Y$ the state becomes
+\[
+  \left(\sqrt{j/n}\,u-\sqrt{1-j/n}\,v_X\right)\otimes\xi_j
+     =\frac{1}{\sqrt j}\sum_{i\in X}|i\rangle\otimes\xi_j .
+\]
+At zero the state is $u\otimes e$, supported on a separate label. Reading the label and address completes the search.
+\end{proof}
+
+
+\section{How much extra length suffices?}\label{sec:slack}
+We construct the bottom polynomials of Lemma~\ref{lem:match}. The interpolation estimate is isolated so it can be sharpened for two positive weights.
+
+\begin{lemma}\label{lem:cost}
+Assume \eqref{eq:eligible}, $n\ge 2K$, $n>K+1$, $0<C\le n$, $L=n+C$, $\rho=L/n$ and $t=d_Y(L)\ge b+1$. Suppose for each $\Gamma$ there are continuous choices of vector polynomials $H$ of degree at most $t-1$ with
+\[
+ H(0)=0,\qquad H(j)=\frac{\sqrt{j}}{1-j/n}\,\xi_j,\qquad
+ \|H(x)\|\le B\min(1,x)\quad(0\le x\le n).
+\]
+If
+\begin{equation}\label{eq:criterion}
+           B^2/n\le1-\rho^{-2b},\qquad
+           B^2/n+K/n^2\le 1/K,
+\end{equation}
+then $S_Y(n)\le t$.
+\end{lemma}
+\begin{proof}
+Write $p=gq$ for the minimizer at $L$. Keep the prescribed roots in place and compress the other roots by $\rho$. With two additional orthogonal unit labels $e,e'$ perpendicular to the interpolation space put
+\[
+ f(x)=g(x)q(\rho x),\qquad a^2=1-f(n)^2,\qquad
+ A_\Gamma(x)=f(x)e+a\frac{xg(x)}{ng(n)}e'
+                      +\frac{1-x/n}{\sqrt n}H(x).
+\]
+Here $a\ge0$. For $K\le x\le n$ we have
+\[
+ |f(x)|=|p(\rho x)|\prod_{j\in Y}\frac{x-j}{\rho x-j}
+       \le |f(n)|\le \rho^{-b}
+\]
+since each ratio increases and $L$ is a contact. Thus $a^2\ge1-\rho^{-2b}$. Also $|g(x)|\le|g(n)|$ in this range. The squared norm is at most
+\[
+     f(n)^2+a^2(x/n)^2+(B^2/n)(1-x/n)^2\le1.
+\]
+On $[0,K]$ every free root before compression exceeds $K$ and $\rho\le2$, so $|q(\rho x)|\le1$. We have $|g(n)|\ge1$ and $|f(x)|\le 1-x/K$. The last two squared components total at most $(K/n^2+B^2/n)x\le x/K$. For $x<0$ all factors in $f$ are at least one. For $x>n$ both $|f|$ and $|xg|$ increase, giving norm at least one. The exact degree is $t$ by the $e$ component. All endpoint and interpolation values follow from the formula. Apply Lemma~\ref{lem:match}.
+\end{proof}
+
+
+\subsection{Uniform interpolation for many weights}
+For a polynomial satisfying \eqref{eq:continuous} with $L\ge n$ we have
+\begin{equation}\label{eq:degree}
+                  t\ge\frac{\log 4}{2\sqrt5}\,b\sqrt{n/K}>0.3b\sqrt{n/K}.
+\end{equation}
+Indeed the divided difference on $\{0\}\cup Y$ has absolute value $1/\prod_{j\in Y}j\ge K^{-b}$, attained by $|p^{(b)}|/b!$ somewhere in $[0,K]$. On the complex circle of radius $4K$ about that point we have $|p(z)|\le\exp(2t\sqrt{5K/n})$. To see this write $1-2z/n=(u+1/u)/2$ with $|u|\ge1$. The maximum principle applied after division by $u^t$ in the exterior disk gives $|p(z)|\le |u|^t$ and
+\[
+ \cosh(\log|u|)=(|z|+|n-z|)/n\le1+2|z|/n .
+\]
+Cauchy's derivative bound proves \eqref{eq:degree}.
+
+Take $C=C_K$, $n\ge C$, $t=d_Y(n+C)$, and
+\[
+ m=\lfloor\sqrt{n/K}/4\rfloor,\qquad
+ y(x)=\frac{1-T_m(1-2x/n)}{2}=\sin^2(m\arcsin\sqrt{x/n}).
+\]
+Then $bm+1\le t$ and $m\ge\sqrt{n/K}/5$. On $[0,K]$ the angle $2m\arcsin\sqrt{x/n}$ is at most $\pi/2$ by convexity of $\arcsin$. Therefore
+\[
+ y'(x)=\frac{m\sin(2m\arcsin\sqrt{x/n})}{2\sqrt{x(n-x)}}
+       \ge\frac{2m^2}{\pi n}>\frac1{40K}.
+\]
+We also have $0\le y(x)\le\min(1,x)$ on $[0,n]$ by $|\sin(mu)|\le m|\sin u|$.
+
+Interpolate the target vectors of Lemma~\ref{lem:cost} at the nodes $y(j)$ for $j\in\{0\}\cup Y$. Compose this degree-$b$ interpolant with $y(x)$. Each Lagrange basis function for $j>0$ has numerator bounded by $\min(1,x)$ due to its zero factor at the origin. Its denominator has modulus at least
+\[
+  (40K)^{-b}\prod_{l\in\{0\}\cup Y,\ l\ne j}|j-l|
+       \ \ge\ (40K)^{-K}\,j!(K-j)! ,
+\]
+since the missing factors are at most $K$ each. The resulting $H$ works with
+\[
+    B=2\sqrt K\,220^K,\qquad
+    (40K)^K\,2^K/K!\le(80e)^K<220^K .
+\]
+Here $e$ in the numerical estimate is Euler's number. For every $K\ge1$, $B^2\le C_K/(4K)$, as follows at $K=1$ and by taking successive ratios. Since $1-\rho^{-2b}\ge C_K/(2n)$, \eqref{eq:criterion} holds. This proves \eqref{eq:chain}.
+
+\subsection{Counting all possible exceptions}
+For $L\ge K$, the product of
+$T_{a_j}(1-2x/L_j)$ with $a_j=\lceil(\pi/4)\sqrt{L/j}\rceil$ and $L_j=j\csc^2(\pi/(4a_j))\ge L$ gives
+\[
+               d_Y(L)\le\sum_{j\in Y} a_j\le K+(\pi/2)\sqrt{LK}.
+\]
+For $C_K\le n\le N$ the three costs agree unless the integer function $d_Y$ jumps between $n-K+1$ and $n+C_K$. Summing the difference over these $n$ gives at most $(K+C_K)d_Y(N+C_K)$ by telescoping. Including $n<C_K$ gives the asserted $O_K(\sqrt N)$ bound. For the simultaneous version let $k_0$ be the maximum allowed $K$ in Theorem~\ref{th:most}. There are fewer than $2^{k_0}$ promises. Taking a union bound gives $O((2\cdot10^6)^{k_0}\sqrt{Nk_0})$, proving the theorem.
+
+
+\section{An explicit bound for zero, one or two marks}\label{sec:pairconstant}
+Here $Y=\{1,2\}$. We sharpen the degree lower bound to leave room for better interpolation.
+
+\begin{lemma}\label{lem:115}
+If $n\ge10^4$, then $d(n)>1.15\sqrt n$.
+\end{lemma}
+\begin{proof}
+Set $l=\lfloor1.15\sqrt n\rfloor$, $x_j=n\sin^2(j\pi/(2l))$, $0\le j\le l$, with $\delta_j=1$ for $1\le j<l$ and $\delta_l=1/2$. We use
+\[
+ 1.85<x_1<1.91,\qquad x_2>7.4,\qquad
+ \sum_{j=1}^l\frac{\delta_j}{x_j}=\frac{4l^2-1}{6n}.
+\]
+The numerical bounds follow from $1.14\sqrt n\le l\le1.15\sqrt n$ and $u-u^3/6\le\sin u\le u$ at these small angles. For the sum let $P(x)=T_l(1-2x/n)$. Its critical points are $x_1,\ldots,x_{l-1}$, so the sum is $-P''(0)/P'(0)+1/(2n)$, giving the stated value by the Chebyshev equation.
+
+Suppose \eqref{eq:continuous} holds at degree $l$. Interpolate at $1,2,x_2,\ldots,x_l$ and evaluate at zero. The two prescribed values vanish, hence
+\[
+ 1\le\sum_{j=2}^l \frac{4\delta_j(x_j-x_1)}{x_1(x_j-1)(x_j-2)}
+   \le \frac{4\cdot1.2}{1.85}
+       \left(\frac{2\cdot1.15^2}3-\frac1{1.91}\right)<1 .
+\]
+For the first inequality, the absolute Lagrange coefficients at zero for nodes $x_1,\ldots,x_l$ are $2\delta_j$. This follows from the nodal polynomial $(x-n)P'(x)$ and the Chebyshev equation at its internal roots. Replace $x_1$ by $1,2$ in the products. For the second inequality use $x(x-1.85)\le1.2(x-1)(x-2)$ for $x\ge7.4$ by expansion. This contradiction proves the bound.
+\end{proof}
+
+
+For $n\ge10^4$ take $C=128$, $t=d(n+C)$ and $m=\lfloor0.575\sqrt n-1/2\rfloor$. By Lemma~\ref{lem:115}, $2m+1\le t$. With the same $y$ as in the preceding section we have
+\[
+      0.28<y(1)<0.30,\qquad 0.50<y(2)<0.53 .
+\]
+Indeed $0.56\sqrt n\le m\le0.575\sqrt n$ and
+$u\le\arcsin u\le u/\sqrt{1-u^2}$. These bounds, with the alternating sine series through the negative seventh and positive fifth powers, suffice. The file \texttt{constants.py} checks the rational estimates.
+
+For $0\le y\le1$ the Lagrange functions of $y(1),y(2)$ among the three nodes $0,y(1),y(2)$ have absolute values at most
+\[
+       \frac{0.50\, y}{0.28\cdot0.20},\qquad
+       \frac{0.72\, y}{0.50\cdot0.20},
+\]
+respectively. After multiplying by $\sqrt j/(1-j/n)$ and summing we may take $B=20$ since $y(x)\le\min(1,x)$. For the first bound in \eqref{eq:criterion} use
+\[
+       n(1-\rho^{-4})\ge 4C/(1+C/n)^4>400 .
+\]
+The second is immediate. Thus $S(n)\le d(n+128)$ by Lemma~\ref{lem:cost}. Since $D(n)=d(n)$ and $d$ is nondecreasing, any exception must lie among the last 128 lengths of its detection range. This proves Theorem~\ref{th:pair}.
+
+\section{Integer certificates for finite instances}\label{sec:cert}
+The package supplies exact instances of Theorem~\ref{th:pair} and a separate sufficient condition for search at small lengths. For $t\ge2$ let $N_t=\lfloor M_t\rfloor$. For $t\ge3$ let $W_t$ denote the largest integer $n\ge2$ for which there is a polynomial $p$ of degree at most $t-1$ with the same normalization and prescribed roots as in \eqref{eq:continuous}, satisfying
+\begin{equation}\label{eq:weighted}
+                      (1-x/n)p(x)^2\le1\qquad(0\le x\le n).
+\end{equation}
+This inequality is preserved on shortening the interval and replacing $n$ by the shorter length. In the certificates the polynomials realizing the lower endpoints for $W_t$ have only positive roots.
+
+\subsection{A verified address from the weighted condition}
+If \eqref{eq:weighted} holds with only positive roots, put $q(\lambda)=p(n\lambda)$. The polynomial
+\[
+                 \frac{1-(1-\lambda)q(\lambda)^2}{\lambda}
+\]
+is nonnegative on the entire real line, since $q(\lambda)\ge1$ at negative $\lambda$. Factor it as $\|a(\lambda)\|^2$ by conjugate roots. Its degree is $2\deg q$ and the leading vector of $a$ has norm equal to the absolute leading coefficient of $q$. Choose a unit vector $e$ so that $a-qe$ has degree at most $\deg q-1$. At $\lambda=w/n$ the state
+\[
+              (I-\Pi_X)u\otimes q e+\Pi_X u\otimes a
+\]
+is normalized, with $\Pi_X$ the projection onto marked addresses. Since $\Pi_Xu=\lambda u-(s/2)v_X$, its polynomials in the synthesis of Section~\ref{sec:match} are $A=qe+\lambda(a-qe)$ and $B=-(a-qe)/2$. Hence it takes at most $t-1$ queries. Measure an address and verify it with the final call. On positive inputs the unmarked part vanishes, and on zero the verification always reports absence.
+
+
+
+\subsection{Using the last query coherently}
+There is a stronger sufficient test. Write $R_t$ for the analogous largest length with the degree bound $t-1$ but with
+\begin{equation}\label{eq:enhanced}
+             (1-x/n)(1-x/(2n))^2p(x)^2\le1
+                  \qquad (0\le x\le n).
+\end{equation}
+Again feasibility is monotone with the length. As before we use solutions whose roots are all positive. Put $q(\lambda)=p(n\lambda)$. Factor
+\[
+ \|a(\lambda)\|^2=\frac{1-(1-\lambda)(1-\lambda/2)^2q(\lambda)^2}{\lambda}
+\]
+over the real line, using the same sign argument as above. Now $\deg a=\deg q+1$. Its leading vector has half the norm of the leading coefficient of $q$. Write $b_0=(\lambda/2)q\,v$ for a fixed unit vector $v$ chosen to cancel this leading term in $a-b_0$. Put $f=(1-\lambda)q$ and choose a separate unit label $e$ perpendicular to $v$ and all coefficients of $a$. Consider
+\[
+       u\otimes f e+(I-\Pi_X)u\otimes b_0+\Pi_Xu\otimes a.
+\]
+The first two terms give squared norm
+\[
+     f^2+(1-\lambda)\|b_0\|^2
+       =(1-\lambda)(1-\lambda/2)^2q^2.
+\]
+Thus the state is normalized. Its synthesis uses the polynomials
+\[
+          A=f e+b_0+\lambda(a-b_0),\qquad B=-(a-b_0)/2
+\]
+of degrees at most $t,t-1$ respectively. At zero only $u\otimes e$ remains. At both positive promised weights only $\Pi_Xu\otimes a$ remains. Reading the output takes no further query. This construction applies to more general prescribed root sets as well.
+
+\paragraph{A hand calculation at length five.}
+Set $p=g=(1-x)(1-x/2)$, $n=5$, $t=3$. On $[0,2]$ inequality \eqref{eq:enhanced} follows from $|g|\le1$. On $(2,5)$ the left side $U$ has concave logarithm, with $U(4)=81/125$ and $(\log U)'(4)=1/3$. Hence $U(x)\le (81/125)\exp(1/3)\le243/250<1$. This proves $S(5)\le3$. Any detector with two calls would have polynomial $g$ by Lemma~\ref{lem:reference}, impossible since $g(5)=6$. Therefore $D(5)=S(5)=3$. In contrast \eqref{eq:weighted} alone at the same degree already fails at $x=4$.
+
+\paragraph{Explicit label space.}
+For this example use $x=w$ and $a=v_0+xv_1+x^2v_2+x^3v_3$. Choose $v=20v_3$ and prescribe the Gram matrix of $(v_0,\ldots,v_3)$ by
+\[
+       \frac{1}{800}
+       \begin{pmatrix}
+          13600&-9000&1800&-103\\
+          -9000&8208&-1934&120\\
+          1800&-1934&486&-31\\
+          -103&120&-31&2
+       \end{pmatrix}.
+\]
+It is positive definite. Direct multiplication gives
+\[
+   \|a\|^2=\frac{5-(5-x)(1-x)^2(1-x/2)^2(1-x/10)^2}{x},
+\]
+and $b_0=2xg(x)v_3$ has the same cubic coefficient. The file \texttt{five.py} checks positive definiteness by rational elimination and synthesizes the three pairs of directions by reversing the degree reduction. It then executes the calls on address coefficients for all 16 promised inputs, checking probabilities, normalization and the zero flag by fractions. Each address coefficient is scaled by $\sqrt5$ to avoid radicals. This is an exact simulation in the query model.
+
+\subsection{What the certificates prove}
+For each threshold, a positive certificate consists of roots $1,2,r_3,\ldots,r_d$ in increasing order with $r_d<n$ and test points in each gap after 2, including the final interval up to $n$. Use $d=t$ for $N_t$ and $d=t-1$ for $W_t$ and $R_t$. The normalized product is bounded by one on $[0,2]$. On each remaining interval let $U$ be the squared product, multiplied by $1-x/n$ for $W_t$ or by $(1-x/n)(1-x/(2n))^2$ for $R_t$. The logarithm of $U$ is concave between its zeros. At a test point $a$ with $U(a)>0$, put $h=\max_x U'(a)(x-a)$ over the two endpoints and $a$. If $h<U(a)$,
+\[
+          U(x)\le U(a)\exp(h/U(a))\le U(a)^2/(U(a)-h).
+\]
+This also covers a nonzero endpoint test by one-sided differentiation. The verifier clears denominators and checks the right-hand side is at most one using integers.
+
+For the negative certificate at the next length $n'=n+1$, interpolate $p/g$ at $d-1$ rational nodes $x_i>2$ up to $n'$, strictly below $n'$ in the weighted case. Feasibility requires
+\[
+           1\le \sum_i \frac{1}{g(x_i)h_i}
+                     \prod_{j\ne i}\frac{x_j}{|x_i-x_j|},
+ \qquad h_i\in\{1,\sqrt{1-x_i/n'},(1-x_i/(2n'))\sqrt{1-x_i/n'}\}.
+\]
+Use these three choices for $N_t,W_t,R_t$ respectively. The certified upper bounds on this sum are strictly less than one. The code rounds each inverse square root up using integer square roots. The choice of nodes, roots and test points is heuristic. The two checks do not rely on the discovery method.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+Budget $t$ & $N_{t-1}$ & $W_t$ & $R_t$ & $N_t$\\
+\midrule
+3 & 3 & 4 & 5 & 6\\
+4 & 6 & 8 & 9 & 11\\
+5 & 11 & 13 & 15 & 17\\
+6 & 17 & 20 & 22 & 24\\
+7 & 24 & 28 & 31 & 33\\
+8 & 33 & 38 & 41 & 43\\
+9 & 43 & 48 & 52 & 54\\
+128 & 10858 & 10943 & 10994 & 11029\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The file \texttt{certificates.py} verifies 127 unweighted thresholds for $2\le t\le128$ and 126 thresholds for each of the two weighted tests. In particular $N_2=3$. On $N_{t-1}<n\le R_t$ both costs equal $t$. Including $n=2$ by direct queries, the original condition yields 5480 certified lengths with equal costs. The enhanced test raises that number to 8722. Beyond $R_t$, failure of the test excludes this particular polynomial certificate only. It does not imply a query lower bound for general search.
+
+For every remaining length the unweighted polynomial of degree $D(n)$ has positive roots and satisfies \eqref{eq:weighted}. Applying Section~7.1 with $t=D(n)+1$ leaves the two possibilities $S(n)=D(n)$ and $S(n)=D(n)+1$. This argument works at all lengths for $Y=\{1,2\}$ by taking the extremizer at $M_{D(n)}$. The 2306 undecided cases within the checked range are reported as intervals by \texttt{lookup.py}.
+
+\clearpage
+\section{Reproducing the three calls at length five}
+The file \texttt{five.py} uses an exact coordinate rule for each call. We spell it out to distinguish it from a simulation that inserts the unknown marked set into the choice of directions. Write $r_i$ for the label vector at address $i$ multiplied by $\sqrt5$. Let $p,q$ be the current pair of directions obtained by synthesis, of the same squared norm $h>0$, before normalization. Set
+\[
+       \bar r=\tfrac15\sum_i r_i,\qquad
+       \gamma_i=\frac{\langle \bar r,p\rangle+
+                           \langle r_i-\bar r,q\rangle}{h}.
+\]
+This is the projection onto the orthogonal sum of the uniform address direction with label $p$ and its address complement with label $q$. After encoding both parts on one active query label, the input enters only through the phase in the following update.
+\[
+ \delta_i=\big((-1)^{x_i}-1\big)\gamma_i,\qquad
+ r'_i=r_i+\bar\delta p+(\delta_i-\bar\delta)q,\qquad
+ \bar\delta=\tfrac15\sum_i\delta_i .
+\]
+Equal norm makes the label encoding isometric. The updated coefficients are rational in the chosen basis, even though converting the directions to an orthonormal laboratory basis could require irrational entries. The three pairs of directions are printed by \texttt{python five.py --gates}. Initially $r_i=e$ for every address. At zero they remain unchanged. At weight $w=1,2$ the required final vectors are zero off the marked set and $\sum_{j=0}^3 w^j v_j$ on the marked set. Their squared norms divided by five are exactly $1/w$ at those addresses.
+
+\paragraph{Limitations.}
+The density statement concerns integer lengths, with no distributional assumption on the input strings. For a single fixed length it can leave the answer undecided. We do not resolve the exact search cost in every transition range. The fixed-point argument is existential and places no bound on classical preprocessing, gate counts or precision requirements. Tests of finitely many inequalities cannot validate the general proof or establish novelty.
+
+\begin{thebibliography}{9}\small
+\bibitem{bbht} M. Boyer, G. Brassard, P. H{\o}yer and A. Tapp. \emph{Tight bounds on quantum searching}. \arx{quant-ph/9605034}.
+\bibitem{zalka} C. Zalka. \emph{A Grover-based quantum search of optimal order for an unknown number of marked elements}. \arx{quant-ph/9902049}.
+\bibitem{spalek} R. \v Spalek.
+\emph{The Multiplicative Quantum Adversary}. \arx{quant-ph/0703237}.
+\bibitem{deng} Y. Deng, Z. Hao, H. Lin, Q. Liu, V. Mirrokni, J. Shao and D. P. Woodruff.
+\emph{Beyond the $n/2$ Threshold: Quantum Query Complexity for Computing Hamming Weight and Symmetric Functions}. \arx{2611.09809}.
+\bibitem{xu} G. Xu, M. Liu, M. Wu and H. Zhang.
+\emph{Distribution of symmetric partial Boolean functions by query complexity and real degree}. \arx{2611.38909}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>精确量子搜索要查几次？</title>
+<style>
+  :root {
+    --ink: #182e2c; --dim: #526461; --rule: #cad1c9;
+    --green: #076358; --warm: #9f3919; --wash: #e1eee7;
+    color: var(--ink); background: #f8f8f2;
+    font: 16px/1.65 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  * { box-sizing: border-box }
+  body { max-width: 790px; margin: auto; padding: clamp(18px, 4vw, 44px) 24px 32px }
+  p, h1, h2 { margin: 0 }
+  .eyebrow, footer, .examples, .pair, .compare { display: flex; align-items: center }
+  .eyebrow { gap: 10px; color: var(--green); font-size: .84rem; letter-spacing: .06em }
+  h1 { font: 700 clamp(1.65rem, 5vw, 2.6rem)/1.3 "Songti SC", SimSun, serif; margin: 15px 0 9px }
+  header p, footer, .examples { color: var(--dim) }
+  header p { font-size: .96rem }
+  form { margin: 24px 0 18px }
+  label, h2 { font-size: 1rem; font-weight: 650 }
+  .entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 7px 0 }
+  button, input { color: inherit; font: inherit; border-radius: 5px }
+  input { min-width: 0; border: 1px solid #85948b; background: white; padding: 8px 14px; font-size: 1.4rem }
+  button { cursor: pointer; background: none; border: 1px solid var(--rule); padding: 4px 10px }
+  button:hover:enabled { border-color: var(--green); color: var(--green) }
+  button:disabled { opacity: .42; cursor: default }
+  button:focus-visible, input:focus { outline: 3px solid #b45c24; outline-offset: 2px }
+  .go { padding: 0 28px; background: var(--green); border-color: var(--green); color: white; font-weight: 600 }
+  .go:hover:enabled { color: white; background: #09483f }
+  .examples { gap: 2px 16px; flex-wrap: wrap; font-size: .88rem }
+  .link { border: none; padding: 3px 0; color: var(--green); text-decoration: underline; text-underline-offset: .22em }
+  .link:hover:enabled { text-decoration-thickness: 2px }
+  #error, .more { color: var(--warm) }
+  #error { font-size: .92rem }
+  [aria-invalid="true"] { border-color: var(--warm) }
+  .pair { border-block: 1px solid var(--rule); padding: 19px 0; margin-bottom: 15px }
+  .pair > div { flex: 1; padding-left: 3% }
+  .pair > div + div { border-left: 1px solid var(--rule); padding-left: 6% }
+  .pair p { font-size: .96rem; color: var(--dim) }
+  .pair b { font: 600 clamp(1.8rem, 6vw, 3rem)/1.25 Georgia, serif; font-variant-numeric: lining-nums tabular-nums; margin-right: .2em }
+  i { font-family: Georgia, serif }
+  #verdict { font-weight: 650; font-size: 1.1rem }
+  #range { margin: 4px 0 22px; font-size: .95rem }
+  .compare { justify-content: space-between; margin-bottom: 10px }
+  .compare button { font-size: .87rem }
+  table { border-collapse: collapse; width: 100%; text-align: right; font-size: .95rem }
+  th, td { padding: 7px 12px; border-bottom: 1px solid var(--rule) }
+  th { color: var(--dim); font-size: .85rem; font-weight: 500 }
+  th:first-child, td:first-child { text-align: left }
+  [aria-current="true"] { font-weight: 650; background: var(--wash) }
+  footer { flex-wrap: wrap; justify-content: space-between; font-size: .8rem; margin-top: 14px; gap: 4px 14px }
+  @media (max-width: 500px) {
+    body { padding-inline: 14px }
+    .go { padding-inline: 15px }
+    input { padding-inline: 9px; font-size: 1.12rem }
+    .pair > div, .pair > div + div { padding-left: 2% }
+    .pair p, .pair span { font-size: .82rem }
+    .pair b { font-size: clamp(1.3rem, 6vw, 1.8rem) }
+    .examples { column-gap: 11px }
+    th, td { padding-inline: 4px; font-size: .8rem }
+    .compare button { padding: 6px 8px }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">
+    <svg width="39" height="20" viewBox="0 0 39 20" aria-hidden="true" fill="currentColor">
+      <path d="M1 10h37M4 7v6m15-6v6m15-6v6" stroke="currentColor" fill="none"/>
+      <circle cx="11.5" cy="10" r="3.5"/><circle cx="26.5" cy="10" r="3.5"/>
+    </svg>
+    本地研究工具 · 结论待同行复核
+  </div>
+  <h1>精确量子搜索要查几次？</h1>
+  <p>表中有 0、1 或 2 个标记。判定只需回答有没有标记，定位还要给出一个标记的地址，无标记时须报空。两项都要求每次答对，按最坏情况下的最少查询次数计。</p>
+</header>
+<main>
+  <form id="search" novalidate>
+    <label for="length">表长 <i>n</i> <small>（2 至 673,181,949,097 的整数）</small></label>
+    <div class="entry">
+      <input id="length" type="text" inputmode="numeric" value="11,202" autocomplete="off" aria-describedby="error">
+      <button class="go" type="submit">计算</button>
+    </div>
+    <p id="error" role="alert"></p>
+    <div class="examples">示例
+      <button type="button" class="link" data-n="6">6</button>
+      <button type="button" class="link" data-n="11202">11,202</button>
+      <button type="button" class="link" data-n="12087">12,087</button>
+      <button type="button" class="link" data-n="673181949097">核验上限</button>
+    </div>
+  </form>
+  <noscript>请启用 JavaScript 以便离线计算。</noscript>
+  <section id="result" hidden aria-label="查询次数">
+    <div aria-live="polite" aria-atomic="true">
+      <div class="pair">
+        <div><p>判定有无 <i>D(n)</i></p><b id="d"></b><span>次</span></div>
+        <div><p>定位或报空 <i>S(n)</i></p><b id="s"></b><span>次</span></div>
+      </div>
+      <p id="verdict"></p>
+    </div>
+    <p id="range"></p>
+    <div class="compare">
+      <h2>相邻表长</h2>
+      <div>
+        <button type="button" id="prev">← 前一项</button>
+        <button type="button" id="next">后一项 →</button>
+      </div>
+    </div>
+    <table aria-label="相邻表长所需的查询次数">
+      <thead><tr><th scope="col">表长 <i>n</i></th><th scope="col">判定 <i>D</i></th><th scope="col">定位 <i>S</i></th><th scope="col">多查次数</th></tr></thead>
+      <tbody id="neighbors"></tbody>
+    </table>
+  </section>
+</main>
+<footer><span>已核验至判定预算 1,000,000 次</span><span>全部计算在本机完成</span></footer>
+<script>
+"use strict";
+const LIMIT = 673181949097n;
+// budgets.csv 中 t = 2 … 128 的 N_t。正号表示末端多查一次，负号表示整段同价。
+const SMALL = [
+  -3, 6, 11, 17, 24, 33, 43, 54, 67, 81, 97, 114, 132, 151, 172, 194,
+  218, 243, 269, 297, 326, 356, 388, -420, 455, 491, 528, 566, 606, 647, 689, 733,
+  778, -824, 872, -921, 972, 1024, 1077, -1131, 1187, -1244, 1303, 1363, 1424, 1487, 1551, 1616,
+  1683, 1751, 1820, 1891, 1963, 2036, 2111, 2187, -2264, 2343, 2423, 2505, -2587, 2672, 2757, 2844,
+  2932, 3022, 3113, 3205, -3298, 3393, 3490, 3587, 3686, -3786, 3888, 3991, -4095, 4201, 4308, 4417,
+  4526, 4637, 4750, -4863, 4979, 5095, 5213, 5332, 5453, -5574, 5698, 5822, 5948, 6075, 6204, 6334,
+  6465, 6598, 6732, 6867, 7004, 7142, 7281, 7422, 7564, 7707, 7852, 7998, 8145, 8294, 8444, 8596,
+  -8748, 8903, 9058, 9215, 9373, 9533, 9694, 9856, -10019, 10184, 10351, 10518, 10687, 10858, 11029
+];
+const DIV = 10n ** 35n;
+const A = 67318194909711364507291068481010113n;
+const B = 25577455335863232594062999232405877n;
+const KLO = 83458912621903n * 10n ** 21n;
+const KHI = 83458912621907n * 10n ** 21n;
+
+function endpoint(t) {
+  if (t <= 128) {
+    const code = SMALL[t - 2];
+    return {hi: BigInt(Math.abs(code)), extra: code > 0};
+  }
+  // 与 boundary.py 相同的严格有理数界。上界为开端点。
+  const x = BigInt(t) ** 2n;
+  const m = (A*x + B)*x, r = (10n*x + 100n)*x;
+  const l = m-r + 12n*(DIV/100n), h = m+r + 17n*(DIV/100n);
+  const b = DIV*x, hi = l/b;
+  if ((h-1n)/b !== hi) throw new Error("尚不能确定整数边界。");
+  const a = l-hi*b, z = h-hi*b;
+  if (z*hi < KLO*x*hi - 35n*b) return {hi, extra: true};
+  if (a*hi > KHI*x*hi + 35n*b) return {hi, extra: false};
+  throw new Error("尚不能确定末端的定位次数。");
+}
+
+// extra 仅描述本档末端 hi。当前表长是否多查一次由 S - D 给出。
+function queryCost(n) {
+  if (typeof n !== "bigint" || n < 2n || n > LIMIT) {
+    throw new RangeError("请输入 2 至 673,181,949,097 之间的整数。");
+  }
+  let left = 1, right = 1000000;
+  while (right-left > 1) {
+    const mid = Math.floor((left+right)/2);
+    if (endpoint(mid).hi >= n) right = mid;
+    else left = mid;
+  }
+  const D = right;
+  const lo = D === 2 ? 2n : endpoint(D-1).hi + 1n;
+  const {hi, extra} = endpoint(D);
+  const S = D + Number(extra && n === hi);
+  return {D, S, lo, hi, extra};
+}
+
+if (typeof document !== "undefined") {
+  const byId = id => document.getElementById(id);
+  const fmt = n => n.toLocaleString("en-US");
+  const field = byId("length");
+  function show(n) {
+    const {D, S, lo, hi, extra} = queryCost(n);
+    byId("d").textContent = fmt(D);
+    byId("s").textContent = fmt(S);
+    byId("s").classList.toggle("more", S > D);
+    byId("verdict").textContent = "表长为 " + fmt(n) + " 时，" +
+      (S > D ? "定位必须多查一次。" : "定位与判定所需次数相同。");
+    const range = byId("range");
+    range.textContent = "从 " + fmt(lo) + " 到 " + fmt(hi) + "，判定都需要 " + fmt(D) + " 次。";
+    if (extra) {
+      range.append("只有表长为 ");
+      if (n === hi) range.append(fmt(hi));
+      else {
+        const jump = document.createElement("button");
+        jump.className = "link";
+        jump.textContent = fmt(hi);
+        jump.onclick = () => go(hi);
+        range.append(jump);
+      }
+      range.append(" 时，定位需要 " + fmt(D+1) + " 次。");
+    } else range.append("这段范围内，定位都只需同样的次数。");
+    byId("prev").disabled = n === 2n;
+    byId("next").disabled = n === LIMIT;
+    byId("prev").onclick = () => go(n-1n);
+    byId("next").onclick = () => go(n+1n);
+    const rows = byId("neighbors");
+    rows.textContent = "";
+    const first = n === 2n ? 2n : n === LIMIT ? n-2n : n-1n;
+    for (let k = first; k < first+3n; k++) {
+      const costs = queryCost(k);
+      const row = rows.insertRow();
+      if (k === n) row.setAttribute("aria-current", "true");
+      row.insertCell().textContent = fmt(k);
+      row.insertCell().textContent = fmt(costs.D);
+      row.insertCell().textContent = fmt(costs.S);
+      const gap = row.insertCell();
+      gap.textContent = costs.S - costs.D;
+      if (costs.S > costs.D) gap.className = "more";
+    }
+    byId("error").textContent = "";
+    field.removeAttribute("aria-invalid");
+    byId("result").hidden = false;
+  }
+  function update(format) {
+    try {
+      const text = field.value.trim().normalize("NFKC");
+      if (!/^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)$/.test(text)) {
+        throw new Error("请填写整数表长，可使用千位分隔逗号。");
+      }
+      const digits = text.replace(/,/g, "").replace(/^0+/, "");
+      const n = digits.length > 12 ? LIMIT + 1n : BigInt(digits || "0");
+      show(n);
+      if (format) field.value = fmt(n);
+    } catch (error) {
+      byId("result").hidden = true;
+      byId("error").textContent = error.message;
+      field.setAttribute("aria-invalid", "true");
+    }
+  }
+  function go(n) {
+    field.value = fmt(n);
+    update(false);
+  }
+  field.addEventListener("input", () => update(false));
+  byId("search").addEventListener("submit", event => {
+    event.preventDefault();
+    update(true);
+  });
+  for (const button of document.querySelectorAll("[data-n]")) {
+    button.onclick = () => go(BigInt(button.dataset.n));
+  }
+  update(true);
+}
+</script>
+</body>
+</html>

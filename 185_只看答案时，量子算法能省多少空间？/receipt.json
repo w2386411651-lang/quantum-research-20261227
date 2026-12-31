@@ -1,0 +1,233 @@
+{
+  "file": "quantum-compression-private.zip",
+  "sha256": "646b26d7e2777a59627924063e625c1093cb2b9ae3fb607ae152d09d5d302839",
+  "results": {
+    "files": 39,
+    "checks": {
+      "rank.py": {
+        "brute_cases": 25,
+        "bounds": [
+          {
+            "level": 3,
+            "h": 302498,
+            "commutant": 737943902,
+            "odd_orbits": 608875954,
+            "rank_bound": 36699
+          },
+          {
+            "level": 4,
+            "h": 9071127,
+            "commutant": 663591521193,
+            "odd_orbits": 115039257305,
+            "rank_bound": 882400
+          }
+        ],
+        "prefix": 310248,
+        "silent": 19398251,
+        "low": 7628,
+        "work": 926727,
+        "total_qubits_upper": 28
+      },
+      "pulse.py": {
+        "unitary_cases": 30,
+        "max_float_error": 9.336887689971243e-12,
+        "rational_blocks": 657
+      },
+      "asym/check.py": {
+        "parents": 164920,
+        "phase": 6.12e-17,
+        "projected_rotation": 7.38e-15
+      },
+      "global/check.py": {
+        "groups": 31,
+        "blocks_per_half": 1085,
+        "rank_saved": 768180,
+        "top_rank": 8007829,
+        "work_bound": 8310451,
+        "qubits_upper": 31,
+        "both_gram_identities": true
+      },
+      "complex/check.py": {
+        "low": 310249,
+        "middle_rank_upper_bounds": [
+          2008682,
+          2056886,
+          1963605
+        ],
+        "modules_1_2_4_8_16": {
+          "20_to_4": [
+            3344,
+            20162,
+            868510,
+            0,
+            0
+          ],
+          "20_to_8": [
+            3421,
+            18945,
+            9471,
+            150723,
+            0
+          ],
+          "2_to_1": [
+            287859,
+            0,
+            0,
+            0,
+            0
+          ],
+          "4_to_2": [
+            0,
+            277210,
+            0,
+            0,
+            0
+          ],
+          "8_to_4": [
+            1139,
+            6427,
+            253238,
+            0,
+            0
+          ],
+          "top20": [
+            672,
+            7237,
+            5523,
+            2446,
+            67807
+          ],
+          "top8": [
+            803,
+            8755,
+            3886,
+            429558,
+            0
+          ]
+        },
+        "qubits": 29,
+        "static": 19398251,
+        "surcharge": 204648
+      },
+      "prior/verify.py": {
+        "files": 21,
+        "checks": {
+          "finite/uniform.py": {
+            "common_error": "82882379449/1562500000000000000",
+            "layers": [
+              1,
+              9,
+              24,
+              41
+            ],
+            "n": 124,
+            "squared_gap_floor_times_10^15": 612122,
+            "symmetric_terminal_dimension_lower_bound": 215768773,
+            "ten_query_absolute_roots_in_z": [
+              0,
+              61,
+              53,
+              38,
+              21
+            ],
+            "terminal_degree_at_most_4_queries": 10,
+            "unrestricted_queries": 9
+          },
+          "finite/replay.py": {
+            "weights": 125,
+            "queries": 9,
+            "norm_checks": 1125,
+            "nonzero_level5_on_step5": 115,
+            "degrees_by_step_at_41": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              5,
+              5,
+              5,
+              5
+            ],
+            "errors_times_1e19": {
+              "0": [
+                530446480916,
+                530446480917
+              ],
+              "1": [
+                530446506251,
+                530446506252
+              ],
+              "9": [
+                530446497653,
+                530446497654
+              ],
+              "24": [
+                530446508498,
+                530446508499
+              ],
+              "41": [
+                530446510597,
+                530446510598
+              ]
+            },
+            "tolerance_interval_times_1e20": [
+              5304467678449,
+              5304476891025
+            ]
+          },
+          "finite/check.py": {
+            "amplitude_caps_over_10^10": {
+              "1": 2292919,
+              "9": 172514884,
+              "24": 102410,
+              "42": 275411198
+            },
+            "auxiliary_point": "248999/62500",
+            "endpoint_error": "1/1000000000",
+            "interpolation_gap_floor_times_10^15": 660707,
+            "n": 126,
+            "symmetric_terminal_dimension_lower_bound": 234213525,
+            "ten_query_absolute_roots_in_z": [
+              0,
+              62,
+              54,
+              39,
+              21
+            ],
+            "terminal_degree_at_most_4_queries": 10,
+            "unrestricted_queries": 9
+          },
+          "higher/check.py": {
+            "ok": true,
+            "weights": 24,
+            "max_weight": 3337,
+            "gamma_lower_bound_before_atomization": "583091891973/2975000000000000000000000000000000",
+            "strict_threshold": "1e-22"
+          },
+          "constants.py": {
+            "nodes": 24,
+            "u_star": "4909765271496648144295415614875292535520512736437806610371353664621810959449345806374807/122097458308164786757653319418091274964616292571768686526319485561243661394901538439168",
+            "u_times_1e8_floor": 4021185485,
+            "min_coefficient_floor": 5,
+            "max_coefficient_ceil": 2552,
+            "inverse_infinity_ceil": 64,
+            "checked_R": 1010,
+            "analytic_h_max": "1e-128",
+            "example_n_min": "1e436"
+          },
+          "ranks.py": {
+            "swap_identities": 70,
+            "bits_10": 8,
+            "bits_9_address": 32,
+            "work_rank_min": 8776009,
+            "negative_per_address": 9388879,
+            "positive_total": 244548400
+          }
+        },
+        "scope": "Offline finite checks only. General proofs require review."
+      }
+    },
+    "scope": "Finite and numerical checks only. No PSD decomposition at n=124, no formal proof verification and no hardware experiments."
+  }
+}

@@ -1,0 +1,376 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=27mm,right=27mm,top=26mm,bottom=27mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142E44}
+\definecolor{accent}{HTML}{006C65}
+\definecolor{grey}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+ pdftitle={Exact search with at most two marks through 11029 positions},
+ pdfsubject={Unpublished research draft for independent review}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{accent} QUANTUM QUERY COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{grey} Exact search with at most two marks}
+\fancyfoot[L]{\sffamily\footnotesize\color{grey} Research draft \enspace / \enspace 27 December 2026}
+\fancyfoot[R]{\sffamily\color{accent}\bfseries\thepage}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2.0em}
+\renewcommand{\arraystretch}{1.23}
+\renewcommand{\headrulewidth}{0.4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ang}[1]{\left\langle #1\right\rangle}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\allowdisplaybreaks[2]
+\widowpenalty=10000\clubpenalty=10000
+\raggedbottom
+\begin{document}
+\noindent{\color{accent}\sffamily\bfseries WORKING PAPER\enspace / \enspace FOR INDEPENDENT REVIEW}\par
+\vspace{6pt}
+\noindent{\color{ink}\sffamily\bfseries\fontsize{22}{26}\selectfont
+Exact quantum search with at most\\two marks through 11,029 positions\par}
+\vspace{7pt}
+\noindent{\color{grey}\sffamily RuoyuLiu\hfill 27 December 2026}\par
+\noindent{\color{grey}\small AI-assisted derivation, verification and writing. Human review and authorship pending.}
+\vspace{5pt}\par
+\noindent{\color{accent}\rule{\linewidth}{1.1pt}}\par
+
+
+
+\noindent\textbf{Abstract.}
+Consider an oracle with zero, one or two marked positions. We give a computer-assisted classification of the exact worst-case quantum query counts for both detection and search with a required absence report, at all lengths $2\le n\le11029$. Of the 11028 lengths, 112 require an extra call to return an address. Each is the last length for its detection budget. Our positive witnesses use two scalar polynomials and a global positivity certificate checked by partial fractions. To exclude all algorithms at a proposed budget we exhibit decreasing quadratic forms on three harmonic layers. Their largest local matrix has order five. The supplied verifier uses integer and rational operations, independently of the numerical optimization that located the certificates. The classification makes no extrapolation past the verified range.
+
+\section{Problem and finite theorem}
+The oracle for $X\subseteq[n]$, $|X|\le2$, maps $|i,b\rangle$ to $|i,b\oplus 1_{i\in X}\rangle$. An idle position is allowed. Let $D(n)$ be the least worst-case number of queries that decide with certainty whether $X$ is empty. Let $S(n)$ be the corresponding number for returning $i\in X$ when possible and reporting absence when $X$ is empty. Exact input-independent unitaries and finite workspace are free. One query acts either as identity or as a phase $(-1)^{1_{i\in X}}$ in the plus and minus response basis. We can purify classical control and pad shorter paths with idle queries. Padding with known zeros makes both costs nondecreasing with $n$. Clearly $D\le S$.
+
+\begin{theorem}\label{th:main}
+For the full range $2\le n\le11029$, take $N_1=1$ and the integers $N_t$, $2\le t\le128$, in Table~\ref{tab:thresholds}. There is a unique $t$ with $N_{t-1}<n\le N_t$. Then $D(n)=t$. Define
+\[
+ \mathcal E=\{2,25,35,37,41,43,58,62,70,75,78,85,91,114,122\}.
+\]
+The exact search cost is
+\[
+ S(n)=
+ \begin{cases}
+   t+1 & n=N_t\ \text{and}\ t\notin\mathcal E,\\
+   t & \text{otherwise}.
+ \end{cases}
+\]
+\end{theorem}
+
+
+For example, $D(5)=S(5)=3$ but $D(6)=3$ and $S(6)=4$. For a larger comparison, $D(2843)=D(2844)=65$ while $S(2843)=65$ and $S(2844)=66$. The pair $(t,n)$ matters when checking the endpoint certificates.
+
+\begin{table}[ht]
+\centering\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Budget $t$ & \multicolumn{8}{c}{Last length $N_t$ in increasing order of $t$}\\
+\midrule
+$1$--$8$ & 1 & 3 & 6 & 11 & 17 & 24 & 33 & 43 \\
+$9$--$16$ & 54 & 67 & 81 & 97 & 114 & 132 & 151 & 172 \\
+$17$--$24$ & 194 & 218 & 243 & 269 & 297 & 326 & 356 & 388 \\
+$25$--$32$ & 420 & 455 & 491 & 528 & 566 & 606 & 647 & 689 \\
+$33$--$40$ & 733 & 778 & 824 & 872 & 921 & 972 & 1024 & 1077 \\
+$41$--$48$ & 1131 & 1187 & 1244 & 1303 & 1363 & 1424 & 1487 & 1551 \\
+$49$--$56$ & 1616 & 1683 & 1751 & 1820 & 1891 & 1963 & 2036 & 2111 \\
+$57$--$64$ & 2187 & 2264 & 2343 & 2423 & 2505 & 2587 & 2672 & 2757 \\
+$65$--$72$ & 2844 & 2932 & 3022 & 3113 & 3205 & 3298 & 3393 & 3490 \\
+$73$--$80$ & 3587 & 3686 & 3786 & 3888 & 3991 & 4095 & 4201 & 4308 \\
+$81$--$88$ & 4417 & 4526 & 4637 & 4750 & 4863 & 4979 & 5095 & 5213 \\
+$89$--$96$ & 5332 & 5453 & 5574 & 5698 & 5822 & 5948 & 6075 & 6204 \\
+$97$--$104$ & 6334 & 6465 & 6598 & 6732 & 6867 & 7004 & 7142 & 7281 \\
+$105$--$112$ & 7422 & 7564 & 7707 & 7852 & 7998 & 8145 & 8294 & 8444 \\
+$113$--$120$ & 8596 & 8748 & 8903 & 9058 & 9215 & 9373 & 9533 & 9694 \\
+$121$--$128$ & 9856 & 10019 & 10184 & 10351 & 10518 & 10687 & 10858 & 11029 \\
+\bottomrule
+\end{tabular}
+\caption{Detection thresholds. The auxiliary $N_1=1$ is included for indexing. Each row gives eight consecutive thresholds.}\label{tab:thresholds}
+\end{table}
+
+\paragraph{What has to be checked.}
+For $t\ge3$ let $U_t=N_t-1_{t\notin\mathcal E}$. A detection construction at $N_t$ and an obstruction at $N_t+1$ certify the detection range. An address construction at $U_t$ covers every shorter length by padding. Exactly when $U_t<N_t$ we also give an obstruction to any $t$-query search at $N_t$. One further query always suffices here by a direct construction. These assertions are proved in Sections~\ref{sec:detect}--\ref{sec:end}. We handle $t=2$ separately. The exact finite arithmetic is part of the proof. Floating-point discovery is optional.
+
+\paragraph{Context.}
+Quantum search and exact weight decision have related but distinct output requirements \cite{bbht,he}. Xu et al.\ \cite[Lemma 3.3]{xu} compare exact detection with constrained polynomials on the integer grid and on a continuous interval. For this particular promise we strengthen the necessary grid bound to an interval bound together with an endpoint constraint. Semidefinite methods for query algorithms and state conversion provide background for the lower certificates \cite{barnum,mjm,lee}. Our proof works directly with amplitudes at the three allowed weights and checks the local matrix inequalities without relying on strong duality. This is a research draft, with no claim of historical priority.
+
+
+\section{Three layers for arbitrary query algorithms}\label{sec:layers}
+Assume $n\ge4$. At a given time let $\psi_X$ denote the realified state of the algorithm. Give functions of $X$ on each weight slice the uniform probability inner product. Write $w=|X|$. There is a unique expansion
+\[
+ \psi_X=A_w+\sum_{i\in X}d_{w,i}+\sum_{\{i,j\}\subseteq X} f_{ij},
+ \qquad
+ \sum_i d_{w,i}=0,\qquad \sum_{j\ne i}f_{ij}=0.
+\]
+Here $d$ occurs only for $w=1,2$, and $f_{ij}=f_{ji}$ only for $w=2$. Indeed $A_w$ is the average, $d_{1,i}=\psi_{\{i\}}-A_1$, and $d_{2,i}=\sum_{j\ne i}(\psi_{\{i,j\}}-A_2)/(n-2)$. Subtracting these terms gives the row-sum condition. The three summands are orthogonal by the two zero-sum identities. Define coefficient vectors
+\[
+ B_w=\frac{(d_{w,i})_i}{\sqrt{n(n-1)}},\qquad
+ C=\frac{(f_{ij})_{i<j}}{\sqrt{n(n-1)(n-2)(n-3)}} .
+\]
+On a weight slice their contributions to the squared norm, in order, are
+\[
+ \|A_w\|^2,\qquad w(n-w)\|B_w\|^2,\qquad
+ w(n-w)(w-1)(n-w-1)\|C\|^2 .
+\]
+Only present layers are counted. This follows by summing the expansion, using $\sum_{i<j}\|d_{2,i}+d_{2,j}\|^2=(n-2)\sum_i\|d_{2,i}\|^2$.
+
+\subsection{One query on the coefficients}
+All input-independent gates act isometrically within each layer, identically across its weights. A phase call is a direct sum over the address and response labels. In suitable common orthonormal directions of the coefficient spaces it consists of idle directions and disjoint matches between adjacent layers $j$ and $j+1$, $j=0,1$. For matched scalar coefficients $(a,b)$, put $r=w-j$, $m=n-2j$. The update in our scaled coordinates is
+\begin{equation}\label{eq:pair}
+   (a',b')=\left(\frac{(m-2r)a+2r(m-r)b}{m},
+                  \frac{2a-(m-2r)b}{m}\right).
+\end{equation}
+When $r=0$ only the lower coefficient $a$ is present and is unchanged.
+
+To check the assertion, fix the queried address $i$. The constant direction pairs with the centered indicator $w/n-1_{i\in X}$, whose coefficient direction is independent of $w$. In unit function coordinates the phase is a reflection with diagonal $1-2p,2p-1$ and off-diagonal $2\sqrt{p(1-p)}$, where $p=w/n$. This follows by resolving on the two events of containing and missing $i$.
+
+
+The remaining linear directions have coefficients $u_i=0$, $\sum_{j\ne i}u_j=0$. They are unchanged at weight one. At weight two the fraction of the squared norm of $u_j+u_k$ supported on pairs containing $i$ equals $1/(n-2)$, also for cross products by polarization. Explicitly, for $f(\{j,k\})=u_j+u_k$ the function $q(X)=[1-(n-2)1_{i\in X}]f(X)$ has all row sums zero, and the phase sends $f$ to $[(n-4)f+2q]/(n-2)$. The remaining projection, divided by $2\sqrt{p(1-p)}$ with $p=1/(n-2)$, is an isometry into the quadratic space. The involution property gives the other column of the reflection. Quadratic directions orthogonal to this image have zero entries on pairs containing $i$. Indeed their row at $i$ is orthogonal to every centered $u$ on the other addresses and has sum zero. These directions idle. Changing from unit function coordinates to the scaled coefficient vectors above gives \eqref{eq:pair}, since the ratio of successive norm multipliers is $\sqrt{r(m-r)}$.
+
+\subsection{A continuous interval for detection}
+The real overlap with the final zero-input state, averaged over inputs of weight $w$, equals the inner product of $A_w$ with $A_0$. For a detector using $t$ calls it is the restriction of a polynomial $p$ satisfying
+\begin{equation}\label{eq:lower}
+ \deg p\le t,\qquad p(0)=1,\quad p(1)=p(2)=0,\quad
+           |p(x)|\le1\ \ (x\in[1,n-1]\cup\{n\}).
+\end{equation}
+To prove this, retain the common matched directions, in \emph{unit} function coordinates, replacing $w$ by a real $x$. Every path from the constant layer back to it crosses the cut between layers $j$ and $j+1$ an even number of times for each $j$. The matched directions can vary, but the square-root factor depends only on the cut. Thus the square roots cancel in pairs and the total degree is at most the number of calls. On $[1,n-1]$ the retained blocks are real orthogonal. At $0$ and $n$ the first edge is closed, so paths leaving layer zero contribute nothing and the bottom evolution has norm one. At weights one and two the evolution agrees with the actual algorithm on the present layers. Exactness gives the two zeros. This proves \eqref{eq:lower}.
+
+\section{Constructing and certifying detection}\label{sec:detect}
+\subsection{An amplitude synthesis fact}
+
+Let $u$ be the unit uniform address state, $O_X$ the phase query, $z=1-2w/n$, $s=\sqrt{1-z^2}$ and $v_X=(O_Xu-zu)/s$ when $s>0$. Real vector polynomials $A,B$ of degrees at most $t,t-1$ with
+\[
+                \|A(z)\|^2+(1-z^2)\|B(z)\|^2=1
+\]
+can be synthesized as $u\otimes A(z)+v_X\otimes sB(z)$ in at most $t$ queries. The second term is zero at the endpoints. Here and below label spaces can be padded by zeros.
+
+Indeed one query reflects a selected pair of label directions, one on $u$ and the other on $v_X$, by the matrix with rows $(z,s)$ and $(s,-z)$. Basis changes controlled by the known projections onto $u$ and $u^\perp$ bring the two directions to a single active label. All other labels idle. The phase call preserves $\operatorname{span}(u,v_X)$, and the basis changes are then undone. This implementation never needs to prepare an unknown $v_X$.
+
+For $t>0$ the leading coefficients $A_t,B_{t-1}$ have equal norm and
+$A_t^\tr A_{t-1}=B_{t-1}^\tr B_{t-2}$, with missing coefficients zero. These follow by comparing the top two powers. If the common norm is nonzero, choose those unit directions and write $a,b_0$ for the corresponding scalar components. The reflection sends them to
+\[
+                z(a-zb_0)+b_0,\qquad s(a-zb_0).
+\]
+The top two terms cancel in $a-zb_0$. The other directions already have lower degree. This reduces both bounds by one, as does the case of zero leading coefficients. Iteration and reversal prove the claim, since a constant unit vector is free.
+
+
+\subsection{The certificates for $N_t$}
+Write $g(x)=(1-x)(1-x/2)$. At $n=N_t$ the data in \texttt{detection.json} give a polynomial $p=\prod_{j=1}^t(1-x/r_j)$ with $r_1=1,r_2=2$ and increasing positive roots below $n$. It satisfies $|p|\le1$ on $[0,n]$. Indeed the bound on $[0,2]$ follows factor by factor. On each remaining gap after 2, including the last interval up to $n$, put $F=p^2$. Its logarithm is concave between zeros. At a supplied test point $a$ with $F(a)>0$ put $h=\max_x F'(a)(x-a)$ over that closed interval. It suffices to take the endpoints. The integer checks in \texttt{detection.py} establish $h<F(a)$ and
+\[
+          F(x)\le F(a)e^{h/F(a)}
+                   \le\frac{F(a)^2}{F(a)-h}\le1 .
+\]
+The last test uses the nonzero endpoint $a=n$.
+
+Past its last root $|p|$ increases to infinity. Thus for some $M\ge n$ we have $|p(M)|=1$. The polynomial $(1-p(x)^2)/(x(M-x))$ is nonnegative for all real $x$, using the signs on the exterior rays. By pairing conjugate roots and splitting even real multiplicities it is a sum of two real polynomial squares, each polynomial of degree at most $t-1$. Apply synthesis with $z=1-2x/M$, bottom coordinate $p$, and upper polynomials from these squares scaled by $M/2$. The uniform initial state can be replaced by $\sqrt{n/M}\,u$ with the remaining amplitude on an idle address, realizing this $z$ at weight $x=w$. Zero stays in the bottom and the positive weights leave it, proving detection.
+
+At $n=N_t+1$ use the $t-1$ distinct nodes $z_i$ supplied in the same file, all in $(2,n-1]$ except the final node $n$. If a detector with $t$ calls existed, apply \eqref{eq:lower} and interpolate $p/g$ at these nodes. Necessarily
+\[
+   1\le \sum_i \frac{1}{g(z_i)}\prod_{j\ne i}\frac{z_j}{|z_i-z_j|}.
+\]
+The verifier upper rounds every summand in units of $10^{-22}$ and obtains a sum strictly below one for each $2\le t\le128$. These checks and padding prove the asserted detection counts once the two-call lower bound at length two is known. One query is impossible there because the mean real overlap is affine in $w$, equals one at zero and would vanish at 1 and 2.
+
+
+\section{A polynomial certificate for returning an address}\label{sec:construct}
+Here we use the true length $n$ without fractional padding. Let $\Pi_X$ be the projection onto marked addresses, $\lambda=x/n$, and consider real polynomials $p,b$ of degree at most $t$ with
+\begin{equation}\label{eq:pb}
+    p(0)=1,\quad b(0)=0,\quad p(1)=p(2)=b(1)=b(2)=0.
+\end{equation}
+
+\begin{lemma}\label{lem:suff}
+If the polynomial
+\[
+               \frac{1-p^2-(1-\lambda)b^2}{\lambda}
+\]
+is nonnegative on the real line, then $S(n)\le t$.
+\end{lemma}
+\begin{proof}
+View the polynomials as functions of $\lambda$. Factor the displayed expression as $\|a\|^2$ by conjugate roots. Then $\deg a\le t$, and the squared norm of its degree-$t$ coefficient equals the square of the degree-$t$ coefficient of $b$. Choose a unit vector $v$ so $\deg(a-bv)\le t-1$ and an extra label $e$ orthogonal to their span. At $x=w$ the normalized state
+\[
+       u\otimes p e+(I-\Pi_X)u\otimes bv+\Pi_Xu\otimes a
+\]
+has synthesis polynomials $A=p e+bv+\lambda(a-bv)$ and $B=-(a-bv)/2$, since $\Pi_Xu=\lambda u-(s/2)v_X$. These meet the required degree bounds. At zero only the $e$ label remains. On the positive promise only the term supported on marked addresses remains.
+\end{proof}
+
+\paragraph{A fallback for $S(n)\le D(n)+1$ in the verified range.}
+Take the positive-root detector polynomial $q$ of degree $D(n)$ at its threshold, restricting it to the desired length. Then $[1-(1-\lambda)q^2]/\lambda$ is nonnegative on the whole real line, since $q(x)\ge1$ for $x<0$. Apply the same synthesis with $p=0$ and $b=q$, omitting the zero flag. On a positive input the measured address is always valid. The last call verifies it and handles the zero input, so this construction does not need the zero flag condition of Lemma~\ref{lem:suff}. This proves the upper bound also at the exceptional lengths.
+
+
+\subsection{The 126 positive witnesses}
+At $n=U_t$ for each $3\le t\le128$, the file \texttt{contacts.json} specifies $t-1$ distinct nodes $z_i>2$, real rational coefficients $\alpha_i,\beta_i$ with $\sum\alpha_i=1$, $\sum\beta_i=0$, and a rational $r\in(0,1)$. Define
+\[
+ H(x)=\prod_i(1-x/z_i),\qquad
+ (p(x),b(x))=g(x)H(x)\sum_i\frac{(\alpha_i,\beta_i)}{1-x/z_i}.
+\]
+After cancellation these are polynomials of degree at most $t$ satisfying \eqref{eq:pb}. To check Lemma~\ref{lem:suff} consider the rational function
+\begin{equation}\label{eq:partial}
+ J(x)=\frac{r-p^2-(1-x/n)b^2}{xH^2}+\frac{1-r}{x}
+     =a(x-1)^2+d(x-1)+c+
+           \sum_i\left(\frac{A_i}{(x-z_i)^2}+\frac{C_i}{x-z_i}\right).
+\end{equation}
+The apparent pole at zero is removable and the polynomial part has degree at most two by counting degrees. The quantity whose sign is needed, away from the poles and zero, is
+\[
+ \frac{1-p^2-(1-x/n)b^2}{xH^2}
+      = J(x)+(1-r)\frac{H(x)^{-2}-1}{x}.
+\]
+For $x<0$ or $0<x\le1$ the correction is nonnegative, by the locations of the nodes. For $x>1$ it is at least $-(1-r)$. Thus it suffices to show $J(x)>1-r$ off the poles. Continuity then supplies the required nonnegativity of the polynomial at the omitted points.
+
+\paragraph{Exact identities used by the checker.}
+For each index put $z=z_i$, $h=1-z/n$, $\alpha=\alpha_i$, $\beta=\beta_i$ and
+\[
+ \ell=\prod_{j\ne i}\frac{z_j}{z_j-z},\quad
+ L=\sum_{j\ne i}\frac1{z-z_j},\quad
+ (S,T)=\sum_{j\ne i}\frac{z_j(\alpha_j,\beta_j)}{z_j-z},\quad
+ q=\alpha^2+h\beta^2 .
+\]
+The principal part obtained by expansion at $z$ is
+\begin{align*}
+ A_i&=z\big(r\ell^2-g(z)^2 q\big),\\
+ C_i&=-A_i/z-2zr\ell^2 L-zg(z)^2
+          \left[2\Big(\frac1{z-1}+\frac1{z-2}\Big)q-\frac{\beta^2}n\right]\\
+    &\hspace{18mm}+2g(z)^2(\alpha S+h\beta T).
+\end{align*}
+Subtract these principal parts from $J$ and evaluate the result at 1 and 2 and its derivative at 1. This determines $c,a+d+c,d$. For those evaluations one may replace $J$ by $r/(xH^2)+(1-r)/x$ before subtracting the principal parts, since $p^2$ and $b^2$ have double zeros at 1 and 2.
+
+
+\paragraph{Global check.}
+All $A_i$ and $a$ are positive in the verified instances. Each pole pair contributes at least $-C_i^2/(4A_i)$ by completing the square. For $x\le64$ use the distance bound $-|C_i|/(z_i-64)$ when $z_i>128$, and bound the quadratic below by $c-d^2/(4a)$. For $x\ge64$ use the square bounds and the value of the quadratic at 64, checking its derivative there is positive. Both lower bounds exceed $1-r$. The program \texttt{contacts.py} uses outward rounded intervals with denominator $2^{192}$ and checks denominators exclude zero. Thus the inequality holds on the whole real line, including the exterior rays. This proves $S(U_t)\le t$.
+
+\subsection{A diagnostic for the limitations of the polynomial test}
+This subsection concerns only the two-polynomial condition. It is not needed to exclude general algorithms. At each of the 112 remaining endpoints the same file supplies another list of $t-1$ nodes, with $2<z_1<\cdots<z_{t-2}<n<z_{t-1}$. Write
+\[
+    h_i=1-z_i/n,\qquad
+    c_i=\frac1{g(z_i)}\prod_{j\ne i}\frac{z_j}{z_j-z_i}.
+\]
+Choose positive $y_i$ with $\sum_i y_i/h_i=0$, and put $w_i=c_i^2/y_i$. Interpolation of $p/g,b/g$ at zero gives $\sum c_i p(z_i)=1$, $\sum c_i b(z_i)=0$. The second identity implies
+\[
+                     \sum_i w_i h_i b(z_i)^2\ge0.
+\]
+Indeed eliminate the final term of the linear constraint and apply Cauchy--Schwarz with positive weights $w_i h_i$ on all earlier terms. The coefficient needed for the last term is exactly supplied by $\sum_i y_i/h_i=0$. Consequently a feasible pair would give
+\[
+ 1\le\Big(\sum y_i\Big)\sum w_i p(z_i)^2
+    \le\Big(\sum y_i\Big)\Big(\sum w_i\Big).
+\]
+Using $y_i=|c_i|/\sqrt{1+u/(n-z_i)}$ on the internal nodes, with a supplied $u>0$, and setting the last $y_i$ by the equality, the verifier finds a product strictly below one. The restricted test therefore fails. The proof for \emph{all} search algorithms requires the following additional argument.
+
+
+\section{Lower bounds allowing all quantum algorithms}\label{sec:potential}
+At length $n=N_t$ with $t\notin\mathcal E$, $t\ge3$, we rule out search in $t$ calls by a sequence of quadratic forms. Each form uses inner products within layers and therefore is invariant under free gates. We first specify the terminal constraints.
+
+\subsection{The exact output imposes correlations across weights}
+Use orthogonal output labels, placing any final measurement into a coherent register. Let $\chi_i$ be the final unit state at the singleton $\{i\}$, supported on label $i$. For $i\ne j$ let $\eta_{ij}$ be the component of the final state at $\{i,j\}$ on label $i$. The whole state is $\eta_{ij}+\eta_{ji}$. Define
+\[
+ m_i=\frac1{n-1}\sum_{j\ne i}\eta_{ij},\quad r_{ij}=\eta_{ij}-m_i,\quad
+ m=\frac1n\sum_i\|m_i\|^2,\quad h=\frac1n\sum_i\langle\chi_i,m_i\rangle .
+\]
+Then $h^2\le m$ and
+\[
+                 R=\frac{2}{n(n-1)}\sum_{i\ne j}\|r_{ij}\|^2=1-2m\ge0 .
+\]
+The seven terminal entries used in the certificate, in order, are
+\begin{align}
+ &\big(\langle A_0,A_1\rangle,\ \|A_1\|^2,\ \langle A_0,A_2\rangle,\
+     \langle A_1,A_2\rangle,\ \|A_2\|^2,\ \langle B_1,B_2\rangle,\ \|C\|^2\big)
+       \nonumber\\
+ &\hspace{17mm}=\left(0,\frac1n,0,\frac{2h}n,\frac{4m}n,
+                          \frac h n,\frac{R}{2(n-2)^2}\right).\label{eq:terminal}
+\end{align}
+Indeed $A_1=\sum_i\chi_i/n$, $A_2=2\sum_i m_i/n$, and the zero state has an orthogonal output label. With $\bar m=A_2/2$, the linear terms are
+\[
+         d_{1,i}=\chi_i-A_1,\qquad
+         d_{2,i}=m_i-\bar m+\frac{1}{n-2}\sum_{j\ne i}r_{ji}.
+\]
+The residual part has zero total and is orthogonal to $\chi_i$ at index $i$, giving the claimed cross product. The residual functions $r_{ij}+r_{ji}$ have mean zero and average squared norm $R$. Their linear projection has average squared norm $R/(n-2)$ by the formula for $d_{2,i}$ and orthogonality of label spaces in the sum over $j$. The remaining $R(n-3)/(n-2)$ belongs to layer two. Dividing by its norm multiplier $2(n-2)(n-3)$ proves the last entry.
+
+
+\subsection{Encoding a certificate}
+A row of coefficients evaluated on a list of vectors means the weighted sum of lower triangular Gram entries, reading across each successive row. Off-diagonal entries occur once. Different layers have separate Gram matrices. Each certificate in \texttt{lower.json} has rows for the times $0,1,\ldots,t$, followed by two constants $(\mu,\nu)$.
+\begin{itemize}
+\item At time zero use a scalar $F_0$ times the squared norm of the initial state.
+\item After one query the general state has $A_w=a+(1-2w/n)b$, $B_w=2c/n$ and $C=0$. Indeed the idle and active pieces contribute respectively to $a,b$, with the matched image in $c$. In particular $a\perp b$ and $\|b\|=\|c\|$. The row has four coefficients on $(\|a\|^2,\langle a,b\rangle,\|b\|^2,\|c\|^2)$ and defines $F_1$.
+\item For $2\le k<t$ the ten coefficients of $F_k$ act on the successive Gram matrices of $(A_0,A_1,A_2)$, $(B_1,B_2)$ and $(C)$.
+\item $F_t$ uses just the seven entries in \eqref{eq:terminal}, with coefficients $z_1,\ldots,z_7$ in the indicated order.
+\end{itemize}
+
+We verify $F_k\ge F_{k+1}$ across every possible query. For the first query check $F_0$ against $F_1$ on the scalar triples $(1,0,0)$ and $(0,1,1)$ for idle and active initial directions. At time one, the current $a,b$ are in the same coefficient space and $c$ is in the next. Partition their coordinates according to the upcoming query. Each block is checked on arbitrary scalar inputs, even if some of them could not arise from earlier queries. This relaxation suffices for a lower bound.
+
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+Query block & Input at $k=1$ & Input at $2\le k<t$\\
+\midrule
+Match $0,1$ & $a,b,c$ & $A_0,A_1,A_2,B_1,B_2$\\
+Match $1,2$ & $c$ & $B_1,B_2,C$\\
+Idle layer 0 & $a,b$ & $A_0,A_1,A_2$\\
+Idle layer 1 & $c$ & $B_1,B_2$\\
+Idle layer 2 & absent & $C$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For each row set unlisted scalar coordinates to zero. At $k=1$ expand the triple to the general coordinates as above. In a matched block update the present coordinates by \eqref{eq:pair}, keeping the lower coordinate unchanged at $w=j$. In an idle block do nothing. Check that the quadratic form $F_k$ on the input minus $F_{k+1}$ on the output is positive definite. Summing over orthogonal directions proves monotonicity. Input-independent changes of basis do not affect the argument, since all inner products within a layer are preserved jointly over the relevant weights.
+
+The final checks are
+\begin{align*}
+       &F_0+\mu+\nu<0,\qquad z_7+2(n-2)^2\nu>0,\\
+       &(z_2+n\mu)u^2+(2z_4+z_6)uv+(4z_5+2n\nu)v^2>0
+                           \qquad ((u,v)\ne(0,0)).
+\end{align*}
+Apply the last form to the coordinates of $\chi_i,m_i$, sum and divide by $n^2$. Add $R(z_7/(2(n-2)^2)+\nu)\ge0$. By \eqref{eq:terminal} this gives $F_t+\mu+\nu\ge0$ since $2m+R=1$. It contradicts $F_0\ge F_t$. The contradiction holds for general algorithms irrespective of the positive construction used above.
+
+\paragraph{How the exact checks work.}
+The file \texttt{potential.py} clears the rational denominators of each certificate. It scales local input coefficients by $n^2(n-2)$, sufficient to make both the first expansion and the reflection integral. Evaluating each quadratic form on the coordinate vectors and their pairwise sums gives twice the symmetric matrix by polarization. Fraction-free elimination checks all leading principal minors. The independent code in \texttt{gram/verify.py} instead transposes linear maps on Gram matrices and uses rational elimination. Each budget requires $2+4+5(t-2)+2=5t-2$ checks of positive forms or scalars in addition to the strict boundary sign. Across 112 certificates these total 36361.
+
+
+\section{Length three and completion of the finite proof}\label{sec:end}
+At length two query both bits. At length three use active address basis vectors $e_i$, their uniform superposition $u$, an idle unit vector $h$ and an idle copy of the subspace $u^\perp$. Put $r_i=e_i-u/\sqrt3$, with $r'_i$ the corresponding copy. Start in $\sqrt3\,u/2+h/2$. Make a phase call, fix $u,h$ and apply the isometry
+\[
+                    r_i\longmapsto -r_i/2+\sqrt3\,r'_i/2
+\]
+on the active centered subspace, then make a second phase call. At zero the initial state is unchanged. At singleton $i$ and at the pair missing $i$ the respective final states are
+\[
+          -e_i/2+h/2-\sqrt3\,r'_i/2,\qquad
+          -e_i/2+h/2+\sqrt3\,r'_i/2 .
+\]
+Each set of three is orthonormal and orthogonal to the zero state. The cross inner product for singleton $i$ and pair missing $j$ is $1/2$ if $i\ne j$ and zero otherwise. These are the Gram entries of the target states
+\[
+       \frac1{\sqrt2}\sum_{j\ne i}|i,j\rangle,\qquad
+       \frac1{\sqrt2}\sum_{i\ne j}|i,j\rangle,
+\]
+with an extra orthogonal zero flag. Equality of the Gram matrices gives a fixed isometry on their spans by linearity and norm preservation. Extend it to a unitary after padding. The first output register is always marked on positive inputs. The 49 entries are checked by \texttt{three.py}.
+
+\paragraph{Combining the checks.}
+The input data give 127 pairs of detection certificates, 126 address constructions for $t=3,\ldots,128$, and 112 general search obstructions. The program requires exact agreement between the pairs $(t,n)$ left open by the address constructions and the pairs excluded by the quadratic forms. Every such $n$ equals $N_t$. At all other lengths the construction and detection lower bound meet. Together with the two small lengths, this proves Theorem~\ref{th:main}. Of the 11028 rows, 10916 have $S=D$ and 112 have $S=D+1$.
+
+\paragraph{Reproduction and scope.}
+Extract the companion archive and run \texttt{python verify.py}. The program checks file digests, proves the finite inequalities using both implementations of the lower certificate checks, and regenerates the rows of the two tables for comparison. Use \texttt{python lookup.py 2843 2844} for individual lengths. The computations concern query counts in the exact oracle model. They do not give gate counts for a fixed gate set or results from a quantum device. Neither the one-position form of the boundary nor the list of exceptions is asserted beyond the stated range.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{bbht} M. Boyer, G. Brassard, P. H{\o}yer and A. Tapp.
+\emph{Tight bounds on quantum searching}. \arx{quant-ph/9605034}.
+\bibitem{he} X. He, X. Sun, G. Yang and P. Yuan.
+\emph{Exact quantum query complexity of weight decision problems via Chebyshev polynomials}. \arx{1801.05717}.
+\bibitem{xu} G. Xu, M. Liu, M. Wu and H. Zhang.
+\emph{Distribution of symmetric partial Boolean functions by query complexity and real degree}. \arx{2611.38909}.
+\bibitem{barnum} H. N. Barnum.
+\emph{Semidefinite programming characterization and spectral adversary method for quantum complexity with noncommuting unitary queries}. \arx{quant-ph/0703141}.
+\bibitem{mjm} A. Montanaro, R. Jozsa and G. Mitchison.
+\emph{On exact quantum query complexity}. \arx{1111.0475}.
+\bibitem{lee} T. Lee, R. Mittal, B. W. Reichardt, R. \v{S}palek and M. Szegedy.
+\emph{Quantum query complexity of state conversion}. \arx{1011.3020}.
+\end{thebibliography}
+\end{document}

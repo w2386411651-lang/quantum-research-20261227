@@ -1,0 +1,502 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=27mm,right=27mm,top=26mm,bottom=27mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142E44}
+\definecolor{accent}{HTML}{006C65}
+\definecolor{grey}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+ pdftitle={The frequency of an extra quantum query},
+ pdfsubject={Unpublished research draft for independent review}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{accent} QUANTUM QUERY COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{grey} Search with zero, one or two marks}
+\fancyfoot[L]{\sffamily\footnotesize\color{grey} Research draft \enspace / \enspace 27 December 2026}
+\fancyfoot[R]{\sffamily\color{accent}\bfseries\thepage}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2.0em}
+\renewcommand{\arraystretch}{1.23}
+\renewcommand{\headrulewidth}{0.4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ang}[1]{\left\langle #1\right\rangle}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\allowdisplaybreaks[2]
+\widowpenalty=10000\clubpenalty=10000
+\raggedbottom
+\begin{document}
+\noindent{\color{accent}\sffamily\bfseries WORKING PAPER\enspace / \enspace FOR INDEPENDENT REVIEW}\par
+\vspace{6pt}
+\noindent{\color{ink}\sffamily\bfseries\fontsize{22}{26}\selectfont
+How often does exact search\\need an extra quantum query?\par}
+\vspace{7pt}
+\noindent{\color{grey}\sffamily RuoyuLiu\hfill 27 December 2026}\par
+\noindent{\color{grey}\small AI-assisted derivation, verification and writing. Human review and authorship pending.}
+\vspace{5pt}\par
+\noindent{\color{accent}\rule{\linewidth}{1.1pt}}\par
+
+
+
+\noindent\textbf{Abstract.}
+For a list promised to have zero, one or two marks, write $G(N)$ for the number of integer lengths between 2 and $N$ at which giving a marked address or reporting absence needs more quantum queries than exact detection. We obtain
+\[
+ 1.017191 < \liminf_{N\to\infty}\frac{G(N)}{\sqrt N}
+ \le \limsup_{N\to\infty}\frac{G(N)}{\sqrt N}<1.017210 .
+\]
+The extra query is necessary at infinitely many lengths, although their fraction among all lengths tends to zero. At each large detection budget only the final length can incur an extra query. We locate the transition by matching an address construction to a necessary interpolation inequality for arbitrary algorithms. An analytic representation of the detection boundary and validated integration allow integer decisions at the first million budgets. The frequency bounds require no irrationality assumption.
+
+\section{Question and results}
+A bit query maps $|i,b\rangle$ to $|i,b\oplus x_i\rangle$. An idle address is allowed, as are arbitrary exact input-independent gates and finite workspace. The promise is $|x|\in\{0,1,2\}$. Let $D(n)$ be the minimum worst-case number of quantum queries needed to decide whether all bits are zero, with certainty. Let $S(n)$ be the cost of outputting an index of a one, or reporting absence on zero. Either valid index suffices when two exist.
+
+Put $g(x)=(1-x)(1-x/2)$ and let $M_t$ be the greatest real $M$ for which
+\[
+    \deg P\le t,\qquad P(0)=1,\qquad g\mid P,\qquad
+                      |P(x)|\le1\quad (0\le x\le M)
+\]
+is feasible over the reals. Write $N_t=\lfloor M_t\rfloor$ and $\delta_t=M_t-N_t$.
+
+\begin{theorem}\label{th:transition}
+There are real constants $\alpha,\beta,\kappa$ with
+\[
+ \alpha\simeq0.673181949097114,\quad
+ \beta\simeq0.255774553358632,\quad
+ \kappa\simeq0.834589126219049
+\]
+such that for all integers $t\ge129$,
+\begin{equation}\label{eq:threshold}
+ \alpha t^2+\beta+\frac{0.12}{t^2}<M_t<
+ \alpha t^2+\beta+\frac{0.17}{t^2}.
+\end{equation}
+At the last length $n=N_t$ of this budget, $D(n)=t$ and
+\begin{equation}\label{eq:transition}
+ \delta_t<\kappa-35/n\ \Longrightarrow\ S(n)=t+1,\qquad
+ \delta_t>\kappa+35/n\ \Longrightarrow\ S(n)=t.
+\end{equation}
+Every earlier length with $D(n)=t$ has $S(n)=t$.
+\end{theorem}
+
+\begin{theorem}\label{th:count}
+Let $B(T)=\#\{2\le t\le T:S(N_t)>t\}$ and $G(N)=\#\{2\le n\le N:S(n)>D(n)\}$. Then
+\begin{align*}
+ \kappa-0.000007 &<\liminf_{T\to\infty} B(T)/T
+ \le\limsup_{T\to\infty} B(T)/T <\kappa+0.000007,\\
+ 1.017191&<\liminf_{N\to\infty}G(N)/\sqrt N
+ \le\limsup_{N\to\infty}G(N)/\sqrt N<1.017210 .
+\end{align*}
+For $2\le t\le10^6$ the conclusions of Theorem~\ref{th:transition} and the finite certificates in the companion paper decide every length. In particular,
+\[
+ N_{10^6}=673181949097,\qquad G(N_{10^6})=833618.
+\]
+\end{theorem}
+
+The frequency among budgets and the frequency among lengths answer different questions. For instance the budget $129$ covers $11030$ through $11202$. Only $11202$ needs a further query to produce an address. The next budget with no separation anywhere is $134$, covering $11909$ through $12087$.
+
+\paragraph{Dependencies and scope.}
+Our companion draft \cite{base} proves, for this exact promise and query model,
+\begin{equation}\label{eq:base}
+ D(n)=\min\{t\ge2:n\le M_t\},\qquad
+ D(n)\le S(n)\le \min\{D(n+1),D(n)+1\}.
+\end{equation}
+The proof of the detection lower bound there is important because a real interval constraint does not follow from a bound on integer inputs alone. See also the detection criteria of Xu et al.~\cite{xu}. We use the companion's amplitude synthesis and its obstruction for arbitrary algorithms. Its finite certificate is needed for small budgets. The new ingredients are a representation of the real boundary, the matching transition estimates and the frequency argument. The representation uses the classical idea of recovering a polynomial from an integral with square-root branch points, related to the study of inverse polynomial images \cite{sch}. No claim of priority is made.
+
+\section{A phase for the extremal polynomial}\label{sec:phase}
+For $L>2$ let $m_t(L)$ be the minimum of $\|p\|_{[2,L]}$ over real $p=gQ$, $\deg Q\le t-2$, $Q(0)=1$. By \cite[Lemma 2]{base}, the minimizer is unique, $m_t$ increases strictly, and $m_t(M_t)=1$. In particular a feasible polynomial on $[0,L]$ with $t-1$ alternating unit contacts on $(2,L]$ certifies $L=M_t$. Indeed any strict improvement would force at least $t-2$ changes of sign in the difference of the two $Q$'s and a further zero at $0$.
+
+Let $v=(h,a,c,d)$, $z=c+id$, $R(x)=(x-c)^2+d^2$ and set
+\[
+ \Phi(X)=h\int_0^X\frac{x-a}{\sqrt{x(1-\epsilon x)R(x)}}\,dx .
+\]
+The root starts positive on the positive real axis. Use straight segments and continuation from there, with a vanishing detour at zero. Define
+\[
+ \mathcal F(v,\epsilon)=
+ \begin{pmatrix}\Phi(1)+\pi/2\\ \Phi(2)+\pi/2\\
+                 \Re\Phi(z)+\pi\\ \Im\Phi(z)\end{pmatrix}.
+\]
+Our center $\bar v$ has coordinates
+\begin{align*}
+ &1.218803713900949502100302992245702852711044359963,\\
+ &1.458483229121446949284369384868609391058049949997,\\
+ &1.071386673720118912837499065789002238244619145270,\\
+ &1.532065080222289526749903639291152512952915868929 .
+\end{align*}
+
+\begin{lemma}\label{lem:contract}
+For $0\le u\le 129^{-2}$ there is a unique solution $v(u)$ in
+$\|v-\bar v\|_\infty\le0.001$ to $\mathcal F(v,uh^2)=0$. It varies real analytically. With $v_0=v(0)$ we have
+\[
+ \|v_0-\bar v\|_\infty<10^{-35},\qquad
+ \|v(u)-v_0\|_\infty\le1.25\,u h(u)^2 .
+\]
+\end{lemma}
+\begin{proof}
+Section~\ref{sec:cert} verifies the following strict bounds by interval arithmetic. Here $B$ is the fixed matrix specified there, the vector norm is the maximum norm and the matrix norm is its induced norm. For the entire box and $0\le\epsilon\le10^{-4}$,
+\begin{equation}\label{eq:contract}
+ \|B\mathcal F(\bar v,0)\|<10^{-36},\quad
+ \|I-B\mathcal F_v\|<0.07,\quad
+ \|B\mathcal F_\epsilon\|<1.1.
+\end{equation}
+In particular $B$ is invertible. The map $v\mapsto v-B\mathcal F(v,uh^2)$ has Lipschitz constant below $0.07+2(1.23)(1.1)/129^2<0.071$, with $uh^2<10^{-4}$. Its displacement at the center is below $10^{-36}+1.1\cdot10^{-4}$, so the box maps inside itself. The fixed point theorem gives existence, uniqueness and the bound at zero. Comparing the two fixed points with $\epsilon$ held fixed when varying $v$ gives $0.93\|v(u)-v_0\|\le1.1uh(u)^2$. The regularized integrals in Section~\ref{sec:cert} are real analytic in the parameters. Invertibility of the physical Jacobian follows from the same contraction estimate, so the implicit function theorem applies.
+\end{proof}
+
+\begin{proposition}\label{prop:poly}
+For integral $t\ge129$ evaluate $v$ at $u=t^{-2}$ and use $\epsilon=u h^2$. Then
+\[
+ M_t=1/\epsilon,\qquad p_{M_t}(x)=\cos\Phi(x),\qquad
+ -p_{M_t}'(0)=\frac{2h^2 a^2}{R(0)}
+\]
+where $p_{M_t}$ is the minimizer.
+\end{proposition}
+\begin{proof}
+Write $M=1/\epsilon$. The continued derivative is a square-root differential with four simple finite branch points $0,z,\bar z,M$. A positive meridian about any one of them replaces the primitive by $2\Phi(p)-\Phi$, with the value at $p$ taken along the approach path. This follows from a local expansion in odd powers of $\sqrt{x-p}$ after subtracting $\Phi(p)$.
+
+Take a base point in $(0,1)$ with straight approaches to $M,z,0,\bar z$ in that cyclic order. The two nonreal approaches deform inside their respective triangles to paths via zero with an arbitrarily small detour. The corresponding constants $\Phi(p)$ are thus $\Phi(M),-\pi,0,-\pi$ by the equations and conjugation. A loop enclosing all four points is conjugate to the cyclic product of these meridians, as seen by following the boundary of a thin neighborhood of the four paths. Composing the four reflections gives a translation of absolute size $2|\Phi(M)+2\pi|$. A different initial path or reversed orientation can only change its sign. At infinity
+\[
+       \Phi'(x)=\pm it/x+O(x^{-2}),
+\]
+so integration on a large circle gives absolute translation $2\pi t$. Since $\Phi$ increases on $[2,M]$ and starts there at $-\pi/2$, necessarily $\Phi(M)=(t-2)\pi$.
+
+All four reflections preserve $\cos\Phi$. The odd local expansions now give removable singularities at all finite branch points. At infinity the two exponentials of $\pm i\Phi$ have orders $t$ and $-t$, with nonzero leading coefficients. Hence their half-sum is an entire polynomial of degree $t$. It is real on $[0,M]$, bounded by one there, equals one at zero and vanishes at 1 and 2. Phase values $0,\pi,\ldots,(t-2)\pi$ on $(2,M]$ certify optimality. Expansion at zero gives the derivative formula.
+\end{proof}
+
+\section{Certified integration and the boundary expansion}\label{sec:cert}
+We give details of the finite computation behind \eqref{eq:contract} and \eqref{eq:threshold}. All decimals used as bounds are rational. Coordinates on $v_0$ carry a subscript zero.
+
+\subsection{Removing endpoint singularities}
+For the real targets $j=1,2$ substitute $x=js^2$. For the nonreal one use $x=zr/L$ with $U=1+s^2$, $L=U^2$, $r=4s^2$. The integrands on $0\le s\le1$ become
+\[
+ \frac{2\sqrt j\, h(x-a)}{\sqrt{R(x)(1-\epsilon x)}},
+ \qquad
+ \frac{4h(zr-aL)}{U\sqrt{WK}},
+ \quad W=\bar z L-zr,\quad K=L-\epsilon z r .
+\]
+Indeed $L-r=(1-s^2)^2$ cancels the endpoint factor. For real $s$ the imaginary part of $WK$ is negative, since $\Re W=c(L-r)\ge0$, $\Im W<0$, $\Re K>0$ and $\Im K\le0$. Its principal square root gives the required branch at zero and hence throughout.
+
+The matrix used by \texttt{enclose.py} is
+\[
+\small B=\begin{pmatrix}
+ -.7668636567 & .6333981889 & -.3212245376 & .2887263486\\
+ 1.6486876038 & -1.6464396554 & -.0011239742 & .0237788025\\
+ .8208511943 & -1.4823688824 & .3307588441 & .8189027897\\
+ 2.5377136640 & -1.1659657625 & -.6858739507 & .0983544175
+\end{pmatrix}.
+\]
+The entries of the Jacobian in \texttt{quadrature.py} come from ordinary differentiation of these integrands, including the moving target $z$. In particular differentiating $A/\sqrt P$ gives $(A'-AP'/(2P))/\sqrt P$.
+
+\subsection{Uniform quadrature error}
+The rule on each of 128 equal panels has 48 rational nodes. On $[-1,1]$ these are the signed entries of \texttt{POS} divided by $10^5$. The code integrates the Lagrange basis exactly over the uniform probability measure and checks positivity and all moments through degree 47 before rescaling.
+
+Take a disk of radius $1/32$ about any real $s_0\in[0,1]$. Throughout the box of Lemma~\ref{lem:contract}, $|z|<1.9$ and $d>1.52$. Changes in $s^2,L,r$ are below $0.064,0.261,0.256$, respectively. In the complex-target formula
+\[
+ |W|>1.52-1.9(0.261+0.256)>0.537,\qquad
+ |U|>0.936,\qquad |K|>0.875.
+\]
+For the real targets both $|x-z|$ and $|x-\bar z|$ exceed $1.392$, and $|1-\epsilon x|>0.999$. Thus the analytic branches on the disks exist. In the form $f(s)A/\sqrt P$, take $f=2\sqrt j$ or $4/U$, respectively. We have $|f|<5$, $|P|>0.4$ and $|A|<20$.
+
+We also integrate first partials and, below, local quadratic coefficients along a trial curve. In the latter case the parameter coefficients at orders one and two are bounded by 2 and 1 respectively in each real coordinate, and those of $\epsilon=uh^2$ by $1.52$ and $5$. For either computation $|A_i|<100$ and $|P_i|<2000$ for orders $i=1,2$ as needed. For example $|r|,|L|<4.27$, so the bounds for $W$ at orders $0,1,2$ are $17,25,13$, and those for $K$ are $4.28,13,60$. Multiplication gives the stated bounds for $P=WK$. For the real formula use $|x|<2.13$, $|x-c|<3.22$. Substitution in the first derivative formula and in
+\begin{equation}\label{eq:series}
+ [A/\sqrt P]_2=\frac{A_2-A_1 P_1/(2P_0)+
+ A_0\big(3(P_1/P_0)^2/8-P_2/(2P_0)\big)}{\sqrt{P_0}}
+\end{equation}
+gives uniform integrand bounds $10^6$ for values and first partials, and $10^{12}$ for quadratic coefficients. For a complex integrand this argument precedes projection onto real and imaginary parts.
+
+The ratio of a panel half-width to the disk radius is $1/8$. With integrand bound $C$, the Taylor tail beyond degree 47 is at most $C8^{-48}/(1-1/8)$. Both averaging and positive quadrature have norm one, so the total error on $[0,1]$ is bounded by twice this quantity. The file \texttt{fixed.py} rounds interval operations outwards on the grid $10^{-72}\mathbb Z$, uses integer square roots and encloses $\pi=16\arctan(1/5)-4\arctan(1/239)$ with alternating series. Complex numbers use rectangular intervals. The residual at the center and the derivatives on the whole box are separate evaluations. These checks give \eqref{eq:contract}.
+
+\subsection{An effective remainder}
+Define
+\[
+ v_1=-\mathcal F_v(v_0,0)^{-1}\mathcal F_\epsilon(v_0,0)h_0^2,\qquad
+ \alpha=h_0^{-2},\qquad \beta=-2(v_1)_h/h_0^3,\qquad
+ \kappa=\frac{2a_0}{c_0^2+d_0^2}.
+\]
+The following centers have respective absolute errors less than $10^{-34},10^{-33},10^{-14}$,
+\begin{align*}
+ \alpha_*&=0.67318194909711364507291068481010113,\\
+ \beta_*&=0.25577455335863232594062999232405877,\\
+ \kappa_*&=0.834589126219049.
+\end{align*}
+Here $\beta$ is computed by differentiation. To enclose $v_1$, put $R_1=I-B\mathcal F_v(v_0,0)$ and $b_1=-B\mathcal F_\epsilon(v_0,0)h_0^2$. The bounds $\|R_1\|<10^{-7}$ and $\|b_1\|<2$ imply that $[-3,3]^4$ contains $v_1$. Seven interval iterations $V\gets b_1+R_1 V$ retain it.
+
+Take the trial curve $\tilde v=v_0+v_1 u+q u^2$ with
+\[
+ q=(-0.067437,\ 0.165224,\ 0.671402,\ -0.852757).
+\]
+Its residual $B\mathcal F(\tilde v,u\tilde h^2)$ and first derivative vanish at zero. The script \texttt{curve.py} checks the box and derivative bounds above, and uses \eqref{eq:series} at arbitrary $u\in[0,129^{-2}]$ to bound half the second derivative of this residual in norm by $0.013$. Consequently
+\[
+      \|v(u)-\tilde v(u)\|\le\frac{0.013}{1-0.071}u^2<0.015u^2
+                    \quad (u>0).
+\]
+Write $h=h_0+u\lambda$, $\lambda=(v_1)_h+uj$ with $|j-q_h|\le0.015$. Then
+\[
+ \frac{h^{-2}-\alpha-u\beta}{u^2}
+   =-\frac{2j}{h_0^3}
+       +\frac{\lambda^2(3h_0+2u\lambda)}{h_0^3 h^2}
+        \ \in\ (0.12,0.17)
+\]
+by interval substitution. Proposition~\ref{prop:poly} now gives \eqref{eq:threshold}. In particular $N_{129}=11202>N_{128}=11029$ and the bounds imply $M_{t+1}-M_t>1$ thereafter. The integer budgets do not skip a value here.
+
+\section{Moving the detector endpoint}\label{sec:motion}
+Throughout Sections~\ref{sec:motion}--\ref{sec:necessary}, fix $t\ge129$ and write $M=M_t$, $n=N_t$, $\delta=M-n$, $k=t-2$. The numerical inequalities in these sections are checked with rationals in \texttt{estimates.py}. For $n\le y\le M$ write $p_y=gQ$ for the minimizer, $\rho_y=m_t(y)$, and denote the alternating contacts by $s_1,\ldots,s_k,s_{k+1}=y$. The roots of $Q$ are $s_i<u_i<s_{i+1}$. Put
+\[
+ J(x)=\prod_{i=1}^k(1-x/s_i),\qquad R_p=gJ,\qquad
+ \sigma_y=-p_y'(0)=3/2+\sum_i1/u_i.
+\]
+Quantities $Q,J,R_p,s_i,u_i,r$ may depend on $y$. Since one critical point $r$ lies in $(1,2)$, root counting gives
+\[
+ p_y'(x)=(\sigma_y/r)(x-r)J(x),\qquad
+ A_y=2\sigma_y/r,\qquad
+ E_y=\frac{y p_y'(y)}{R_p(y)}
+     = A_y\frac{y(y-r)}{(y-1)(y-2)} .
+\]
+We use the bounds from \cite[Lemma 4 and Section 6.1]{base},
+\begin{equation}\label{eq:small}
+ s_1>5.45,\quad \rho_y\ge1-5/y,\quad
+ 1.5<\sigma_y<1.891,\quad 1.435<r<1.5 .
+\end{equation}
+For clarity, the first-peak proof there only needs $t\ge129$, $y\ge11028$, $y\le M\le y+1$ and $t/\sqrt y>1.202$, all valid here. Its free-root stretching uses $M\le y+1$ and the subsequent angular comparison uses $|p_y|\le\rho_y$ on $[0.002,y]$. The logarithmic derivative estimates for $\sigma_y,r$ use only these contact bounds. In particular $1/(r-1)-1/(2-r)=\sum_i1/(u_i-r)>0$ gives the upper bound on $r$.
+
+\begin{lemma}\label{lem:slack}
+With $A=A_n$ and $\rho=\rho_n$ we have
+\begin{align}
+  2.45<A<2.51,\quad& 1.21<t/\sqrt n<1.23, \label{eq:A}\\
+ \left|\frac{A n}{2t^2}-\kappa\right|&<5/n,\qquad
+ \left|\frac{n(1-\rho^2)}{2A}-\delta\right|<6/n. \label{eq:slack}
+\end{align}
+\end{lemma}
+\begin{proof}
+The minimizer and the contacts vary analytically. Indeed take the $k$ free coefficients of $Q$, the $k$ internal contacts and $\rho_y$ as unknowns in the contact and critical point equations. In the homogeneous linearization at fixed $y$, a variation $\Delta p-(\Delta \rho/\rho_y)p_y$ vanishes at 1, 2 and all $k+1$ contacts, so vanishes identically. Evaluation at zero kills $\Delta\rho$, and simplicity of the critical points kills the contact variations. The implicit solution remains alternating with these same simple critical points, which implies optimality.
+
+Dots denote derivatives in $y$ at fixed polynomial argument. Now $\dot p_y-(\dot\rho_y/\rho_y)p_y$ vanishes at 1, 2 and the internal contacts, hence equals $-(\dot\rho_y/\rho_y)R_p$ by evaluation at zero. Differentiation of the last contact value at the moving endpoint gives
+\begin{equation}\label{eq:variation}
+  \dot\rho_y/\rho_y=E_y/y,\qquad
+  \dot p_y=(E_y/y)(p_y-R_p).
+\end{equation}
+Let $\Delta_v=\sum_i((s_i-v)^{-1}-(u_i-v)^{-1})$. Interlacing gives $0<\Delta_v\le1/(s_1-v)$ for $v=0,r$. Differentiating \eqref{eq:variation} in $x$ at zero and at $r$ yields
+\[
+ \dot\sigma_y=-(E_y/y)\Delta_0,\qquad
+ \dot r/r=-(E_y/y)g(r)\Delta_r/\sigma_y .
+\]
+For the latter use $p_y'(r)=0$ and $R_p'(r)/J(r)=-g(r)\Delta_r$. Since $|g(r)|\le1/8$ and $1<E_y/A_y<1+2/y$,
+\[
+ 0<-\frac{d}{dy}\log A_y
+     =\frac{E_y}{y\sigma_y}(\Delta_0-g(r)\Delta_r)<\frac{0.5}{y}.
+\]
+Thus $A_M\le A_y\le A_M\sqrt{M/y}$. At $M$, the phase gives $r=a$ and $A_M=4h^2a/(c^2+d^2)$. Substitution of the box bounds gives \eqref{eq:A}. The sum of absolute partial derivatives of $2a/(c^2+d^2)$ on the box is less than $1.824$. Its value at $v(t^{-2})$ differs from $\kappa$ by at most $2.28/M$ by Lemma~\ref{lem:contract}. Multiplication by $(n/M)(A_n/A_M)\in[n/M,1]$ costs at most $0.85/n$, giving the first comparison in \eqref{eq:slack}.
+
+Finally $I=-\log\rho=\int_n^M E_y\,dy/y$. In units of $A/n$ the integrand lies between $(n/y)^{3/2}\ge1-2/n$ and $1+2/n$. Using $I-I^2\le(1-e^{-2I})/2\le I$ gives the second comparison, since $2+2.51(1+2/n)^2<6$.
+\end{proof}
+
+\section{A common quantity for the two bounds}\label{sec:cubic}
+Fix $y=n$, abbreviate $p=p_n$, and retain $A,\rho$ from Lemma~\ref{lem:slack}. The double contacts give a cubic $K$ with
+\[
+ \rho^2-p(x)^2=(n-x)J(x)^2K(x).
+\]
+Define, for $x>2$,
+\begin{equation}\label{eq:F}
+ F(x)=\frac{nxK(x)}{g(x)^2},\qquad w=F(n),\qquad
+ w_\infty=F(+\infty)=\frac{A^2 n}{t^2}.
+\end{equation}
+The last equality follows by comparing leading coefficients using $p'=(A/2)(x-r)J$. In particular $3.9<w_\infty<4.4$.
+
+\begin{lemma}\label{lem:secant}
+$F$ is decreasing on $(2,\infty)$ and, for $x\ge5.45$,
+\[
+  |F(x)-w|\le 80|1/x-1/n|,\qquad 0\le w-w_\infty\le 80/n .
+\]
+\end{lemma}
+\begin{proof}
+Write $nK=C_0+C_1(x-1)+C_2(x-1)^2+C_3(x-1)^2(x-2)$. This is the cubic Hermite interpolant of $\rho^2/[(1-x/n)J(x)^2]$ at 1 and 2, by the zeros of $p^2$. The function has a series in $x-1$ with positive coefficients $b_j$ and radius greater than one. Thus $C_0=b_0,C_1=b_1,C_2=\sum_{j\ge2}b_j,C_3=\sum_{j\ge3}(j-2)b_j$ are positive.
+
+Since $\sum1/s_i\le\sum1/u_i+1/s_1<0.575$, logarithmic estimation gives
+\[
+ C_0\le\frac{\exp(1.15/(1-1/5.45))}{1-1/n}<4.2,\qquad
+ \frac{C_1}{C_0}\le\frac1{n-1}+\frac{1.15}{1-1/5.45}<1.41.
+\]
+Thus $C_1<6.1$. Also $C_3=w_\infty/4<1.1$ and evaluation at zero gives
+$C_2=C_1-C_0+2C_3+\rho^2-1<4.1$.
+With $v=1/x$,
+\[
+ F(1/v)=4\left[
+ \frac{C_0 v^3}{(1-v)^2(1-2v)^2}
+ +\frac{C_1 v^2}{(1-v)(1-2v)^2}
+ +\frac{C_2v}{(1-2v)^2}
+ +\frac{C_3}{1-2v}\right].
+\]
+This has nonnegative Taylor coefficients, so is increasing and convex for $0\le v<1/2$ using the limiting value at zero. Secant slopes from $1/n$ to any $v\in[0,0.184]$ are at most $(F(1/0.184)-w_\infty)/(0.184-0.0001)$. Subtract the constant term before substituting the upper bounds for the $C_i$. The resulting bound is below 80.
+\end{proof}
+
+\begin{lemma}\label{lem:sufficient}
+If $\rho^2\le1-w/n$ then $S(n)\le t$.
+\end{lemma}
+\begin{proof}
+For completeness we give the construction of \cite[Section 6.4]{base}. Let $\lambda=w/(n-w)\in(0,1)$, $b=\sqrt\lambda(R_p-p)$ and $\xi=x/n$. The identity
+\[
+ (1+\lambda)\rho^2-p^2-(1-\xi)b^2
+ =\frac{\lambda}{\xi}\left[(\xi p+(1-\xi)R_p)^2+
+       (1-\xi)R_p^2\left(\frac{F(x)}w-1\right)\right]
+\]
+holds for $x>2$ by expansion. Both terms on the right are nonnegative, and $(1+\lambda)\rho^2\le1$. On $[1,2]$, $Q,J\in[0,1]$ and $|g|\le1/8$. On $[0,1]$ interlacing gives $(1-x/s_1)Q\le J\le Q\le1$, hence $p^2+(1-\xi)b^2\le(1-x)^2(1+x^2)\le1$. For $x<0$ all roots of $p$ are positive and $p(0)=1$, so $p^2\ge1$. The quotient $(1-p^2-(1-\xi)b^2)/x$ is therefore nonnegative on the line, including at zero by continuity. The two polynomials have the required degrees, prescribed zeros and values at zero. Amplitude synthesis \cite[Lemma 3]{base} produces an exact address algorithm.
+\end{proof}
+
+\section{A necessary bound at the same scale}\label{sec:necessary}
+The obstruction used below applies to arbitrary algorithms, including ones with work registers. We state the relevant case of \cite[Theorem 6, coarse inequality]{base}. Choose nodes
+\[
+ 2<z_1<\cdots<z_{k-1}<n-1<z_k<n<z_{k+1},
+ \quad H(x)=\prod_i(1-x/z_i),\quad
+ c_i=\frac1{g(z_i)}\prod_{j\ne i}\frac{z_j}{z_j-z_i}.
+\]
+Let $b=1/H(2)$, $y_i>0$ and put
+\[
+ Y=\sum_i y_i,\quad Z=-\sum_i\frac{y_i z_i}{n-z_i},\quad
+ T=\sum_i\frac{y_i z_i(z_i-1)}{(n-z_i)(n-1-z_i)}.
+\]
+If $Z\ge Y$ and $T<0$, a necessary condition for $S(n)\le t$ is
+\begin{equation}\label{eq:obstruction}
+       Y\sum_i c_i^2/y_i+\frac{2b^2(1-Y/T)}{(n-2)^2}\ge1 .
+\end{equation}
+That result follows from polynomial norm identities for three layers of the states, terminal correlations at weights 0, 1 and 2, and interpolation with one negative quadratic coefficient. In particular it imposes no amplitude ansatz on the algorithm.
+
+\subsection{Choosing the nodes}
+Use the polynomial that occurs in the square of Lemma~\ref{lem:sufficient},
+\begin{equation}\label{eq:nodes}
+ H(x)=(x/n)Q(x)+(1-x/n)J(x).
+\end{equation}
+It has one root $z_i\in(s_i,u_i)$ for each $i\le k$ by the opposite signs at these two points. The sign at $n$ is $(-1)^k$, while the leading sign is $(-1)^{k+1}$ since $\prod_i u_i>\prod_i s_i$. Hence there is one exterior root. These account for the full degree and $H(0)=1$. The weights
+\[
+ y_i=c_i p(z_i)>0,\qquad
+ \frac{Q(x)}{H(x)}=\sum_i\frac{y_i z_i}{z_i-x}
+\]
+follow by interlacing and partial fractions. Evaluation at $0$ and $n$ gives $Y=Z=1$, thus $\sum_i y_i/(n-z_i)=0$. Decomposing the rational summands of $T$ also gives
+\begin{equation}\label{eq:T}
+ T=1+(n-2)\big(1-Q(n-1)/H(n-1)\big)
+\end{equation}
+when $H(n-1)\ne0$. Finally $H(2)\ge(1-2/n)J(2)$ and $nK(2)=C_0+C_1+C_2$. Thus $b^2\le14.4/[(1-2/n)\rho^2]<16$.
+
+\subsection{The node in the last unit interval}
+Angular Bernstein on $[2,n]$, as proved in \cite[Section 5]{base}, implies
+\[
+ n-s_k\ge(n-2)\sin^2\!\left(\frac{\pi}{2t}\right)>1 .
+\]
+Indeed the angular change in the normalized polynomial between the last two contacts is $\pi$. The last inequality follows from \eqref{eq:A} and $\sin v\ge v-v^3/6$ at $v=3/(2t)$. Thus all nodes except $z_k$ and the exterior node are below $n-1$.
+
+Set $\theta(v)=\arccos(p(n-v)/p(n))$ on $[0,1]$. This increases from zero. Using the derivative factorization, the cubic identity and \eqref{eq:F} with $x=n-v$ gives
+\[
+ \sqrt v\,\theta'(v)=\frac{A(x-r)}{2\sqrt{K(x)}}
+   =\frac{t}{\sqrt n}\sqrt{\frac n x}
+       \frac{x(x-r)}{(x-1)(x-2)}
+       \sqrt{\frac{w_\infty}{F(x)}} .
+\]
+By convexity in Lemma~\ref{lem:secant} we have $F(x)\le w_\infty+80/x$ for $x\ge5.45$ (use the secant from zero). The rational factor is between $1$ and $1+2/x$ on this last unit interval. Hence
+\[
+ 1.20<\sqrt v\,\theta'(v)<1.24\quad(0<v\le1),\qquad
+                       2.40<\theta(1)<2.48 .
+\]
+Let $C=\cos\theta(1)\in(-0.80,-0.73)$, with $\sin\theta(1)\in(0.60,0.70)$. Then
+\[
+ B_*=\frac{R_p(n-1)}{n p(n)}
+   =\frac{(n-2)(n-3)\theta'(1)\sin\theta(1)}{nA(n-1-r)}
+   \ \in\ (0.27,0.44).
+\]
+Now $g(n-1)H(n-1)/p(n)=(1-1/n)C+B_*$ lies in $(-1,0)$. This proves $z_k\in(n-1,n)$. Substituting into \eqref{eq:T} gives
+\[
+ T=1+(n-2)\frac{B_*-C/n}{(1-1/n)C+B_*}<-n/4 .
+\]
+
+\subsection{Matching the two costs}
+At each node, $R_p(z_i)=-z_i p(z_i)/(n-z_i)$. Consequently
+\begin{align*}
+ \rho^2\sum_i c_i^2/y_i
+ &=\sum_i y_i\,\frac{\rho^2}{p(z_i)^2}
+   =1+\sum_i\frac{y_i z_i F(z_i)}{n(n-z_i)}\\
+ &\le 1-w/n+80/n^2 .
+\end{align*}
+In the last line the constant part uses $Z=1$, and replacing $F(z_i)$ by $w$ costs at most $80y_i/n^2$ by Lemma~\ref{lem:secant}, even for the exterior node. The second term of \eqref{eq:obstruction} times $\rho^2$ is at most $32(1+4/n)/(n-2)^2<33/n^2$. We have proved
+\begin{equation}\label{eq:match}
+ \rho^2\le1-w/n\quad\Longrightarrow\quad S(n)\le t
+ \quad\Longrightarrow\quad \rho^2\le1-w/n+115/n^2.
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{th:transition}]
+By \eqref{eq:slack}, $w_\infty/(2A)=An/(2t^2)$ is within $5/n$ of $\kappa$, while $n(1-\rho^2)/(2A)$ is within $6/n$ of $\delta$. Necessity in \eqref{eq:match} uses $w\ge w_\infty$ and therefore implies
+\[
+     S(n)\le t\quad\Longrightarrow\quad
+          \delta\ge\kappa-\frac{6+5+115/4.9}{n}>\kappa-35/n.
+\]
+For sufficiency use $w\le w_\infty+80/n$. The condition $\delta>\kappa+35/n$ more than covers $(6+5+80/4.9)/n$, giving $S(n)\le t$. The degree expansion and \eqref{eq:base} give $D(n)=t$, the upper bound $t+1$ and equality for every earlier length in this budget.
+\end{proof}
+
+\section{Counting the exceptional lengths}\label{sec:count}
+It would suffice for a simple limiting formula to know that $\alpha$ is irrational. The following argument also covers a rational value and never infers irrationality from numerical precision.
+
+\begin{lemma}\label{lem:freq}
+For any open arc $I$ of the unit circle $\mathbb R/\mathbb Z$ of length $L>0.000002$, the lower asymptotic fraction of $t$ for which $M_t\bmod1$ lies in $I$ exceeds $L-0.000007$.
+\end{lemma}
+\begin{proof}
+If $\alpha=p/q$ in lowest terms then $q>10^{17}$. To check this use
+\[
+        r=\frac{424529410064699599}{630631006422688145}.
+\]
+The enclosure of $h_0^{-2}$ in \texttt{enclose.py} gives $|\alpha-r|<1/(10^{17}\operatorname{den}(r))$ and $\operatorname{den}(r)>10^{17}$ in lowest terms. Any different rational of denominator at most $10^{17}$ is at least the displayed distance away.
+
+Write $e(x)=\exp(2\pi i x)$. For each integer $j\ne0$ the limiting average of $e(j(\alpha t^2+\beta))$ has absolute value at most $\sqrt{2|j|/10^{17}}$. Indeed in the rational case take a complete period $q$ and square the absolute value of the mean. Grouping the pairs by difference $\ell\bmod q$ gives a vanishing geometric sum except when $q\mid 2j\ell$. There are $\gcd(q,2j)$ such differences, giving the squared bound $\gcd(q,2j)/q$. In the irrational case average the first $H$ translates before applying Cauchy--Schwarz to the time average. For fixed $H$ the edge error tends to zero. In the mean square each of the $H(H-1)$ off-diagonal terms tends to zero by a geometric sum with nonintegral linear frequency. The diagonal gives $1/H$, and then $H\to\infty$. The same limits hold with $M_t$ in the phase by \eqref{eq:threshold}.
+
+Let $b=0.000002$. Convolve centered interval indicators of lengths $L-b$ and $b$ on the circle, divide by $b$, and translate to the center of $I$. The continuous result lies below the indicator of $I$, vanishes at its endpoints, and has mean $L-b$. Its nonconstant Fourier coefficients are bounded by
+\[
+ \frac{1}{\pi |j|}\min\!\left(1,\frac{1}{\pi b |j|}\right).
+\]
+They are absolutely summable, so we can average the series termwise. Summing the errors on both sides of zero and bounding the decreasing summand by its integral from zero gives
+\[
+ \frac{2\sqrt2}{\pi\sqrt{10^{17}}}
+     \int_0^\infty x^{-1/2}\min(1,1/(\pi b x))\,dx
+   =\frac{8\sqrt2}{\pi\sqrt{\pi b\,10^{17}}}<0.000005 .
+\]
+The same uniform error bound applies for every $L$ considered.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:count}]
+For fixed sufficiently small $\eta>0$, the arcs $(0,\kappa-\eta)$ and $(\kappa+\eta,1)$ guarantee separation and equality respectively for all large $t$ by Theorem~\ref{th:transition}. Apply Lemma~\ref{lem:freq} to each and send $\eta$ to zero. Strict inequalities persist by the uniform margin in the integral estimate. Next \eqref{eq:threshold} implies $D(N)=h_0\sqrt N+O(1)$. Since at most the last budget is only partly counted, $|G(N)-B(D(N))|\le1$. Multiplying the frequency bounds by $h_0$ gives the stated inequalities, checked in \texttt{curve.py}.
+
+For the finite count the companion covers $2\le t\le128$ and supplies seven overlapping independent checks. For $129\le t\le10^6$ use the two rational endpoints
+\[
+ \ell_t=(\alpha_*-10^{-34})t^2+\beta_*-10^{-33}+0.12/t^2,
+ \qquad
+ u_t=(\alpha_*+10^{-34})t^2+\beta_*+10^{-33}+0.17/t^2 .
+\]
+The script \texttt{boundary.py} checks that $\lfloor\ell_t\rfloor=\lceil u_t\rceil-1=n$. It then compares $u_t-n$ to $0.83458912621903-35/n$ and $\ell_t-n$ to $0.83458912621907+35/n$ by integer products. These strict tests decide every endpoint in the stated range. The full run is reproduced by \texttt{verify.py}.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Budgets & Last length & Extra query at end & Equal at end\\
+\midrule
+$2$--$128$ & $11\,029$ & $112$ & $15$\\
+$129$--$1\,000\,000$ & $673\,181\,949\,097$ & $833\,506$ & $166\,366$\\
+\midrule
+All & $673\,181\,949\,097$ & $833\,618$ & $166\,381$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Equation~\eqref{eq:base} fills in the intervening integer lengths. This proves the finite claim without enumerating a row for every length.
+\end{proof}
+
+\paragraph{Limits of the result.}
+The numerical frequency bounds concern lower and upper limits. If $\alpha$ is irrational, the geometric-sum proof above gives zero error for each nonconstant frequency and the smoothing width can tend to zero. In that case the limits are exactly $\kappa$ and $h_0\kappa$, respectively. Irrationality is left open. At individual larger budgets a rounding interval can straddle an integer or a last length can fall inside the transition window. The scripts report inconclusive tests in these cases. No claim about gate complexity or physical runtime follows from this query count.
+
+\begin{thebibliography}{9}
+\bibitem{base} \emph{When does exact search need one more quantum query?}
+Companion research draft, 27 December 2026. Included as \texttt{base/search.pdf}, with source and finite certificates.
+\bibitem{xu} G. Xu, M. Liu, M. Wu and H. Zhang.
+\emph{Distribution of symmetric partial Boolean functions by query complexity and real degree}. \arx{2611.38909}.
+\bibitem{sch} K. Schiefermayr. \emph{A density result concerning inverse polynomial images}. \arx{1306.5875}.
+\end{thebibliography}
+\end{document}

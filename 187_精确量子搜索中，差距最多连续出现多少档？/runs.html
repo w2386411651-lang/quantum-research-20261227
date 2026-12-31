@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>连续 43 档的量子查询差距</title>
+<style>
+:root{font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;color:#152f3f;background:#faf9f5;font-variant-numeric:tabular-nums;--teal:#00685e;--red:#b84217;--sub:#496171;--line:#ccd6d4}
+*{box-sizing:border-box}body{max-width:1050px;margin:auto;padding:clamp(19px,4vw,55px) max(16px,4vw)}p,h1,h2,figure{margin:0}
+a{color:var(--teal);text-underline-offset:4px}header>div,footer{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:.84rem;gap:10px;color:var(--teal)}
+header>p{max-width:760px;color:var(--sub)}h1{font:700 clamp(1.7rem,3.7vw,2.7rem)/1.35 "Songti SC",SimSun,serif;margin:15px 0 8px;text-wrap:balance}
+h2{font-size:1.08rem}button,select{font:inherit;color:inherit;background:transparent;padding:6px 11px;border:1px solid #9aafad;border-radius:5px;cursor:pointer}
+button:enabled:hover,select:hover{background:#e6f0eb}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #bd4d21;outline-offset:3px}
+main{margin:28px 0 18px;border-block:1px solid var(--line);padding:24px 0}
+.layout{display:grid;grid-template-columns:1.18fr 1fr;align-items:center;gap:6%}
+figcaption,.small,summary,footer{font-size:.85rem;color:var(--sub)}
+svg{width:100%;display:block;overflow:visible}svg text{font:14px system-ui;fill:var(--sub)}
+circle{cursor:pointer;fill:var(--teal);stroke:#faf9f5;stroke-width:1.2}circle:hover,circle.active{fill:var(--red);stroke:white;stroke-width:1.5}
+.controls{display:flex;align-items:center;gap:7px;margin:9px 0 15px;font-size:.93rem}
+.controls select{min-width:0;flex:1;font-weight:650;background:white}
+#period{font-weight:700;letter-spacing:-.02em;font-size:clamp(1.12rem,2vw,1.45rem);color:var(--teal);margin:2px 0 7px}
+#coords{color:var(--sub);font-size:.9rem}#period,#coords{overflow-wrap:anywhere}
+#dots{display:grid;grid-template-columns:repeat(45,1fr);margin:4px 0}
+#dots button{border:0;padding:0;min-width:0;height:44px;background:transparent;position:relative}
+#dots button:before{content:"";display:block;margin:auto;width:80%;height:25px;background:var(--teal);border-radius:2px}
+#dots button.same:before{background:#95a8aa;height:12px}
+#dots button:hover:before,#dots button[aria-pressed=true]:before{background:var(--red);height:38px}
+.detail{margin-top:19px;border-top:1px solid var(--line);padding-top:18px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.head div{display:flex;gap:7px} .head button{font-size:.86rem}
+#verdict{font-weight:bold;color:var(--red);font-size:1.1rem}
+dl{display:grid;grid-template-columns:1.55fr 1fr 1fr;margin:14px 0 0;gap:10px}dt{font-size:.86rem;color:var(--sub)}
+dd{font-weight:650;margin:0;font-size:clamp(1rem,2.1vw,1.32rem);white-space:nowrap}
+details{margin:15px 0 23px}summary{cursor:pointer;color:var(--teal);font-weight:650}
+details p{font-size:.92rem;margin:8px 0}footer{border-top:1px solid var(--line);padding:18px 0}
+@media(max-width:790px){.layout{grid-template-columns:1fr;gap:16px}.pick{grid-row:1}figure{margin:auto;max-width:460px}dl{grid-template-columns:1fr 1fr}dl div:first-child{grid-column:1/-1}.controls{margin:5px 0 9px}}
+@media(max-width:405px){.controls{font-size:.85rem}.controls button{padding:6px}.head div{gap:4px}.head button{padding:4px 6px}h2{font-size:1rem}h1{font-size:1.56rem}}
+</style></head><body>
+<header><div><span>精确量子搜索　/　研究图表 05</span><span>本地数据 · 待同行复核</span></div>
+<h1>连续 43 档，<span style="white-space:nowrap">末项都要多查一次</span></h1>
+<p>表中最多有两个标记。把判定有无恰需同样查询次数的表长归为一档，只有每档最长的表才可能需要多查一次来定位标记。判定次数从 2 到 1 亿，共找到 27 段连续 43 档都出现差距的情况。</p></header>
+<main>
+<div class="layout">
+<figure>
+<svg viewBox="0 0 420 211" role="img" aria-label="第五稿图一。每个点对应一段连续 43 档的中心，橙色表示当前选择。">
+<path fill="#e1efeb" stroke="#278176" stroke-width="1.2" d="M25 60 L210 15 L395 60 L210 195 Z"/>
+<path d="M210 15 V195 M25 60 H395" fill="none" stroke="#9fbab6" stroke-dasharray="4,4"/>
+<text x="16" y="47">−1</text><text x="387" y="47">1</text><text x="220" y="201">0</text>
+<g id="plot"></g></svg>
+<figcaption>每个点代表一段的中心。橙点是当前选择，四边形对应第五稿公式（1）的范围。点选图中位置或用下拉框切换。</figcaption>
+</figure>
+<section class="pick">
+<h2>选择一段</h2>
+<div class="controls"><button id="prev">上一段</button><select id="pick" aria-label="选择连续区间"></select><button id="next">下一段</button></div>
+<p class="small">连续多查一次的判定档</p><p id="period"></p>
+<p id="middle"></p><p id="coords"></p>
+</section>
+</div>
+<section class="detail">
+<div class="head"><h2>逐档查看</h2><div><button id="left">← 前一档</button><button id="right">后一档 →</button></div></div>
+<div id="dots" role="group" aria-label="连续 43 档及两侧各一档"></div>
+<p class="small">橙色为当前选择。绿色表示定位多查一次，灰色表示查询次数相同。</p>
+<div aria-live="polite"><dl>
+<div><dt>本档最大表长</dt><dd id="size"></dd></div><div><dt>判定有无</dt><dd id="d"></dd></div><div><dt>定位或报空</dt><dd id="s"></dd></div></dl>
+<p id="verdict"></p></div>
+</section>
+</main>
+<details><summary>怎样读图？为什么最多只有 43 档？</summary>
+<p>若连续 43 档都在末项多查一次，第五稿证明，中间一档的斜率参数必须非常接近 1/2。相邻两档的斜率参数在单位圆上相距超过 0.346，所以无法同时满足这个条件。连续 44 档会产生两个相邻的 43 档中心，由此排除。</p>
+<p>横纵坐标是第五稿图一的归一化参数 X 和 Y。图形描述极限模型，有限的 27 段均另用整数界核验。长期平均约每 453 万档出现一段，实际间隔并不固定。两边的灰色刻度表示末项所需次数相同。</p>
+<p>这是零误差的量子查询模型。每档只显示一个表长，图中相邻档之间还有大量表长。数字仅表示查询次数。</p></details>
+<footer><a href="runs.pdf">第五稿 PDF</a><a href="runs.csv">27 段数据 CSV</a><a href="prior/calculator.html">按表长计算</a></footer>
+<noscript>请启用 JavaScript 以便查看本地图表。</noscript>
+<script>
+"use strict";
+const LIMIT = 6731819490971136n;
+const MAX_BUDGET = 100000000;
+const START = 1000000;
+// budgets.csv 中 t = 2 … 128 的 N_t。正号表示末端多查一次，负号表示整段同价。
+const SMALL = [
+  -3, 6, 11, 17, 24, 33, 43, 54, 67, 81, 97, 114, 132, 151, 172, 194,
+  218, 243, 269, 297, 326, 356, 388, -420, 455, 491, 528, 566, 606, 647, 689, 733,
+  778, -824, 872, -921, 972, 1024, 1077, -1131, 1187, -1244, 1303, 1363, 1424, 1487, 1551, 1616,
+  1683, 1751, 1820, 1891, 1963, 2036, 2111, 2187, -2264, 2343, 2423, 2505, -2587, 2672, 2757, 2844,
+  2932, 3022, 3113, 3205, -3298, 3393, 3490, 3587, 3686, -3786, 3888, 3991, -4095, 4201, 4308, 4417,
+  4526, 4637, 4750, -4863, 4979, 5095, 5213, 5332, 5453, -5574, 5698, 5822, 5948, 6075, 6204, 6334,
+  6465, 6598, 6732, 6867, 7004, 7142, 7281, 7422, 7564, 7707, 7852, 7998, 8145, 8294, 8444, 8596,
+  -8748, 8903, 9058, 9215, 9373, 9533, 9694, 9856, -10019, 10184, 10351, 10518, 10687, 10858, 11029
+];
+const DIV = 10n ** 100n;
+const UNIT = 10n ** 30n;
+const A = 6731819490971136450729106848101011282774265936721384299781662831385376987883746475753220160183422111n;
+const B = 2557745533586323259406299923240587677716963236660938538005427726173751901145045238491762538361725632n;
+const K = 8345891262190490304927076750366728972617325587521343757504645454415439204880319328273854478592478682n;
+const G = 1473804952382072868409539133194254216300138071588096203045258058229776418705530272278043954070162635n;
+const ETA = 285441356836809181106034224506n;
+
+// 与 effective.py 使用相同的严格有理数界。区间两端均不包含。
+function bracket(t) {
+  const x = BigInt(t) ** 2n;
+  if (t < START) {
+    const lo = (A*x+B)*x + 12n*(DIV/100n);
+    const hi = ((A+1n)*x+B+1n)*x + 17n*(DIV/100n);
+    return [lo, hi, DIV*x];
+  }
+  const lo = ((A*x+B)*x+G)*x - 150000n*DIV;
+  const hi = (((A+1n)*x+B+1n)*x+G+1n)*x + 150000n*DIV;
+  return [lo, hi, DIV*x*x];
+}
+
+function endpoint(t) {
+  if (!Number.isSafeInteger(t) || t < 2 || t > MAX_BUDGET) {
+    throw new RangeError("判定次数应为 2 至 100,000,000 的整数。");
+  }
+  if (t <= 128) {
+    const code = SMALL[t-2];
+    return {hi: BigInt(Math.abs(code)), extra: code > 0};
+  }
+  const [l, h, b] = bracket(t);
+  const hi = l/b;
+  if ((h-1n)/b !== hi) throw new Error("尚不能确定整数边界。");
+  const etaLo = hi*(l-hi*b-(K+1n)*(b/DIV));
+  const etaHi = hi*(h-hi*b-K*(b/DIV));
+  if (t < START) {
+    if (etaHi < -35n*b) return {hi, extra: true};
+    if (etaLo > 35n*b) return {hi, extra: false};
+  } else {
+    if ((etaHi-ETA*(b/UNIT))*hi < -20000n*b) return {hi, extra: true};
+    if ((etaLo-(ETA+1n)*(b/UNIT))*hi > 20000n*b) return {hi, extra: false};
+  }
+  throw new Error("尚不能确定最大表长的定位次数。");
+}
+
+
+const rows=`first_t,last_t,first_N,last_N,center_t,X,Y
+1461888,1461930,1438668267440,1438750934423,1461909,0.385175063,0.594741986
+1472325,1472367,1459284047986,1459367305153,1472346,0.431619176,0.843148984
+5683552,5683594,21745637184225,21745958574840,5683573,-0.413420570,0.407727405
+14540881,14540923,142335720043718,142336542292229,14540902,-0.168328723,0.384100880
+15634566,15634608,164552362721969,164553246815396,15634587,-0.197682554,0.221018052
+15686751,15686793,165652680588606,165653567632953,15686772,0.034538007,0.322088343
+16235333,16235375,177441362560415,177442280625584,16235354,0.027601777,0.979489531
+19492035,19492077,255768364976907,255769467199728,19492056,-0.168829310,0.303289950
+20124113,20124155,272625174608273,272626312573388,20124134,0.195787357,0.482144563
+26686223,26686265,479409553025773,479411062060384,26686244,0.019664373,0.706045047
+28877072,28877114,561356523023432,561358155944603,28877093,-0.023561917,0.018579624
+29401301,29401343,581923048272297,581924710837194,29401322,-0.138867742,0.611901687
+34876684,34876726,818847137244925,818849109427858,34876705,-0.254674154,0.340006729
+41071120,41071162,1135548150841190,1135550473302653,41071141,0.381170369,0.806265499
+42102183,42102225,1193278158238865,1193280539004140,42102204,0.073151865,0.917547621
+42713387,42713429,1228175651740073,1228178067067274,42713408,0.344880308,0.760145859
+48709520,48709562,1597203164480819,1597205918873054,48709541,0.098286701,0.928985114
+56722552,56722594,2165927852070686,2165931059578115,56722573,-0.965601732,0.734475241
+58503979,58504021,2304110331099839,2304113639342126,58504000,-0.382636965,0.301129123
+64747121,64747163,2822106418278558,2822110079553567,64747142,0.469946748,0.416692541
+72954977,72955019,3582962905375255,3582967030782226,72954998,0.273015074,0.417254696
+77930484,77930526,4088341912487022,4088346319245399,77930505,0.380884082,0.780892074
+83759625,83759667,4722825622726530,4722830359106997,83759646,-0.608815319,0.722982308
+84349955,84349997,4789632285765505,4789637055527530,84349976,-0.429975100,0.410113443
+92068372,92068414,5706284094607236,5706289300824777,92068393,-0.356787242,0.816304951
+93367318,93367360,5868434068716490,5868439348385899,93367339,0.527259799,0.641379194
+94943484,94943526,6068240586087130,6068245954884445,94943505,0.196823695,0.855014369`.split("\n").slice(1).map(line=>line.split(","));
+const el=id=>document.getElementById(id), fmt=x=>x.toLocaleString('en-US');
+let current=0, position=1;
+const dots=[],points=[];
+rows.forEach(([a,b,n,m,t,x,y],index)=>{
+  const option=document.createElement("option");
+  option.value=index;
+  option.textContent="第 "+(index+1)+" 段 / 27";
+  el('pick').append(option);
+  const spot=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  spot.setAttribute("cx",210+185*Number(x));
+  spot.setAttribute("cy",195-180*Number(y));
+  spot.setAttribute("r",4.4);
+  spot.onclick=()=>choose(index);
+  el("plot").append(spot);
+  points.push(spot);
+});
+for(let i=0;i<45;i++){
+  const button=document.createElement('button');
+  button.onclick=()=>detail(i);
+  el("dots").append(button);
+  dots.push(button);
+}
+function detail(offset){
+  position=offset;
+  const t=Number(rows[current][0])+offset-1;
+  const res=endpoint(t);
+  dots.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===offset)));
+  el('left').disabled=offset===0;
+  el('right').disabled=offset===44;
+  el('size').textContent=fmt(res.hi);
+  el('d').textContent=fmt(t)+" 次";
+  el('s').textContent=fmt(t+Number(res.extra))+" 次";
+  el('verdict').textContent=res.extra?"本段第 "+offset+" 档　定位多查一次":"相邻档　定位与判定次数相同";
+}
+function choose(index){
+  current=index;
+  el('pick').value=index;
+  el('prev').disabled=index===0;
+  el('next').disabled=index===rows.length-1;
+  const [a,b,n,m,t,x,y]=rows[index];
+  el('period').textContent=fmt(Number(a))+" 至 "+fmt(Number(b));
+  el('middle').textContent="中间一档为 "+fmt(Number(t))+" 次";
+  el('coords').textContent="X = "+Number(x).toFixed(5)+"　Y = "+Number(y).toFixed(5);
+  points.forEach((p,i)=>{
+    p.classList.toggle('active',i===index);
+    p.setAttribute("r",i===index?6.2:4.4);
+  });
+  el('plot').append(points[index]);
+  dots.forEach((button,i)=>{
+    const t=Number(a)+i-1;
+    const {extra,hi}=endpoint(t);
+    if(extra!==(i>0&&i<44)||(i===1&&hi!==BigInt(n))||(i===43&&hi!==BigInt(m)))throw Error("端点数据不一致");
+    button.classList.toggle("same",!extra);
+    button.title="判定 "+fmt(t)+" 次，定位 "+fmt(t+Number(extra))+" 次";
+    button.setAttribute('aria-label',button.title);
+  });
+  detail(1);
+}
+el('pick').onchange=ev=>choose(Number(ev.target.value));
+el('prev').onclick=()=>choose(current-1);
+el('next').onclick=()=>choose(current+1);
+el('left').onclick=()=>detail(position-1);
+el('right').onclick=()=>detail(position+1);
+choose(0);
+</script>
+</body></html>

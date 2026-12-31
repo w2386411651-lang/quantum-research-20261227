@@ -1,0 +1,450 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=27mm,right=27mm,top=26mm,bottom=27mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142E44}
+\definecolor{accent}{HTML}{006C65}
+\definecolor{grey}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+ pdftitle={Exact quantum search when the weight is zero or k},
+ pdfsubject={Unpublished research draft for independent review}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{accent} QUANTUM QUERY COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{grey} Exact search with zero or a known number of marks}
+\fancyfoot[L]{\sffamily\footnotesize\color{grey} Research draft \enspace / \enspace 27 December 2026}
+\fancyfoot[R]{\sffamily\color{accent}\bfseries\thepage}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2.0em}
+\renewcommand{\arraystretch}{1.23}
+\renewcommand{\headrulewidth}{0.4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ang}[1]{\left\langle #1\right\rangle}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\allowdisplaybreaks[2]
+\widowpenalty=10000\clubpenalty=10000
+\raggedbottom
+\begin{document}
+\noindent{\color{accent}\sffamily\bfseries WORKING PAPER\enspace / \enspace FOR INDEPENDENT REVIEW}\par
+\vspace{6pt}
+\noindent{\color{ink}\sffamily\bfseries\fontsize{22}{26}\selectfont
+Exact quantum search when the weight\\is zero or a known positive integer\par}
+\vspace{7pt}
+\noindent{\color{grey}\sffamily RuoyuLiu\hfill 27 December 2026}\par
+\noindent{\color{grey}\small AI-assisted derivation, verification and writing. Human review and authorship pending.}
+\vspace{5pt}\par
+\noindent{\color{accent}\rule{\linewidth}{1.1pt}}\par
+
+\noindent\textbf{Abstract.}
+A binary oracle of length $n$ contains either no marks or exactly $k$ marks. The task is to return a marked address in the latter case and report absence in the former, always correctly. We give a criterion determining its exact worst-case quantum query count for all $n,k$. If detection alone costs $t\ge2$, the answer is $t$ or $t+1$, separated by a single threshold in $n/k$. The lower bound follows a rotating reference direction on a unit sphere. A sequence of real rotations with equally spaced axes attains the relevant support bound. The interval of ratios requiring the extra call has width strictly greater than one and equal to $1+O(t^{-2})$. In particular, for every detection budget $t\ge2$, the largest length with that budget for $k=1$ requires $t+1$ queries. We provide two exact decision procedures and a finite check of the single-mark transition through $t=10^6$.
+
+\section{Problem and result}
+Let $1\le k\le n$ be known integers. A bit query acts by
+$|i,b\rangle\mapsto|i,b\oplus x_i\rangle$, with an idle address allowed. Using the plus and minus response states gives the identity and the phase $(-1)^{x_i}$ in one call. The promise is $|x|\in\{0,k\}$. Write $D$ for the least worst-case number of queries to decide whether $|x|=k$, and $S$ for the corresponding cost of returning an index $i$ with $x_i=1$ or correctly reporting zero. Both tasks require certainty on every promised input. We allow arbitrary finite workspace, coherent control and exact input-independent gates. Let
+\[
+ p=k/n,\qquad \alpha=\arcsin\sqrt p,\qquad
+ a=\cos\alpha,\quad b=\sin\alpha .
+\]
+\begin{theorem}\label{th:main}
+For all $n,k$, $D=\lceil\pi/(4\alpha)\rceil$. If $D=1$ then $S=1$ exactly when $k=n$ or when $n\ge3$ and $k=n-1$. In every other $D=1$ case $S=2$.
+
+If $D=t\ge2$, set $\xi=\pi/(4t)$ and $\zeta=\pi/(4t-2)$. There is a unique $\alpha_t\in(\xi,\zeta)$ solving
+\begin{equation}\label{eq:critical}
+ \min_{0\le\eta\le\xi}
+ \left[2t\arccos(\cos\alpha_t\cos\eta)
+       -\arcsin(\sin\alpha_t\sin(2t\eta))\right]=\pi/2 .
+\end{equation}
+Then $S=t$ for $\alpha\ge\alpha_t$, and $S=t+1$ for $\alpha<\alpha_t$.
+\end{theorem}
+
+\begin{theorem}\label{th:width}
+Let $L_t=\csc^2(\pi/(4t))$, $B_t=\csc^2\alpha_t$ and $\Delta_t=L_t-B_t$. For $t\ge2$,
+\begin{equation}\label{eq:window}
+  D=t,\ S=t+1 \quad\Longleftrightarrow\quad k B_t<n\le k L_t ,
+  \qquad
+  1+\frac{1}{300t^2}<\Delta_t<1+\frac{9}{t^2}.
+\end{equation}
+In particular all $k$ lengths $\lfloor kL_t\rfloor-j$, $0\le j<k$, need the extra query.
+\end{theorem}
+
+The width bounds in Theorem~\ref{th:width} concern the real ratio $n/k$. For example $L_2\approx6.82843$ and $B_2\approx5.79960$. At $k=1$ this gives the one length $n=6$ in the extra-query interval for $t=2$. At large $k$ the same ratio interval can contain more than $k$ integer lengths.
+
+\paragraph{Context.}
+Grover's search and its optimality for a marked-item promise motivate the angular description \cite{grover,zalka}. Ito and Mori prove optimality for a fixed positive number of marks up to half the list size \cite[Sec.~V.B]{ito}. Exact amplitude amplification with a known positive success fraction is treated in \cite{amp}. For $k=1$ Montanaro states the upper bound obtained by appending a verification query to a search with one guaranteed mark \cite[Theorem 1.1]{mont}. For detection, the iteration count of Uyanik and Turgut \cite[Eq.~(19)]{ut} equals the formula for $D$ above. We derive it here for general algorithms in the course of analyzing the cost of returning a mark. He et al.\ study exact discrimination of Hamming weights \cite{he}. In the present task the zero input and the marked address are both part of the output requirement. The lower bound below keeps track of what can be read out on positive inputs. Our reference space is related to harmonic decompositions in quantum query lower bounds \cite{spalek}. We use only the first nonconstant subspace and its orthogonal complement. This draft makes no priority claim.
+
+\paragraph{How to evaluate the threshold.}
+For a given $t$ with $D=t\ge2$, one can immediately return $S=t$ if $\alpha\ge\zeta$. For $\xi\le\alpha<\zeta$ the minimum in \eqref{eq:critical} with $\alpha_t$ replaced by $\alpha$ is attained at the unique root in $(0,\xi)$ of
+\begin{equation}\label{eq:stationary}
+                 \sin\eta=\tan^2\alpha\cos(2t\eta).
+\end{equation}
+Return $S=t$ if that minimum is at least $\pi/2$. Section~\ref{sec:algorithm} gives an exact polynomial alternative that also covers equality.
+
+\section{A reference space for the lower bound}\label{sec:lower}
+Assume $0<p<1/2$ and let $\Omega$ consist of the $k$-subsets of $[n]$. Use the uniform probability inner product on real functions on $\Omega$. Write $x_i(X)=1_{i\in X}$ and decompose the space as
+\[
+ \mathcal B=\operatorname{span}\{x_i-p:1\le i\le n\},\qquad
+ \mathcal A=\mathcal B^{\perp}.
+\]
+The constant unit function lies in $\mathcal A$. We use the same letters after tensoring with the workspace. Complex computations can be realified by taking real and imaginary parts, preserving real inner products and norms. One can coherently record all intermediate outcomes and pad idle calls.
+
+Let $P_i$ be multiplication by $x_i$, and $Q_i=I-2P_i$. The operator $P_i$ projects onto inputs containing $i$. We need the following two facts, with $c=1-2p$.
+
+\begin{lemma}\label{lem:blocks}
+The compression of $P_i$ to $\mathcal B$ has eigenvalues $1-p$ and $(k-1)/(n-2)$, on the centered $i$ direction and its orthogonal complement within $\mathcal B$, respectively. The compression of $Q_i$ to $\mathcal A$ has the constant function as a $c$-eigenvector and every eigenvalue has absolute value at least $c$.
+\end{lemma}
+\begin{proof}
+On the normalized direction $(x_i-p)/\sqrt{p(1-p)}$ the squared projection onto sets containing $i$ is $1-p$. The remaining directions are the functions $g=\sum_{j\ne i}d_j x_j$ with $\sum d_j=0$. This follows by subtracting the mean of the other coefficients and using $\sum x_j=k$. They have conditional mean zero given $x_i$, so the two subspaces are orthogonal before and after projection. Direct sampling without replacement gives
+\[
+ \|g\|^2=\frac{k(n-k)}{n(n-1)}\sum d_j^2,\qquad
+ \|P_i g\|^2=p\,\frac{(k-1)(n-k)}{(n-1)(n-2)}\sum d_j^2 .
+\]
+This proves the first assertion by polarization. The compression of $Q_i$ to $\mathcal B$ therefore has eigenvalues $-c$ and $1-2(k-1)/(n-2)\ge c$. Its compression to $\mathcal A$ sends the constant function to $c$ times itself.
+
+For the remaining eigenvalues write the symmetric involution $Q_i$ in blocks
+$\left(\begin{smallmatrix}M&L\\L^\tr&N\end{smallmatrix}\right)$ on $\mathcal A\oplus\mathcal B$. If $Mv=\lambda v$ with $|\lambda|<1$, then
+$\|L^\tr v\|^2=(1-\lambda^2)\|v\|^2$ and $NL^\tr v=-\lambda L^\tr v$, by squaring. Thus $-\lambda$ occurs on the other side and $|\lambda|\ge c$.
+\end{proof}
+
+\subsection{Following the zero-input vector}
+For analysis, regard the state on positive inputs as a vector-valued function $X\mapsto\psi_X$ in the joint reference and work space. The zero-input state can be represented in this same space as a constant function. Each phase query on the positive inputs has the blocks $Q_i$ controlled by the address and response labels, with identity on idle branches. Denote the joint query by $Q$ and its compression to $\mathcal A$ by $M$.
+
+Factor $Q=R F$, where $F=\operatorname{sgn}(M)\oplus I_{\mathcal B}$ and $R=QF$. By Lemma~\ref{lem:blocks}, $F$ is orthogonal and fixes every constant function, while the compression of $R$ to $\mathcal A$ is $|M|$, between $cI$ and $I$. For the zero-input trajectory use the same $F$ and replace $R$ by identity. This preserves the zero-input trajectory because it is constant across the reference inputs. The factors $F$ are tools of analysis only.
+
+All workspace gates and $F$ factors preserve $\mathcal A,\mathcal B$. Move them to the end by conjugating subsequent $R$ factors and omit their final common product. The transformed zero-input vector now stays at a unit vector $e\in\mathcal A$. The positive trajectory $x_0=e$, $x_j=R_j x_{j-1}$ satisfies
+\begin{equation}\label{eq:compression}
+ cI\preceq \Pi_{\mathcal A}R_j|_{\mathcal A}\preceq I
+\end{equation}
+with symmetric compression. The final inner product with the zero-input vector and both subspace norms are unchanged.
+
+For either exact task $x_t\perp e$ at termination. Exact search imposes the further condition
+\begin{equation}\label{eq:mass}
+                  \|\Pi_{\mathcal A}x_t\|\ge b .
+\end{equation}
+In the original final register, the branch returning $i$ is supported on $X$ with $x_i=1$. By Lemma~\ref{lem:blocks}, $\|\Pi_{\mathcal B}P_i\|^2=\|P_i\Pi_{\mathcal B}\|^2\le1-p$. Summing over orthogonal answer labels gives $\|\Pi_{\mathcal B}x_t\|^2\le1-p$, proving \eqref{eq:mass}.
+
+\subsection{A moving comparison direction}
+For any unit $r\in\mathcal A$ perpendicular to $e$, set
+\[
+ v_j=\cos(2j\eta)e+\sin(2j\eta)r,\qquad
+ \omega=\arccos(\cos\alpha\cos\eta).
+\]
+For $\eta=0$ we may just take $v_j=e$. Let $u$ be the unit direction at the midpoint angle $(2j-1)\eta$ and $u^\perp$ its positive quarter turn in the plane. Write $M_j$ for the compression in \eqref{eq:compression}. By symmetry the cross terms cancel, giving
+\[
+ \langle v_j,R_j v_{j-1}\rangle
+ =\cos^2\eta\,\langle u,M_j u\rangle
+   -\sin^2\eta\,\langle u^\perp,M_j u^\perp\rangle
+ \ge c\cos^2\eta-\sin^2\eta=\cos(2\omega).
+\]
+For the angles used below $0\le 2\omega\le\pi$. Orthogonality of $R_j$ and the triangle inequality for spherical distance imply
+\begin{equation}\label{eq:moving}
+   \angle(v_j,x_j)\le \angle(v_{j-1},x_{j-1})+2\omega,\qquad
+   \angle(v_t,x_t)\le2t\omega .
+\end{equation}
+For detection set $\eta=0$ to get $2t\alpha\ge\pi/2$. For search choose
+$r=-\Pi_{\mathcal A}x_t/\|\Pi_{\mathcal A}x_t\|$, possible by \eqref{eq:mass} and orthogonality to $e$. For $0\le 2t\eta\le\pi/2$ the final dot product is at most $-b\sin(2t\eta)$. Thus a necessary condition for $t$-query search is
+\begin{equation}\label{eq:test}
+  H(\alpha,\eta):=2t\omega-\arcsin(b\sin(2t\eta))\ \ge\ \pi/2
+            \qquad (0\le\eta\le\xi).
+\end{equation}
+
+
+\section{Matching construction}\label{sec:construct}
+\subsection{Detection and the simple search bounds}
+To decide using $t=\lceil\pi/(4\alpha)\rceil$ calls, use an initial superposition with uniform address amplitude scaled by $\sin(\pi/(4t))/b$, putting the remaining norm on an idle symbol. On positive inputs the angle towards the marked subspace is $\pi/(4t)$. A phase call followed by reflection about the initial state rotates by twice that angle. After $t$ iterations the initial overlap is zero, whereas the zero input stays fixed. The same two-dimensional computation with starting angle $\pi/(4t+2)$ finds a mark with certainty on positive inputs after $t$ iterations. One further call verifies the address on all inputs. These facts follow directly by multiplying the two reflection matrices, as in amplitude amplification \cite{amp}. Since at least one call is necessary for detection, this proves the formula for $D$ and $D\le S\le D+1$ in all cases. For $t\ge2$ and $\alpha\ge\zeta$, start with angle $\pi/(4t-2)$ to find a mark in $t-1$ calls and verify with the last call.
+
+
+\subsection{Physical implementation of a planar direction and an extra coordinate}
+Assume $t\ge2$ and $\xi\le\alpha\le\zeta$. We identify a real plane with the complex numbers, using $1$ for the initial direction $e$ and $\mathrm i$ for a second bottom direction. The complex notation denotes two real coefficients. Introduce an upper coordinate $y$. At positive weight a step may rotate any selected unit direction $u_*$ in the bottom plane towards $y$ by $2\alpha$, fixing the perpendicular direction. At zero it acts as identity on the bottom plane.
+
+For this implementation let $u$ be uniform on addresses and set
+\[
+ z_i(X)=\frac{p-x_i}{\sqrt{np(1-p)}} .
+\]
+The upper coordinate is stored along the unit vector $z(X)$ in the orthogonal complement of $u$. Encode the selected bottom direction as $u$ and park the other bottom direction on an idle label. The phase call on $(u,z)$ has matrix
+$\left(\begin{smallmatrix}c&\sin(2\alpha)\\ \sin(2\alpha)&-c\end{smallmatrix}\right)$.
+Preceding it by a sign on $u^\perp$ gives the desired rotation. All encodings and signs are independent of $X$ and extend unitarily on unused space. The upper coordinate starts empty, so there is no preparation of the unknown $z$. Further independent upper coordinates with separate labels can be added, used or idled. Any common change of basis on their labels is free. All these actions can be performed on disjoint branches in one query by controlling the address encoding.
+
+\subsection{Equally spaced axes}
+At step $j$ choose the bottom direction $e^{\mathrm i(2j-1)\eta}$. Let $Z_j$ be the complex bottom coordinate after $j$ steps. Set
+\[
+ \lambda=\frac{a\sin\eta}{\sin\omega},\qquad
+ \mu=\frac{b}{\sin\omega},\qquad \lambda^2+\mu^2=1 .
+\]
+The sequence starting at $Z_0=1$, $y_0=0$ has
+\begin{equation}\label{eq:rotation}
+ Z_j=e^{2\mathrm i j\eta}
+    \left(\cos(2j\omega)-\mathrm i\lambda\sin(2j\omega)\right),
+ \qquad y_j=\mu\sin(2j\omega).
+\end{equation}
+Indeed, in the frame obtained by turning the bottom axes through $2j\eta$ after step $j$, each step is the same matrix $B(-\eta) A(2\alpha) B(-\eta)$, where $B$ rotates the two bottom coordinates and $A$ rotates the first one towards the upper coordinate. Multiplication sends $(1,0,0)$ to $\cos(2\omega)(1,0,0)+\sin(2\omega)(0,-\lambda,\mu)$ and fixes $(0,-\mu,-\lambda)$. Its powers give \eqref{eq:rotation}. In particular the moving comparison in \eqref{eq:moving} attains equality when $2j\omega\le\pi$.
+
+We have $\pi/2\le2t\omega<\pi$ throughout the specified rectangle. For the upper bound use $\omega\le\sqrt{\alpha^2+\eta^2}$. This follows because $-\log\cos\sqrt x$ vanishes at zero and is convex on this range, with increasing derivative $\tan\sqrt x/(2\sqrt x)$. It is therefore superadditive. Now $2t\zeta\le2\pi/3$, $2t\xi=\pi/2$, so $2t\omega\le5\pi/6$.
+
+Suppose \eqref{eq:test} holds for every $\eta$. It fails at $\alpha=\xi$ for sufficiently small positive $\eta$, since $H(\xi,0)=\pi/2$ and the right derivative is $-2t\sin\xi$. Hence $\alpha>\xi$. At $\eta=0$ the final real part of $Z_t$ is negative. At $\eta=\xi$ it is $\lambda\sin(2t\omega)>0$. Choose an interior $\eta$ where it is zero. This angle for constructing the algorithm need not minimize $H$. At that root $Z_t=-\mathrm i g$, with
+\[
+  g=\frac{-\cos(2t\omega)}{\sin(2t\eta)}\ge b .
+\]
+The inequality is exactly \eqref{eq:test} since $2t\omega\le\pi$.
+
+\subsection{Setting the final proportion and reading the answer}
+We also need a path of the same length with final bottom vector zero. Rotate along $e$ for $t-1$ steps, giving positive-weight coefficients $(\cos v,\sin v)$ in the active plane with $v=2(t-1)\alpha<\pi/2$. In the final call match $e$ to an upper label with overlap $c\cos v/(\sin(2\alpha)\sin v)$ with the current upper direction, using one spare label. This ratio lies in $[0,1]$ because $c\ge0$ and $\cos(v+2\alpha)\le0$. The resulting bottom coefficient is zero. At weight zero both paths still have their initial bottom vectors.
+
+Run the two paths in direct sum, with starting amplitudes $b/g$ and $\sqrt{1-b^2/g^2}$. This still costs $t$ queries. The final positive-weight bottom norm is $b$, along the negative second axis of the first branch, perpendicular to both initial branch vectors. The upper norm is $a$, in a known label combination multiplying $z(X)$. By fixed basis maps the zero-input vector receives a zero flag, and the two positive directions are sent to $u$ and $-z(X)$ respectively. The resulting address state is
+\[
+ b u-a z(X)=\frac{1}{\sqrt k}\sum_{i\in X}|i\rangle .
+\]
+This last map uses the upper label space tensored with $u^\perp$ and requires no query. Measuring gives a true mark. Thus \eqref{eq:test} is sufficient, including equality.
+
+\section{The scalar cutoff and the dense cases}
+For $\xi\le\alpha\le\zeta$ and $0\le\eta\le\xi$,
+\[
+ \frac{\partial H}{\partial\eta}=2t\left(
+  \frac{a\sin\eta}{\sin\omega}-
+  \frac{b\cos(2t\eta)}{\sqrt{1-b^2\sin^2(2t\eta)}}\right).
+\]
+Both quantities in the difference are nonnegative. Squaring and simplifying with $\sin^2\omega=b^2+a^2\sin^2\eta$ shows that the derivative has the sign of
+$a^2\sin\eta-b^2\cos(2t\eta)$. This proves the assertion about \eqref{eq:stationary}. Moreover
+\[
+ \frac{\partial H}{\partial\alpha}
+   =\frac{2t b\cos\eta}{\sin\omega}
+      -\frac{a\sin(2t\eta)}{\sqrt{1-b^2\sin^2(2t\eta)}}>0 .
+\]
+Indeed $\sin\omega\le\sqrt2 b$ because $\eta\le\alpha$, whereas the second term being subtracted is at most one. Thus the continuous minimum is strictly increasing. At $\alpha=\xi$ it is below $\pi/2$, as proved above. At $\alpha=\zeta$, $H\ge(2t-1)\alpha=\pi/2$ and equality would require both $\eta=0$ and $\sin(2t\eta)=1$. This proves existence, uniqueness and the threshold rule for $t\ge2$.
+
+
+\subsection{When one call decides}
+For $p\ge1/2$ and $k<n$ let $q_i$ be the mass on the phase branch of address $i$ before the single query. Orthogonality to the zero answer requires $\sum_{i\in X}q_i=1/2$ for each $k$-set. By swapping any two positions, $q_i=1/(2k)$ for all $i$. The inner product of the final states for $X,Y$ is then
+\begin{equation}\label{eq:gram}
+        1-|X\mathbin{\triangle}Y|/k=2|X\cap Y|/k-1 .
+\end{equation}
+
+If $k\le n-2$, the vector in output branch $i$ is affine in the bits and vanishes on all $k$-sets missing $i$. Exchanging any two other positions among those sets forces all their coefficients to be equal. On the $k$-slice the vector thus equals $x_i v_i$ for some fixed $v_i$. Normalization gives $\sum_{i\in X}\|v_i\|^2=1$ for all $X$, so each squared norm is $1/k$. The positive-input inner products would be $|X\cap Y|/k$, contradicting \eqref{eq:gram} for distinct sets. The remaining case $n=2,k=1$ is impossible as well, since the two positive inputs have inner product $-1$ but disjoint outputs.
+
+For $n\ge3$ and $k=n-1$, take the stated phase masses and put the remaining mass on an idle label. For input missing just $j$ prescribe output
+\[
+ \frac{1}{\sqrt{n-1}}\sum_{i\ne j}|i\rangle
+       \left(\sqrt{\rho}\,|*\rangle+\sqrt{1-\rho}\,|j\rangle\right),
+ \qquad \rho=\frac{n-3}{n-2}.
+\]
+Here the label $*$ is orthogonal to every $j$. The pairwise overlaps are $(n-3)/(n-1)$ as required. Give zero an orthogonal flag. Equality of the two Gram matrices defines a linear isometry on the spans and hence a fixed unitary after padding. Finally $k=n$ uses one ordinary bit query. This completes Theorem~\ref{th:main}.
+
+
+\section{Length of the interval requiring an extra call}\label{sec:width}
+Since $\xi<\alpha_t<\zeta<\pi/(4(t-1))$, Theorem~\ref{th:main} gives the open left endpoint and closed right endpoint of \eqref{eq:window}. We now prove the two estimates on the width. Put
+\[
+               x=\xi^2<5/32,\qquad p_t=\sin^2\alpha_t .
+\]
+\subsection{Upper estimate}
+Suppose $\xi\le\alpha\le\zeta$, $p\le2x$ and $H(\alpha,\eta)\le\pi/2$ for some allowed $\eta$. By convexity of $\arcsin$ on $[0,1]$,
+$\arcsin(\sqrt p\sin(2t\eta))\le\sqrt p\,2t\eta$. Hence
+\[
+ p+(1-p)\sin^2\eta=\sin^2\omega
+ \le\sin^2(\xi+\sqrt p\,\eta)
+ \le\sin^2\xi+\sin(2\xi)\sqrt p\,\eta+p\eta^2 .
+\]
+The last bound uses the second derivative bound of two. Using $\sin^2\eta\ge(1-x/3)\eta^2$ and completing the square gives
+\begin{equation}\label{eq:upper}
+ p\le\sin^2\xi+\frac{p\sin^2\xi\cos^2\xi}{1-2p-x/3}.
+\end{equation}
+The denominator exceeds $31/96>2x$. If $p_t\ge2x$, monotonicity guarantees such a trial with $p=2x$. Its right side would be strictly less than $2x$, a contradiction. Thus $p_t<2x$. Applying \eqref{eq:upper} at $p_t$ gives
+\[
+ \Delta_t=\frac1{\sin^2\xi}-\frac1{p_t}
+ \le\frac{\cos^2\xi}{1-2p_t-x/3}
+ <1+\frac{13x}{3}\frac{96}{31}<1+\frac9{t^2}.
+\]
+
+\subsection{Strict lower estimate}
+It suffices to test $\eta=x$. For a trial $p$ set
+\[
+ F(p)=\sin^2\!\left(\xi+
+   \frac{\arcsin(\sqrt p\sin(2tx))}{2t}\right)-p-(1-p)\sin^2 x .
+\]
+A positive value is equivalent to $H(\arcsin\sqrt p,x)<\pi/2$ since both angles compared are in $[0,\pi/2]$. For $p\ge\sin^2\xi$ it then follows that $p<p_t$, because $H\ge(2t-1)\alpha$ rules out $\alpha\ge\zeta$.
+
+Take $p_0=\tan^2\xi$ and $R=\pi^2/4$. Define
+\[
+ D_0=\frac{\arcsin(\tan\xi\sin(\sqrt R\,\xi))}{\sqrt R},
+ \qquad d=x-x^2/12+x^3/3,\qquad V=x(1+d)^2 .
+\]
+We show $D_0\ge d$. The bounds $\tan \xi\ge\xi(1+x/3+2x^2/15)$ and $\sin(\sqrt R\,\xi)\ge\sqrt R\,\xi(1-5x/12)$ follow by integrating $(\tan s)'=1+\tan^2s$ repeatedly and by the sine series, since $12/5<R<5/2$. Consequently
+\[
+ v=\tan\xi\sin(\sqrt R\,\xi)/\sqrt R
+ \ge x(1-x/12-x^2/180-x^3/18)
+ \ge x(1-x/12-x^2/60)\ge 49x/50 .
+\]
+Here $x<4/25$. Now $D_0\ge v+Rv^3/6\ge d$.
+
+Multiplying $F(p_0)$ by $\cos^2\xi$ gives
+\[
+ G=\cos^2\xi\sin^2\!\bigl(\xi(1+D_0)\bigr)-\sin^2\xi-\cos(2\xi)\sin^2 x .
+\]
+Since $V<1/4$, the alternating series for $\sin^2$ and $\cos$ give $G\ge P(x)$, where
+\begin{align*}
+ P(x)={}&(1-x+x^2/3-2x^3/45)(V-V^2/3+V^3/24)\\
+        &-x+x^2/3-2x^3/45-x^2(1-2x+2x^2/3).
+\end{align*}
+For example the cubic coefficient in the lower bound on $\sin^2\sqrt V$ uses $2/45-V/315\ge1/24$. Exact expansion gives
+\[
+ P(x)/x^3=59/360-301x/360+161x^2/216+\sum_{j=3}^{21}c_j x^j ,
+ \qquad |c_j|<1.
+\]
+The polynomial arithmetic is included in \texttt{width.py}. With $q=4/25$ this implies
+\[
+ P(x)/x^3\ge59/360-301q/360-q^3/(1-q)=7949/315000>1/40.
+\]
+Thus $F(p_0)>x^3/40$. The first term of $F$ is increasing, so $F(p_0+x^3/40)>0$. We conclude $p_0+x^3/40<p_t<2x$. Finally
+\[
+ \Delta_t-1=\frac1{p_0}-\frac1{p_t}>
+ \frac{x^3/40}{(2x)^2}=\frac{x}{160}>\frac1{300t^2}.
+\]
+This proves Theorem~\ref{th:width}.
+
+\section{Counting the exceptional lengths}\label{sec:count}
+Let $E_k(N)$ be the number of integers $k\le n\le N$ with $S(n,k)=D(n,k)+1$.
+\begin{corollary}\label{cor:count}
+As $N/k\to\infty$,
+\[
+                  E_k(N)\sim\frac{\pi}{4}\sqrt{Nk}.
+\]
+This holds for fixed $k$ and also along sequences of varying $k$.
+\end{corollary}
+\begin{proof}
+Write $T=D(N,k)\sim(\pi/4)\sqrt{N/k}$. All budgets $2\le t<T$ contribute their entire exceptional windows. The contribution from $t=1$ and the possibly incomplete last window is $O(k)$. The number from a complete window is
+\[
+ \lfloor kL_t\rfloor-\lfloor kB_t\rfloor
+   = k+e_t,\qquad 0\le e_t<1+9k/t^2 .
+\]
+Thus $E_k(N)=kT+O(k+T)$, which suffices if $k\to\infty$.
+
+For fixed $k$, an extra integer beyond $k$ can occur only if the fractional part of $kL_t$ is smaller than $9k/t^2$. We have
+\[
+ kL_t=(16k/\pi^2)t^2+k/3+O_k(t^{-2}).
+\]
+The leading coefficient is irrational. Weyl's equidistribution theorem \cite{weyl} applies to the quadratic polynomial, and a perturbation tending to zero preserves uniform distribution by shrinking and enlarging test intervals. The fraction of budgets satisfying this shrinking-interval condition tends to zero, by comparison with any fixed interval $[0,\varepsilon]$. Since $e_t\le1$ eventually, $\sum_{t<T}e_t=o_k(T)$. Combining the fixed-$k$ result on each finite set of $k$ with the uniform $O(k+T)$ estimate for larger $k$ proves the assertion.
+\end{proof}
+
+\section{Exact computation and checks}\label{sec:algorithm}
+\subsection{Polynomial test}
+Let $T_j(\cos v)=\cos(jv)$ denote the Chebyshev polynomial. For $p<1/2$, the first $t$ with $T_t(1-2p)\le0$ is $D$. If $T_t(1-2p)+T_{t-1}(1-2p)\le0$ then $\cos((2t-1)\alpha)\le0$ and the easy construction applies. Otherwise put $x=\sin^2\eta$ and
+\begin{equation}\label{eq:poly}
+ F_t(x)=T_t(1-2p-2(1-p)x)^2+p\,T_t(1-2x)^2-p .
+\end{equation}
+Within the relevant interval $\cos(2t\omega)\le0$ and $\sin(2t\eta)\ge0$. Squaring the equivalent form $\cos(2t\omega)\le-b\sin(2t\eta)$ therefore preserves the comparison. We have $S=t$ if and only if $F_t$ is nonnegative on $[0,\sin^2\xi]$. The right endpoint is the first root of $T_t(1-2x)$, isolated in $(0,1/t^2)$.
+
+The script \texttt{exact.py} uses integer polynomials and Sturm remainders, treating repeated roots and a shared endpoint separately. The accelerated solver \texttt{fast.py} instead brackets the stationary point by setting $y=\sin\eta$ in \eqref{eq:stationary}. The equation
+\[
+ (n-k)y-kT_t(1-2y^2)=0
+\]
+has a unique root on $[0,1/t]$ because $2t\arcsin(1/t)\le2\pi/3$ and the left side has derivative at least $n-k$. At the root $nk$ times \eqref{eq:poly} with $x=y^2$ is
+\[
+ nk\,T_t(1-2p-2(1-p)y^2)^2+(n-k)^2 y^2-k^2 .
+\]
+The code uses outward-rounded dyadic intervals, with Chebyshev doubling identities. Inconclusive signs fall back to the polynomial method. For the binary search for $D$ when $p<1/4$, let $q=\lceil 1/\sqrt{p}\rceil$. We have $\pi/2<2q\alpha\le2(1+\sqrt p)\alpha/\sqrt p\le\pi$, since $\arcsin(r)/r$ is increasing. Thus the sign changes only once over the search range. Both scripts return query counts.
+
+\subsection{A finite single-mark certificate}
+\begin{proposition}\label{prop:scan}
+For $k=1$ and $1\le n\le 1{,}621{,}138{,}938{,}277$, put $t=D(n,1)$. Then
+\[
+               S=t+1 \quad\Longleftrightarrow\quad n=\lfloor L_t\rfloor .
+\]
+Here $L_1=2$. The general criterion in Theorem~\ref{th:main} has no such size restriction.
+\end{proposition}
+\begin{proof}
+The budget $t=1$ is immediate. For $2\le t\le10^6$ use $B=10^{32}$, $A=\lfloor16B/\pi^2\rfloor$ and $C=\lfloor B/3\rfloor$. The file \texttt{scan.py} certifies $A$ using the alternating arctangent series and $\pi=16\arctan(1/5)-4\arctan(1/239)$. Put $X=(At^2+C)/B$. We use
+\[
+                         X<L_t<X+2/t^2 .
+\]
+Indeed, for $x=\xi^2$, the bounds $x-x^2/3\le\sin^2\xi\le x-x^2/3+2x^3/45$ give
+$0<L_t-1/x-1/3\le x/[9(1-x/3)]<1/t^2$. The floor errors are below $(t^2+1)/B<1/t^2$.
+
+For each $t$, let $r$ be the remainder of $At^2+C$ modulo $B$. If $rt^2>9B$ and $(B-r)t^2>2B$, the floor is fixed and the fractional part of $L_t$ exceeds $9/t^2$. Theorem~\ref{th:width} then leaves exactly the final integer length in the exceptional interval. The integer loop leaves four budgets, $2,3,4,8$. Direct polynomial tests at the last length and its neighbors give the respective last lengths $6,14,26,104$, each with only that last length exceptional by Theorem~\ref{th:width}. The final floor at budget $10^6$ is the length in the statement. This proves the finite assertion.
+\end{proof}
+
+\subsection{Examples and scope of the tests}
+For $k=5$ the easy construction gives a two-call upper bound up to $n=20$. At $n=21$ through $28$ the rotating axes still allow two calls. The next six lengths all need three, illustrating a window with more than $k$ integer lengths.
+\begin{center}
+\begin{tabular}{rrrrl}
+\toprule
+$k$ & $n$ & $D$ & $S$ & Regime\\
+\midrule
+1 & 2 & 1 & 2 & Two distinct possible answers\\
+2 & 3 & 1 & 1 & One unmarked position\\
+1 & 5 & 2 & 2 & Rotating axes\\
+1 & 6 & 2 & 3 & Extra query\\
+5 & $21$--$28$ & 2 & 2 & Rotating axes\\
+5 & $29$--$34$ & 2 & 3 & Extra query\\
+1 & 232 & 12 & 12 & Rotating axes\\
+1 & 233 & 12 & 13 & Extra query\\
+1 & $33{,}151$ & 143 & 144 & Extra query\\
+1 & $10^{12}$ & $785{,}399$ & $785{,}399$ & Equal costs\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a short exact check, take $k=5$, $t=2$ and $f=n^4 F_2$ from \eqref{eq:poly}. For $n=29$ one has $f(1/36)=-199751/26244<0$ at an interior point. For $n=28$ and $0\le x\le\sin^2(\pi/8)<1/6$,
+\begin{align*}
+ f(x)&=18496-855296x+x^2(18599040-42082048x+24934464x^2)\\
+ &\ge18496-855296x+11000000x^2>0
+\end{align*}
+by the negative discriminant. These signs certify the two sides of the transition.
+
+The script \texttt{check.py} compares the two arithmetic methods and simulates the two paths in the physical address basis on small instances. The implementations agree on $5{,}058$ pairs. The floating-point check tests $100{,}593$ promised inputs for 14 pairs, including all $98{,}280$ placements at $(28,5)$ and the zero input. It checks the full output amplitudes before measurement, including unused labels. The general characterization requires the proofs above. Proposition~\ref{prop:scan} leaves open whether two exceptional lengths ever occur for a single mark at larger budgets. The integer issue involves how closely $L_t$ approaches an integer from above. The proof of Corollary~\ref{cor:count} only controls the density of such events.
+
+Exact gates are free in this model. Hardware implementation and the classification for several possible positive weights remain outside the scope of the proof.
+
+\clearpage
+
+\section{A sharper asymptotic for the width}\label{sec:asymptotic}
+The leading correction in Theorem~\ref{th:width} can be determined without a high-order expansion of the optimizing angle.
+\begin{proposition}
+As $t\to\infty$,
+\[
+ \Delta_t
+ =1+\frac{\pi^2}{16t^2}\left(1-\frac{\pi^2}{12}\right)+O(t^{-4}).
+\]
+\end{proposition}
+\begin{proof}
+Write $x=\xi^2$, $h=\pi/2$, $p_t=\sin^2\alpha_t$ and $p_0=\tan^2\xi$. By the width bounds, $1/p_0-1/p_t=O(x)$ and $p_t=O(x)$, so
+\[
+ p_t=p_0+e x^3=x+\tfrac23 x^2+(\tfrac{17}{45}+e)x^3+O(x^4),
+ \qquad e=O(1).
+\]
+Let $\eta$ be the stationary angle at $\alpha_t$. Equation~\eqref{eq:stationary} first gives $\eta=O(x)$. Since $2t=h/\sqrt x$, substituting back gives $\eta=x+d x^2$ with $d=O(1)$. Both $d$ and $e$ may depend on $t$.
+
+Equality in \eqref{eq:critical} yields
+\[
+ \sin^2\!\left(\sqrt x(1+J)\right)
+ =p_t+(1-p_t)\sin^2\eta,\qquad
+ J=\frac1h\arcsin\!\left(\sqrt{p_t}\sin(h\eta/\sqrt x)\right).
+\]
+Using $\sqrt{p_t}=\sqrt{x}(1+x/3+O(x^2))$ gives
+$J=x+(d+1/3-h^2/6)x^2+O(x^3)$. The left and right sides expand respectively as
+\begin{align*}
+ &x+\tfrac53 x^2+\left(\tfrac{17}{45}+2d-h^2/3\right)x^3+O(x^4),\\
+ &x+\tfrac53 x^2+\left(\tfrac{17}{45}+2d+e-1\right)x^3+O(x^4).
+\end{align*}
+The unknown $d$ cancels. Hence $e=1-h^2/3+O(x)$. Substituting in $\Delta_t-1=e x^3/(p_0p_t)$ gives the result.
+\end{proof}
+
+\begin{thebibliography}{9}\small
+\bibitem{grover} L. K. Grover. \emph{A fast quantum mechanical algorithm for database search}. \arx{quant-ph/9605043}.
+\bibitem{zalka} C. Zalka. \emph{Grover's quantum searching algorithm is optimal}. \arx{quant-ph/9711070}.
+\bibitem{ito} R. Ito and R. Mori. \emph{Lower bounds on the error probability of multiple quantum channel discrimination by the Bures angle and the trace distance}. \arx{2107.03948}.
+\bibitem{amp} G. Brassard, P. H{\o}yer, M. Mosca and A. Tapp. \emph{Quantum Amplitude Amplification and Estimation}. \arx{quant-ph/0005055}.
+\bibitem{mont} A. Montanaro. \emph{Quantum search with advice}. \arx{0908.3066}.
+\bibitem{ut} K. Uyanik and S. Turgut. \emph{Sure-Success Quantum Algorithms on Weight Decision Problem}. \arx{1301.4461}.
+\bibitem{he} X. He, X. Sun, G. Yang and P. Yuan. \emph{Exact quantum query complexity of weight decision problems via Chebyshev polynomials}. \arx{1801.05717}.
+\bibitem{spalek} R. \v{S}palek. \emph{The Multiplicative Quantum Adversary}. \arx{quant-ph/0703237}.
+\bibitem{weyl} Y. Yifrach. \emph{A Note about Weyl Equidistribution Theorem}. \arx{2201.07138}.
+\end{thebibliography}
+\end{document}

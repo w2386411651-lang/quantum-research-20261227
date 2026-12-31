@@ -1,0 +1,270 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=27mm,right=27mm,top=26mm,bottom=27mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142E44}
+\definecolor{accent}{HTML}{006C65}
+\definecolor{grey}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+ pdftitle={Longest runs at exact quantum search thresholds},
+ pdfsubject={Unpublished research draft for independent review}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{accent} QUANTUM QUERY COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{grey} Search with zero, one or two marks}
+\fancyfoot[L]{\sffamily\footnotesize\color{grey} Research draft \enspace / \enspace 27 December 2026}
+\fancyfoot[R]{\sffamily\color{accent}\bfseries\thepage}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2.0em}
+\renewcommand{\arraystretch}{1.23}
+\renewcommand{\headrulewidth}{0.4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\fracp}[1]{\left\{#1\right\}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ang}[1]{\left\langle #1\right\rangle}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\allowdisplaybreaks[2]
+\widowpenalty=10000\clubpenalty=10000
+\raggedbottom
+\begin{document}
+\noindent{\color{accent}\sffamily\bfseries WORKING PAPER\enspace / \enspace FOR INDEPENDENT REVIEW}\par
+\vspace{6pt}
+\noindent{\color{ink}\sffamily\bfseries\fontsize{22}{26}\selectfont
+Longest runs at exact quantum\\search thresholds\par}
+\vspace{7pt}
+\noindent{\color{grey}\sffamily RuoyuLiu\hfill 27 December 2026}\par
+\noindent{\color{grey}\small AI-assisted derivation, verification and writing. Human review and authorship pending.}
+\vspace{5pt}\par
+\noindent{\color{accent}\rule{\linewidth}{1.1pt}}\par
+
+\noindent\textbf{Abstract.}
+At the last list length decidable with a given quantum query budget, locating a mark sometimes needs one further query. Under the promise of at most two marks, we prove that this can happen for at most 43 consecutive budgets. The opposite outcome can persist for at most two. Both bounds are attained infinitely often. We determine the two limiting frequencies up to absolute errors below $1.2\cdot10^{-20}$, allowing a rational leading coefficient in the continuous detection threshold. The proof reduces 43 simultaneous conditions to a region bounded by four straight segments.
+
+\section{Results}
+The input is a bit list of length $n\ge2$ with zero, one or two ones. Write $D(n)$ for the fewest worst-case quantum bit queries needed to decide if any one is present, and $S(n)$ for the corresponding cost of outputting a marked address or reporting absence. Both answers must be exact. As in I \cite{one}, arbitrary exact input-independent gates, idle queries and finite auxiliary space are allowed. Put
+\[
+ N_t=\max\{n:D(n)\le t\},\qquad E_t=S(N_t)-t,\qquad t\ge2.
+\]
+By I and II \cite{two}, $D(N_t)=t$, $E_t\in\{0,1\}$, and all smaller lengths with $D(n)=t$ have $S(n)=t$. We study the sequence indexed by budgets. Two successive budgets generally correspond to widely separated lengths.
+
+\begin{theorem}\label{th:run}
+The longest run of ones in $(E_t)$ has length 43. Its first occurrence is at $1\,461\,888$ through $1\,461\,930$. The longest run of zeros has length 2. Its first occurrence is at 134 and 135.
+\end{theorem}
+
+Let $R_1(T)$ count blocks of 43 ones entirely in $2,\dots,T$, and $R_0(T)$ blocks of two zeros in the same range.
+\begin{theorem}\label{th:freq}
+Both limits $r_b=\lim_{T\to\infty}R_b(T)/T$ exist. With $\alpha,\kappa$ as in II, put $H=\kappa+128\alpha-87$. Then
+\[
+ \left|r_1-H^2/16\right|<9\cdot10^{-21},\qquad
+ \left|r_0-(1-\kappa)^2\right|<9\cdot10^{-21}.
+\]
+If $\alpha$ is irrational both errors vanish. In either case each frequency differs by less than $1.2\cdot10^{-20}$ from the corresponding decimal below.
+\end{theorem}
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Block & Count through $T=10^8$ & Limiting frequency\\
+\midrule
+43 ones & $27$ & $0.00000022057362329837510$\\
+2 zeros & $2\,733\,386$ & $0.02736075716497769288$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two counts are separate finite computations. The first frequency corresponds to about one start per $4.53$ million budgets in the long run.
+
+
+\section{A moving set on a circle}
+Let $\{x\}$ denote fractional part. The results of II and the numerical enclosures of IV \cite{four} give, for $t\ge129$,
+\[
+ M_t=\alpha t^2+\beta+\epsilon_t,\qquad
+ N_t=\lfloor M_t\rfloor,\qquad 0.12/t^2<\epsilon_t<0.17/t^2 ,
+\]
+where $\alpha\approx0.67318194909711$, $\beta\approx0.25577455335863$ and $\kappa\approx0.83458912621905$. The decision in II agrees with the test $\{M_t\}<\kappa$ for a one whenever $|\{M_t\}-\kappa|>35/N_t$. Write
+\[
+ u_t=\{\alpha t^2+\beta\},\quad v_t=\{2\alpha t\},\quad
+ u_{t+j}=\{u_t+jv_t+\alpha j^2\}.
+\]
+Since $N_t\ge11202$, a one forces $u_t$ into $[-0.00002,\kappa+0.0032]$ modulo one, an arc shorter than $0.838$. A zero forces $u_t$ into $[\kappa-0.00322,1]$, an arc shorter than $0.169$. Three consecutive zeros would give representatives there with absolute second difference below $0.338$. But this difference is $2\alpha$ modulo one, at distance greater than $0.346$ from an integer.
+
+For the longer run define
+\[
+ \mathcal X(v)=\big\{\{\alpha j^2+jv\}:-21\le j\le21\big\}.
+\]
+A gap means a circular spacing between consecutive points, including the return to the first point. The set contains zero. Translating it into a closed arc of length $L$ requires a gap of at least $1-L$.
+
+\begin{lemma}\label{lem:grid}
+If $\mathcal X(v)$ has a gap of length at least $0.162$, then $|v-1/2|<0.0006$ for $0\le v<1$.
+\end{lemma}
+\begin{proof}
+Symmetry in $j$ lets us take $0\le v\le1/2$. Suppose $v\le0.4994$ and round $10^4 v$ to the nearest integer $m$. Put $D_*=10^{12}$ and $a=673181949097$, so $0<\alpha-a/D_*<1/D_*$. The entire finite certificate for the equally spaced slopes is the integer loop
+\begin{center}
+\begin{minipage}{0.96\linewidth}
+\small
+\begin{verbatim}
+D, a, best = 10**12, 673181949097, 0
+for m in range(4995):
+    P = sorted((a*j*j+10**8*m*j) % D for j in range(-21,22))
+    best = max(best, max(y-x for x,y in zip(P, P[1:]+[D])))
+assert best == 157689484416
+\end{verbatim}
+\end{minipage}
+\end{center}
+Every point moves by at most $\epsilon=21/20000+441/D_*$ from its grid version. Removing $\epsilon$ at each end of any empty arc gives an empty arc on the grid if the remaining length is positive. Thus the largest gap is at most $157689484416/D_*+2\epsilon<0.160$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:run}]
+A block of 44 ones starting at or after 129 would give two overlapping blocks of 43. For either center $t$, the arc for ones forces a gap exceeding $0.162$. Both $v_t$ and $v_{t+1}$ would be within $0.0006$ of $1/2$, contradicting the distance of $2\alpha$ from an integer. The script \texttt{runs.py} checks every budget from 2 to $1\,461\,931$, covering all earlier starts and verifying the claimed first occurrences with both flanks. Each decision uses I or the explicit inequalities in II and IV.
+\end{proof}
+
+
+\newpage
+\section{The geometry of a full run}
+Consider the ideal decision $I_t=\mathbf 1_{\{u_t\in[0,\kappa]\}}$. We justify passage to this sequence in Section~\ref{sec:limits}. For now take arbitrary $u,v$ in $[0,1)$ and set
+\[
+ x_j=\{\alpha j^2+j/2\},\quad e=v-1/2,\qquad
+ x_4=16\alpha-10,\quad x_{12}=144\alpha-96.
+\]
+For $j$ and $-j$ the value $x_j$ is the same. The quantities $x_4,x_{12}$ are about $0.77091119,0.93820067$.
+
+\begin{lemma}\label{lem:polygon}
+All 43 values $\{u+jv+\alpha j^2\}$ for $|j|\le21$ belong to $[0,\kappa]$ exactly when
+\begin{equation}\label{eq:strip}
+ |e|\le H/16,\qquad
+ 1-x_{12}+12|e|\le u\le\kappa-x_4-4|e|.
+\end{equation}
+\end{lemma}
+\begin{proof}
+At $v=1/2$ the 22 distinct points occur in the order
+\[
+ 0,9,17,8,18,1,6,13,20,10,5,16,21,7,19,3,2,4,12,14,11,15
+\]
+when listed by nonnegative index. The spacing from index 4 to 12 is between $0.16728$ and $0.16730$. Every other gap is smaller than $0.1341$. These comparisons, including the order, follow by bounding each $\alpha$ by the two adjacent grid points from Lemma~\ref{lem:grid}. The script uses the tighter bounds of IV.
+
+If the 43 conditions hold, the open complementary arc of length $1-\kappa$ translated by $-u$ is empty. By Lemma~\ref{lem:grid} we have $|e|<0.0006$. Shrinking this arc by $21\cdot0.0006$ at each end leaves length greater than $0.1341$ and gives an empty arc at slope $1/2$. It lies in the spacing from 4 to 12 and contains its midpoint, since its length exceeds half that spacing. At slope $v$ the points $x_4+4|e|$ and $x_{12}-12|e|$ are on opposite sides of this midpoint. The original empty arc must fit between them. In particular it does not wrap around zero, and its endpoints are $\kappa-u$ and $1-u$ since $0\le u\le\kappa$. This gives the two bounds on $u$. Subtracting them gives $16|e|\le\kappa-1+x_{12}-x_4=H$.
+
+Conversely $0<H/16<0.000118$. The other base points are more than $0.00546$ away from the open spacing, while $21\cdot0.000118<0.00546$. No other point can enter the smaller spacing. The two remaining partners of the extremal points move outwards. Thus \eqref{eq:strip} leaves the translated complementary arc empty.
+\end{proof}
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(400,111)
+\color{grey}\thinlines
+\put(200,16){\line(0,1){80}}
+\put(80,76){\line(1,0){240}}
+\color{accent}\linethickness{1.0pt}
+\put(80,76){\line(6,1){120}}
+\put(200,96){\line(6,-1){120}}
+\put(80,76){\line(2,-1){120}}
+\put(200,16){\line(2,1){120}}
+\color{ink}
+\put(246.22,63.58){\color{accent}\circle*{5}}
+\put(251.79,83.45){\circle*{2.9}}
+\put(150.39,48.62){\circle*{2.9}}
+\put(179.80,46.73){\circle*{2.9}}
+\put(176.28,33.68){\circle*{2.9}}
+\put(204.14,41.77){\circle*{2.9}}
+\put(203.31,94.36){\circle*{2.9}}
+\put(179.74,40.26){\circle*{2.9}}
+\put(223.49,54.57){\circle*{2.9}}
+\put(202.36,72.48){\circle*{2.9}}
+\put(197.17,17.49){\circle*{2.9}}
+\put(183.34,64.95){\circle*{2.9}}
+\put(169.44,43.20){\circle*{2.9}}
+\put(245.74,80.50){\circle*{2.9}}
+\put(208.78,89.40){\circle*{2.9}}
+\put(241.39,76.81){\circle*{2.9}}
+\put(211.79,90.32){\circle*{2.9}}
+\put(84.13,74.76){\circle*{2.9}}
+\put(154.08,40.09){\circle*{2.9}}
+\put(256.39,49.34){\circle*{2.9}}
+\put(232.76,49.38){\circle*{2.9}}
+\put(245.71,78.47){\circle*{2.9}}
+\put(126.94,73.84){\circle*{2.9}}
+\put(148.40,48.81){\circle*{2.9}}
+\put(157.19,81.30){\circle*{2.9}}
+\put(263.27,67.31){\circle*{2.9}}
+\put(223.62,84.40){\circle*{2.9}}
+\put(75,76){\makebox(0,0)[r]{\small $(-1,3/4)$}}
+\put(325,76){\makebox(0,0)[l]{\small $(1,3/4)$}}
+\put(200,104){\makebox(0,0){\small $(0,1)$}}
+\put(200,7){\makebox(0,0){\small $(0,0)$}}
+\end{picture}\par
+\small\textbf{Figure 1.} The region in coordinates $(16e/H,(u+x_{12}-1)/H)$. The dots show the 27 observed centers through $10^8$, with the first in green. Their positions are checked separately from the finite decisions.
+\end{center}
+
+\paragraph{Two areas.}
+Integrating the width $H-16|e|$ over $[-H/16,H/16]$ gives $H^2/16$. For two zeros put $z=\{v+\alpha\}$ and $w=1-\kappa$. Both $u$ and $\{u+z\}$ must belong to $(\kappa,1)$. There are two disjoint possibilities,
+\[
+ 0\le z<w,\quad \kappa<u<1-z,\qquad\text{or}\qquad
+ 1-w<z<1,\quad \kappa+1-z<u<1 .
+\]
+These two triangles have total area $w^2$. In each calculation the event is the union of two regions between affine functions of integer slope. In \eqref{eq:strip} assign $e=0$ to just one region.
+
+
+\newpage
+\section{Limiting frequencies}\label{sec:limits}
+First we may replace $E_t$ by $I_t$ when taking the limiting frequency of any fixed block. If $\alpha$ is irrational, the proof of II, Lemma 8, gives uniform distribution of $u_t$. Outside arbitrarily small neighborhoods of $0$ and $\kappa$, the decisions agree for all large $t$. The disagreement set therefore has density zero, as does a finite union of its translates. If $\alpha$ is rational, the ideal phases take finitely many values. At phase zero the small positive correction gives a one. At phase $\kappa$ the scaled correction $N_t\epsilon_t$ is eventually below $0.115$, strictly less than the critical value $\eta_*>0.285$ in III \cite{three}. This also gives a one, by III or IV. Hence in the rational case the sequences agree eventually.
+
+\begin{lemma}\label{lem:rect}
+For any integer $s$, the pair $(\{u_t+s v_t\},v_t)$ has a limiting frequency on every rectangle of circular arcs, with any choice of endpoints. It equals area for irrational $\alpha$. For rational $\alpha$ the absolute discrepancy is below $D_0=2\cdot10^{-21}$.
+\end{lemma}
+\begin{proof}
+The first coordinate is $u_{t+s}$ translated by $-\alpha s^2$, and the second is $v_{t+s}$ translated by $-2\alpha s$. It suffices to take $s=0$. Write $\mathrm e(x)=\exp(2\pi i x)$. If $\alpha$ is irrational, every nonconstant mode $\mathrm e(ju_t+kv_t)$ averages to zero. For $j=0$ this is a geometric sum. For $j\ne0$ the translate and Cauchy--Schwarz argument of II, Lemma 8, applies unchanged since an added linear term contributes a constant phase to each difference. Approximating the rectangle by continuous products from both sides proves the claim.
+
+For rational $\alpha=p/q$ in lowest terms average over one period. Write $Q=q/\gcd(2,q)>4\cdot10^{52}$ by IV. The $v_t$ are a uniform grid of order $Q$. For $j\ne0$, grouping by differences gives
+\[
+ \left|q^{-1}\sum_{t=1}^q \mathrm e(ju_t+kv_t)\right|
+       \le\sqrt{\gcd(j,Q)/Q}
+\]
+uniformly in $k$. Indeed the inner linear average vanishes unless $q\mid 2j\ell$ for the difference $\ell$.
+
+Use the lower trapezoidal approximation of II with taper $b=10^{-24}$ on either arc, taking zero for an arc shorter than $2b$. Use one minus the lower approximation of the complement for an upper bound. These functions lie in $[0,1]$, are valid for all endpoint choices and have mean error at most $2b$. Each nonzero Fourier coefficient is bounded by
+\[
+ B_j=\frac1{\pi |j|}\min\{1,1/(\pi b|j|)\}.
+\]
+Thus the sum of absolute coefficients including the constant is below $1+2\cdot57/\pi<38$ by IV, Section 7.2. That section also proves $\sum_{j\ne0} B_j\sqrt{\gcd(j,Q)/Q}<5\cdot10^{-23}$.
+
+In either product approximation the modes $j\ne0$ therefore cost less than $38\cdot5\cdot10^{-23}$. The contribution of $j=0$ differs from the product of means by at most $1/Q$, by integrating the indicators of the second factor's superlevel arcs over its height. The product of means differs from area by at most $4b$. Adding gives the lemma.
+\end{proof}
+
+
+\subsection{Straight edges of integer slope}
+To pass from rectangles to the two regions in Section 3 we can avoid dividing the plane into a fine mesh. This preserves the precision of Lemma~\ref{lem:rect}.
+
+\begin{proof}[Proof of Theorem~\ref{th:freq}]
+The irrational case follows by approximation by finite unions of rectangles, since the boundaries have area zero. In the rational case consider one piece over an interval $J$ of the second coordinate $v$, allowing a translation of $v$ on the circle as in the definition of $z$. Let the two affine edges be $l(v),r(v)$ with integer slopes, $0\le l\le r\le1$. For the half-open convention we have
+\begin{equation}\label{eq:saw}
+ \mathbf 1_{[l,r)}(u)=(r-l)+\{u-r\}-\{u-l\}.
+\end{equation}
+For a closed upper edge replace $\{u-r\}$ by $1-\{r-u\}$, and for an open lower edge replace $\{u-l\}$ by $1-\{l-u\}$. These replacements apply here because the closed upper edges lie strictly below 1 and the open lower edges strictly above 0. At a collapsed closed interval this also counts the single point. The open triangles omit any collapsed intervals.
+
+Multiply \eqref{eq:saw} by the indicator of $J$. The width term has discrepancy at most $1/Q$ because each nonempty positive superlevel set is an interval. Each of the other two terms has discrepancy at most $D_0$. Indeed write a function $f$ with $0\le f\le1$ as $\int_0^1\mathbf 1_{\{f>y\}}\,dy$. For either fractional part convention each such set, restricted to $J$, is a rectangle in the coordinates of Lemma~\ref{lem:rect}, possibly translated or reflected. The same identity applies to the area integral.
+
+For two disjoint pieces the error is at most $4D_0+2/Q<9\cdot10^{-21}$. Shifting a block index from its start to its center changes a finite prefix count by a bounded amount. Substituting the areas of Section 3 and the enclosures of IV proves the two numerical claims. In particular both limits are positive.
+\end{proof}
+
+\subsection{Finite computation and scope}
+The script \texttt{runs.py} counts the two patterns directly using the upward decimal rounding and guard bands from IV. A second calculation for runs of ones starts with the centers $150\le t\le10^8-21$. It computes $\{2\alpha t\}$ by addition in units of $2^{-90}$, rounding the step down with error below two units. The accumulated circular error is below $10^{-6}$. Lemma~\ref{lem:grid} allows us to keep only the $120\,206$ centers within $0.000601$ of $1/2$ after rounding the tolerance upwards. We check the four offsets $\pm4,\pm12$ first, then all 43 offsets for surviving centers. Earlier starts are covered by the prefix check. The two methods agree on the ordered list of 27 starts.
+
+The included table \texttt{runs.csv} lists both ends of each run, their list lengths and the normalized coordinates of the center. The coordinates use the ideal phases. For all 27 centers, interval arithmetic places the point inside the polygon, although the finite sequence is checked independently of this observation.
+
+These are results about exact queries and the stated promise. The calculations depend on the analytical work in I--IV. Independent review of those proofs and of this note is still required. No priority or hardware performance claim is made.
+
+\begin{thebibliography}{9}\raggedright\small
+\bibitem{one} I. \emph{When does exact search need one more quantum query?}
+\bibitem{two} II. \emph{How often does exact search need an extra quantum query?}
+\bibitem{three} III. \emph{A second-order threshold for exact quantum search}.
+\bibitem{four} IV. \emph{An effective transition in exact quantum search}. All four drafts are included under \texttt{prior/}.
+\end{thebibliography}
+\end{document}

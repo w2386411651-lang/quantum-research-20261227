@@ -1,0 +1,280 @@
+{
+  "file": "quantum-many-private.zip",
+  "sha256": "8b876566676eb3d3e074f82892f7821f16d0e496538beb9e216e495e47278c47",
+  "results": {
+    "prior/verify.py": {
+      "suites": 7,
+      "cases": 1788,
+      "boundary": 1000,
+      "integer_pairs": 12
+    },
+    "cluster/check.py": [
+      "m=2870, 10 odd squares, zero error, q=60, blocks 36",
+      "m=5810, 6 active layers, error sin^2(pi/8), q=60, blocks 136"
+    ],
+    "example/check.py": {
+      "exact40": [
+        {
+          "layers": [
+            1,
+            3
+          ],
+          "exact": 7,
+          "lagrange_ceil_1e6": 612148,
+          "roots": [
+            19,
+            17,
+            9
+          ],
+          "normal": 27619020
+        },
+        {
+          "layers": [
+            1,
+            5
+          ],
+          "exact": 6,
+          "lagrange_ceil_1e6": 469431,
+          "roots": [
+            19,
+            15,
+            5
+          ],
+          "normal": 2559375
+        },
+        {
+          "layers": [
+            3,
+            5
+          ],
+          "exact": 5,
+          "lagrange_ceil_1e6": 642129,
+          "roots": [
+            17,
+            15
+          ],
+          "normal": 388500
+        },
+        {
+          "layers": [
+            1,
+            3,
+            5
+          ],
+          "exact": 9,
+          "lagrange_ceil_1e6": 953531,
+          "roots": [
+            19,
+            17,
+            15,
+            7
+          ],
+          "normal": 5318176500
+        }
+      ],
+      "m_min": 10000,
+      "examples": [
+        {
+          "m": "10000",
+          "rows": [
+            {
+              "epsilon": "1/10000",
+              "pair_at_most": 164,
+              "triple_at_least": 181,
+              "gap_at_least": 17
+            },
+            {
+              "epsilon": "9/10000",
+              "pair_at_most": 164,
+              "triple_at_least": 176,
+              "gap_at_least": 12
+            },
+            {
+              "epsilon": "1/400",
+              "pair_at_most": 164,
+              "triple_at_least": 169,
+              "gap_at_least": 5
+            }
+          ]
+        },
+        {
+          "m": "1000000",
+          "rows": [
+            {
+              "epsilon": "1/10000",
+              "pair_at_most": 1628,
+              "triple_at_least": 1801,
+              "gap_at_least": 173
+            },
+            {
+              "epsilon": "9/10000",
+              "pair_at_most": 1628,
+              "triple_at_least": 1751,
+              "gap_at_least": 123
+            },
+            {
+              "epsilon": "1/400",
+              "pair_at_most": 1628,
+              "triple_at_least": 1681,
+              "gap_at_least": 53
+            }
+          ]
+        },
+        {
+          "m": "1000000000000000000",
+          "rows": [
+            {
+              "epsilon": "1/10000",
+              "pair_at_most": 1628000000,
+              "triple_at_least": 1800000001,
+              "gap_at_least": 172000001
+            },
+            {
+              "epsilon": "9/10000",
+              "pair_at_most": 1628000000,
+              "triple_at_least": 1750000001,
+              "gap_at_least": 122000001
+            },
+            {
+              "epsilon": "1/400",
+              "pair_at_most": 1628000000,
+              "triple_at_least": 1680000001,
+              "gap_at_least": 52000001
+            }
+          ]
+        }
+      ],
+      "direct_m10000": {
+        "scale": 1000000000000,
+        "rows": [
+          {
+            "q": 180,
+            "center_ceil": 868943325347,
+            "tail_ceil": 6852007523448
+          },
+          {
+            "q": 175,
+            "center_ceil": 718143372581,
+            "tail_ceil": 6553577619248
+          },
+          {
+            "q": 168,
+            "center_ceil": 546614986049,
+            "tail_ceil": 6181626238862
+          }
+        ]
+      }
+    },
+    "control/check.py": [
+      {
+        "d": 1,
+        "steps": 97,
+        "q": 109,
+        "quadratic": "3137240024/16129",
+        "prefix_bound": "60700640625/16129"
+      },
+      {
+        "d": 2,
+        "steps": 129,
+        "q": 126,
+        "quadratic": "174965733047/16129",
+        "prefix_bound": "1800141200000/16129"
+      },
+      {
+        "d": 3,
+        "steps": 161,
+        "q": 183,
+        "quadratic": "279969954636/16129",
+        "prefix_bound": "11255396340825/16129"
+      },
+      {
+        "d": 5,
+        "steps": 193,
+        "q": 218,
+        "quadratic": "1588134207074/16129",
+        "prefix_bound": "110514075457000/16129"
+      }
+    ],
+    "phase/check.py": {
+      "bits": 8,
+      "inputs": 256,
+      "steps": 6,
+      "complement_pairs": 128,
+      "state_checks": 1536,
+      "even_cancellations": 768,
+      "odd_readout_checks": 768,
+      "odd_nonzero": 765,
+      "temporary_nonzero_by_level": [
+        10752,
+        16800,
+        40320
+      ]
+    },
+    "sdp/check.py": {
+      "ok": true,
+      "valid_witnesses": 8,
+      "rejections": 8,
+      "arithmetic": "rational",
+      "solver": false
+    },
+    "sdp/forty.py": [
+      {
+        "layers": [
+          1,
+          3
+        ],
+        "q": 7,
+        "psd_blocks": 64,
+        "rows": 302,
+        "margin_ppb": 993268,
+        "max_denominator_bits": 920
+      },
+      {
+        "layers": [
+          1,
+          5
+        ],
+        "q": 6,
+        "psd_blocks": 84,
+        "rows": 307,
+        "margin_ppb": 996834,
+        "max_denominator_bits": 536
+      },
+      {
+        "layers": [
+          3,
+          5
+        ],
+        "q": 5,
+        "psd_blocks": 72,
+        "rows": 348,
+        "margin_ppb": 999197,
+        "max_denominator_bits": 387
+      },
+      {
+        "layers": [
+          1,
+          3,
+          5
+        ],
+        "q": 9,
+        "psd_blocks": 120,
+        "rows": 838,
+        "margin_ppb": 964753,
+        "max_denominator_bits": 1374
+      }
+    ],
+    "sdp/model.py forty-5-instance.json --witness forty-5-witness.json": {
+      "valid": true
+    },
+    "sdp/model.py forty-6-instance.json --witness forty-6-witness.json": {
+      "valid": true
+    },
+    "sdp/model.py forty-7-instance.json --witness forty-7-witness.json": {
+      "valid": true
+    },
+    "sdp/model.py forty-9-instance.json --witness forty-9-witness.json": {
+      "valid": true
+    }
+  }
+}

@@ -1,0 +1,525 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=27mm,right=27mm,top=26mm,bottom=27mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142E44}
+\definecolor{accent}{HTML}{006C65}
+\definecolor{grey}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+ pdftitle={An effective transition in exact quantum search},
+ pdfsubject={Unpublished research draft for independent review}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{accent} QUANTUM QUERY COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{grey} Search with zero, one or two marks}
+\fancyfoot[L]{\sffamily\footnotesize\color{grey} Research draft \enspace / \enspace 27 December 2026}
+\fancyfoot[R]{\sffamily\color{accent}\bfseries\thepage}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2.0em}
+\renewcommand{\arraystretch}{1.23}
+\renewcommand{\headrulewidth}{0.4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ang}[1]{\left\langle #1\right\rangle}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\allowdisplaybreaks[2]
+\widowpenalty=10000\clubpenalty=10000
+\raggedbottom
+\begin{document}
+\noindent{\color{accent}\sffamily\bfseries WORKING PAPER\enspace / \enspace FOR INDEPENDENT REVIEW}\par
+\vspace{6pt}
+\noindent{\color{ink}\sffamily\bfseries\fontsize{22}{26}\selectfont
+An effective transition in\\exact quantum search\par}
+\vspace{7pt}
+\noindent{\color{grey}\sffamily RuoyuLiu\hfill 27 December 2026}\par
+\noindent{\color{grey}\small AI-assisted derivation, verification and writing. Human review and authorship pending.}
+\vspace{5pt}\par
+\noindent{\color{accent}\rule{\linewidth}{1.1pt}}\par
+
+
+
+
+\noindent\textbf{Abstract.}
+For exact search under the promise of at most two marks, we turn a second-order asymptotic threshold into a finite inequality. At the last length $n$ of a detection budget, the unresolved interval for the fractional part of the continuous boundary has width at most $40000/n^2$ once $n\ge10^{11}$. The construction and obstruction use the same rational function averaged over all contacts. A quantitative final-query argument bounds the loss from general workspace by $200/n^3$ in the interpolation test. We enclose the limiting frequency constant to absolute error below $7\cdot10^{-23}$ without assuming irrationality. Two integer calculations give exact costs through the first hundred million queries of detection budget.
+
+\section{Setting and results}
+Write $D(n)$ for the minimum worst-case number of quantum bit queries to decide whether a list of length $n$ contains a mark, and $S(n)$ for the corresponding cost of returning any marked address or reporting absence. The list has zero, one or two marks. Both tasks require certainty for every promised input. Idle queries, arbitrary exact input-independent gates and finite workspace are allowed.
+
+We use the three included drafts I--III \cite{one,two,three}. Put $g(x)=(1-x)(1-x/2)$. The real boundary $M_t$ is the largest $M$ admitting a real polynomial of degree at most $t$, divisible by $g$, equal to one at zero and bounded in modulus by one on $[0,M]$. Draft I gives
+\[
+ D(n)=\min\{t\ge2:n\le M_t\},\qquad
+ D(n)\le S(n)\le\min\{D(n)+1,D(n+1)\}.
+\]
+Only $N_t=\lfloor M_t\rfloor$ can cost extra at budget $t$. We use the constants $\alpha,\beta,\kappa$ of II and $\eta_*$ of III. In particular $\kappa\approx0.834589126219049$ and $\eta_*\approx0.285441356836809$.
+
+\begin{theorem}\label{th:eff}
+Let $n=N_t\ge10^{11}$, $\delta=M_t-n$ and $\eta=n(\delta-\kappa)$. Then $D(n)=t$ and
+\[
+ \eta<\eta_*-\frac{20000}{n}\ \Longrightarrow\ S(n)=t+1,\qquad
+ \eta>\eta_*+\frac{20000}{n}\ \Longrightarrow\ S(n)=t.
+\]
+\end{theorem}
+
+\begin{theorem}\label{th:finite}
+For $t\ge10^6$, with $\gamma\approx0.147380495238207$,
+\[
+ \left|M_t-\alpha t^2-\beta-\frac{\gamma}{t^2}\right|<\frac{150000}{t^4}.
+\]
+Write $G(N)=\#\{2\le n\le N:S(n)>D(n)\}$. Then
+\[
+ N_{10^8}=6731819490971136,\qquad G(N_{10^8})=83460874 .
+\]
+The limit $C=\lim G(N)/\sqrt N$ established in III satisfies
+\[
+               |C-1.01720032661712526741894|<7\cdot10^{-23}.
+\]
+\end{theorem}
+The finite count uses a guard interval larger than the new transition error. It is logically distinct from the improved analytical precision. The latter is useful for testing individual much larger budgets, where we allow an inconclusive answer. No result on gate complexity or physical running time is intended.
+
+\section{A detector with a movable endpoint}\label{sec:data}
+In Sections~\ref{sec:data}--\ref{sec:final} take $n=N_t\ge10^{11}$ and put $q=1/n$. By II we need only handle $|\eta|\le35$. Write $M=M_t$ and $k=t-2$. At $n\le y\le M$ let $p_y=gQ_y$, with $\deg Q_y\le k$ and $Q_y(0)=1$, minimize the norm $\rho_y$ on $[2,y]$. Write $s_i$ for the $k$ interior contacts, $s_{k+1}=y$, $u_i\in(s_i,s_{i+1})$ for the free roots, and
+\[
+ J_y=\prod_{i=1}^k(1-x/s_i),\quad
+ p_y'=(A_y/2)(x-r_y)J_y,\quad \sigma_y=-p_y'(0)=A_y r_y/2.
+\]
+Subscripts are suppressed at $y=n$. A subscript 0 denotes the limiting parameter from III. In particular $h,a,c,d$ are the four limiting phase parameters, $R(x)=(x-c)^2+d^2$, $A_0=4h^2a/R(0)$, $w_0=A_0^2/h^2$ and $\kappa=2a/R(0)$. Capital $B_y$ below is the cubic $yK_y$ in the notation of III,
+\[
+ \rho_y^2-p_y^2=(1-x/y)J_y^2 B_y(x),\qquad
+ P(v)=F(1/v),\quad F(x)=x B(x)/g(x)^2,\quad w=P(q).
+\]
+The value $P(0)=A^2 n/t^2$ is the continuous extension. We write
+\begin{equation}\label{eq:gain}
+ d_q(v)=\frac{P(v)-w}{v-q},\quad
+ G_q(v)=\frac{w\,d_q(v)}{P(v)},\qquad L=n^2(\rho^2-1+w/n).
+\end{equation}
+These functions are extended by continuity at removable points. The distinct notations $G(N)$ and $G_q(v)$ refer to a count and a rational function, respectively.
+
+\begin{lemma}\label{lem:motion}
+Each monomial coefficient of $B_y$ differs from that of $w_0 x R(x)/4$ by at most $300q$. For $L_0$ defined in III, equation (2),
+\[
+                 |L-(L_0-2A_0\eta)|\le5000q.
+\]
+\end{lemma}
+
+\begin{proof}
+We describe the bounded-error calculation in \texttt{motion.py}. All statements hold over $0<q\le10^{-11}$. A pair $(a,b)$ encloses $a+qb$, where each entry may be an interval. The slope $b$ can depend on $q$. A product of two pairs has slope $ad+b(c+qd)$ for factors $(a,b),(c,d)$. The reciprocal has slope $-b/[a(a+qb)]$. Arithmetic on entries rounds outwards as in II.
+
+At $M$ let $h_M,a_M,c_M,d_M$ be the parameters of II and $R_M(x)=(x-c_M)^2+d_M^2$. Each differs from its limit by at most $1.25q$. The phase and its expansion at zero give
+\begin{align*}
+ r_M&=a_M,\qquad A_M=4h_M^2a_M/R_M(0),\\
+ p_M''(0)&=\tfrac13\big[\sigma_M^2-
+      4\sigma_M(-1/a_M+c_M/R_M(0)+1/(2M))\big].
+\end{align*}
+The bounds and variation formulas in II, Section 4, give
+\[
+ |\sigma_y-\sigma_M|\le0.5q,\qquad
+ |r_y-r_M|\le0.1q,\qquad
+ |p_y''(0)-p_M''(0)|\le12q .
+\]
+Indeed $s_1>5.45$, $1.435<r_y<1.5$, $E_y=A_y y(y-r_y)/[(y-1)(y-2)]<2.637$. The first two slopes follow from interlacing as in II. For the last use $\partial_y p_y=(E_y/y)(p_y-gJ_y)$ and the fact that both second derivatives at zero lie between zero and $(1.5+0.575)^2$ by their products.
+
+Write $B_y=\sum_{j=0}^3 B_j x^j$ locally and $S_y=\sum_{i\le k}1/s_i=p_y''(0)/\sigma_y-1/r_y$. Comparing at zero and at infinity gives
+\begin{align*}
+ B_0&=\rho_y^2-1\in[-10q,0],\qquad
+ B_1=2\sigma_y+(1/y+2S_y)B_0,\\
+ B_2&=-\sigma_y^2-p_y''(0)+(1/y+2S_y)B_1-
+          (2S_y/y+S_y^2+J_y''(0))B_0,\\
+ B_3&= A_y^2 y/(4t^2),\qquad 0\le J_y''(0)\le0.575^2 .
+\end{align*}
+Use $t^2=M h_M^2$. The four slope magnitudes are bounded respectively by $11,30,282,18$. Their constant coefficients are the limiting cubic of III.
+
+For the remaining assertion let $b_y=-y\,\partial_y\log A_y$, with limit $b$ of III. The formula
+\[
+ b_y=\frac{E_y}{\sigma_y}
+ \left[S_y-\sigma_y+\tfrac32-
+ g(r_y)\left(\frac{B_y'(r_y)}{2B_y(r_y)}
+       -\frac{1}{2(y-r_y)}-\frac{g'(r_y)}{g(r_y)}\right)\right]
+\]
+follows by logarithmically differentiating the cubic identity at $r_y$ and using II. It gives $|b_y-b|\le93q$. At $M$ we also need
+\[
+ \frac{A_M M}{2t^2}=\kappa+q(\kappa_1+q e),\qquad |e|\le18 ,
+\]
+where $\kappa_1$ is the derivative in III. Indeed the phase vector at $M$ is $v_0+q\dot v+q^2 e_v$ with $\|\dot v\|_\infty<1.4$, $\|e_v\|_\infty<6$ and derivative taken in $1/M$. To check this, II bounds the coefficient of $t^{-2}$ in the vector by 2 and the remaining coefficient of $t^{-4}$ by 1. Use $t^{-2}=1/(M h_M^2)$ and $|h^2 n/(h_M^2 M)-1|<3.2q$. Substituting in $2a_M/R_M(0)$ gives the displayed bound.
+
+For reproducibility the final interval operations are specified here. Put
+\[
+ X_y=\frac{A_y/A_M-1}{q},\quad Y_y=\frac{E_y/A_y-1}{q},\quad
+ Z_y=\frac{n/y-1}{q}.
+\]
+For $X_y$ use $(M-y)$ times the interval for $n b_s/s$ on $[y,M]$, with slope widened by $0.25$ since $|\log(A_y/A_M)|\le q/2$ and $|e^x-1-x|\le x^2$ here. Use $Y_y=(n/y)(3-r_y-2/y)/[(1-1/y)(1-2/y)]$ and $Z_y=-(y-n)n/y$. For any list of pairs let $\mathcal P$ be $(\prod(1+q X_j)-1)/q$, evaluated without division by $q$ by adjoining one factor at a time. Then
+\[
+ J_*=\frac{-\log\rho}{A_M q}=\delta+q I_1,\qquad
+ I_1=\int_n^M\mathcal P(X_y,Y_y,Z_y)\,dy.
+\]
+Integrate the constant part exactly to get $(3-a)\delta-(1-b)\delta^2/2$, and multiply the uniform slope range by $\delta$. For the factor $W_*=(w/P(0)-1)/q$ use
+\[
+ W_*=\frac{B_2/B_3+6+q(B_1/B_3-13)+q^2(B_0/B_3+12)-4q^3}
+              {(1-q)^2(1-2q)^2}\quad (y=n).
+\]
+Thus $w/(2A_M)=\kappa+q W_1$ with
+\[
+ W_1=\kappa_1+qe+\frac{A_M M}{2t^2}\mathcal P(-\delta n/M,X_n,X_n,W_*).
+\]
+Finally
+\[
+ L=2A_M\big[W_1-\eta-I_1+A_M J_*^2+q e_1\big],\qquad |e_1|\le10
+\]
+by the exponential series for $\rho^2$. In these operations use $\delta=\kappa+q\eta$, $|\eta|\le35$. The constant part is $L_0-2A_0\eta$ by expansion, while the absolute slope computed by the script is below 4745. This proves the lemma.
+\end{proof}
+
+\section{One average for both tests}\label{sec:average}
+At $y=n$ let $R_*=(1-x/n)J$ and define
+\[
+ V(x)=Q(x)/R_*(x)=\sum_{i=1}^{k+1}\frac{\mu_i}{1-x/s_i},
+ \qquad \overline G=\sum_i\mu_i G_q(1/s_i) .
+\]
+These finite weights are positive by interlacing and sum to one. Set
+\[
+ T_G(x)=\sum_i\frac{\mu_i G_q(1/s_i)}{1-x/s_i},\qquad
+ E(v)=\sum_i\mu_i\frac{G_q(v)-G_q(1/s_i)}{v-1/s_i}.
+\]
+For $x>2$, $v=1/x$, subtraction of the partial fractions gives the useful identity
+\begin{equation}\label{eq:split}
+ R_* T_G=G_q(v)Q-v E(v)R_* .
+\end{equation}
+The left side is a polynomial of degree at most $k$. The factor $v$ in the second term will translate into a factor $1/n$ in both tests.
+
+\begin{lemma}\label{lem:mean}
+For $0\le v<1/2$,
+\[
+ 0<G_q(v)\le100,\qquad |E(v)|\le3000,\qquad
+ |\overline G-\overline{\mathcal G}|\le35000q
+\]
+where $\overline{\mathcal G}$ is the limiting average from III, equation (3).
+\end{lemma}
+\begin{proof}
+All scalar comparisons here and below can be checked with \texttt{checks.py}. The expansion of $P$ in II, Lemma 6, has nonnegative coefficients. A coefficientwise majorant $P^+$ is
+\[
+ 4\left(\frac{4.2v^3}{(1-v)^2(1-2v)^2}
+ +\frac{6.1v^2}{(1-v)(1-2v)^2}
+ +\frac{4.1v}{(1-2v)^2}+\frac{1.1}{1-2v}\right).
+\]
+On $[0,0.22]$ we have $0<d_q\le95$, $0\le d_q'\le1900$ by the secant bound for $P^+$ and half its second derivative at $0.22$. On $[0,0.184]$ the corresponding bounds are 80 and 1100. Write
+\[
+ f_q(v)=\frac{w d_q(v)}{w+v d_q(v)},\qquad
+ G_q=\frac{f_q}{1-q f_q/w},\qquad 3.9<w<4.5 .
+\]
+On the larger interval $|f_q'|\le\max(1900,95^2/3.9)<2400$, by differentiating. Thus $G_q\le100$ and $|G_q'|\le2500$. For $v\ge0.22$ use $G_q(v)\le w/(v-q)<21$ and $1/s_i\le1/5.45$ to bound the remaining divided differences by 3000.
+
+We first change the rational function at fixed nodes. Write $P_0(v)$ for $P$ formed from the limiting cubic, $d_0(v)=(P_0(v)-P_0(0))/v$. On $[0,0.184]$ the coefficientwise absolute error of $P-P_0$ is majorized by $300q$ times
+\[
+                 J^+(v)=\frac{4(1+v+v^2+v^3)}{(1-v)^2(1-2v)^2}
+\]
+by Lemma~\ref{lem:motion}. Thus $|w-w_0|\le1280q$ and
+$|d_q-d_0|\le(300\cdot79+1100)q$, using the secant of $J^+$ and the bound on half the second derivative for the shift of the base point. The map $wd/(w+vd)$ has partial derivatives bounded by $5.13$ in $w$ and 1 in $d$ for the range here, since $d/(4w)\le80/(4\cdot3.9)$. Also $|G_q-f_q|=q G_q f_q/w\le 1642q$ on this smaller interval, using $G_q f_q/w=d_q f_q/P(v)\le 80^2/3.9$. The limiting function is precisely $\mathcal G(x)$ in III at $x=1/v$.
+
+We next change the distribution of the contacts, using only $V'(0)$ and $V(z)$ at $z=c+id$. Define $V_y=Q_y/[(1-x/y)J_y]$. For any free root or interior contact $s$, differentiation of $p_y(s)=0$ or $p_y'(s)=0$, respectively, gives
+\[
+ \frac{ds}{dy}=\frac{E_y}{y}\frac{2g(s)}{A_y(s-r_y)},\qquad
+ 0<\frac1s\frac{ds}{dy}\le(1+2/y)/y.
+\]
+The relative bound includes the contact $y$. On $|x|\le2$, partial fractions bound $|V_y|\le(1-2/5.45)^{-1}$. Logarithmic differentiation of the products gives $|\partial_y\log V_y|<3.1/y$ using the reciprocal sums $0.391,0.575$ from II. Thus $|V_n-V_M|\le5q$ there and $|V_n'(0)-V_M'(0)|\le q$ by the same reciprocal sums.
+
+For parameters $(h,a,c,d)$ let
+\[
+ Z=-\frac{2iad z}{R(0)(z-a)g(z)},\qquad
+ \Delta=\frac32-\frac{2\sigma_0}3+\frac1{3a}-\frac{4c}{3R(0)},
+ \qquad \sigma_0=2h^2 a^2/R(0).
+\]
+Using the phase expansion of II at zero and its nonreal endpoint gives
+$V_M'(0)=\Delta(v_M)+1/(3M)$ and $V_M(z_M)=Z(v_M)$, where $v_M$ denotes the four finite parameters and $z_M=c_M+id_M$. For the latter, the extra factor $1-z_M/M$ in the denominator of $p_M'(z_M)$ cancels in $V_M$.
+
+In the parameter box of II, $R(0)>3.4$, $1.8<|z|<2$, $1.125<|g(z)|<1.5$. In any direction of maximum norm one the absolute derivatives of $\sigma_0,\Delta,Z$ are bounded by $9.4,8,18$, respectively. For $Z$ use $|Z|<2$ and the logarithmic derivative bound $1/1.4+1/1.5+2/1.8+5.4/3.4+3/1.5+4/1.5<9$. Together with the parameter displacement $1.25q$ and $|V_M'(x)|\le0.46$ on $|x|\le2$ this gives
+\[
+ |V_n'(0)-\Delta|\le12q,\qquad |V_n(z)-Z|\le29q.
+\]
+The partial fractions of III, equation (4), now bound the change in the average of the limiting function by
+$4.4[4\cdot12/3.4+8(1.5)^2\cdot29/(1.8^2\cdot3)]q<310q$.
+Adding both changes proves the assertion.
+\end{proof}
+
+\section{An explicit sufficient condition}
+\begin{proposition}\label{prop:up}
+If $L\le\overline G-9000q$ then $S(n)\le t$.
+\end{proposition}
+\begin{proof}
+Use the actual finite contact distribution, including $s_{k+1}=n$. Set $\xi=x/n$ and
+\[
+ b_*=\frac{\sqrt{w/n}}{\rho}(gJ-p),\qquad
+ V_*=\tfrac12(gR_*T_G-\overline G p),\qquad
+ \widehat p=p+V_*/n^2 .
+\]
+The degree bounds, divisibility by $g$ and the values at zero follow from the partial fractions. At $x>2$ set $U=p+gR_*/\xi$ and $v=1/x$. From \eqref{eq:split},
+\[
+        2 V_*=(G_q(v)-\overline G)p-q E(v)(U-p).
+\]
+Let $D=d_q(v)$, $\Theta=U-Dp/(wx+D)$ and $c_*=wx/(wx+D)$. The square identity in III, equation (5), gives exactly
+\begin{align*}
+ n^2\rho^2[1-\widehat p^2-(1-\xi)b_*^2]
+   &=(f_q(v)-L)p^2+(wx+D)\Theta^2\\
+   &\quad-\rho^2(G_q(v)-\overline G)p^2
+       +q\rho^2 E(v)p(\Theta-c_*p)-q^2\rho^2 V_*^2 .
+\end{align*}
+Here $0\le G_q-f_q\le2565q$, $1-\rho^2\le10q$ and $wx>7.8$. Use $3000q|p\Theta|\le\Theta^2+2250000q^2p^2$ and $V_*^2\le6000p^2+\Theta^2$. The right side is at least $(\overline G-L-9000q)p^2+5\Theta^2$.
+
+For $x\le2$, put $U_i=gR_*/(1-x/s_i)$. The ratios $U_i/p$ after removing common factors are nonnegative and have weighted mean one. Thus $|V_*|\le50|p|$. On $|x|\le1$ each ratio is within $|x|/4$ of 1 by comparing factors at any two nodes and $s_1>5.45$. Centering the weights gives $|V_*|\le13|x||p|$. Hence $\widehat p\ge1$ for $x<0$ by $p\ge1+|x|$. On $[0,1]$ we have $|\widehat p|\le1-x/2$ and $|b_*|\le3x/\sqrt n$ by interlacing. On $[1,2]$ use $|g|\le1/8$, $J,Q\in[0,1]$. This establishes nonnegativity of $(1-\widehat p^2-(1-\xi)b_*^2)/x$ on the entire real line. Apply I, Lemma 3.
+\end{proof}
+
+\section{A polynomial for all the interpolation nodes}\label{sec:nodes}
+For the converse choose
+\begin{equation}\label{eq:H}
+ H=R_*\left(1+\frac{\overline G}{wn}\right)+\xi Q
+                  -\frac{1-\xi}{wn}R_*T_G .
+\end{equation}
+This is a polynomial of degree at most $k+1$, with $H(0)=1$ and $H(n)=Q(n)$. At $x>2$ write
+\[
+ H=a_*(v)R_*+\xi m_*(v)Q,\qquad
+ a_*=1+\frac{\overline G+(v-q)E(v)}{wn},\qquad
+ m_*=\frac{w}{F(x)}=1-\frac{(v-q)G_q(v)}w .
+\]
+These formulas follow from \eqref{eq:split}. For $x\ge5.45$ we have $|a_*-1|\le170q$ and $0<m_*<1.01$ (use $P(0)>3.9$ and $w-P(0)\le80q$). The opposite signs of $H$ at $s_i,u_i$ give one root $z_i\in(s_i,u_i)$ for each $i\le k$. The leading sign is opposite to $H(n)$, since $Q_{\rm lead}/J_{\rm lead}=A/t$ and $a_*(0)>m_*(0)A/t$. There is one exterior root $z_e>n$ with $e=k+1$.
+
+As in III let
+\[
+ c_i=\frac1{g(z_i)}\prod_{j\ne i}\frac{z_j}{z_j-z_i},\quad
+ y_i=c_i p(z_i)>0,\quad w_i=c_i^2/y_i,\quad W=\sum_i w_i .
+\]
+Then $Q/H=\sum_i y_i z_i/(z_i-x)$, $\sum_i y_i=1$ and $\sum_i y_i z_i/(n-z_i)=-1$. We require the following finite bounds.
+
+\begin{lemma}\label{lem:nodes}
+The exterior root lies in $(n,n+5)$, $n-0.8<z_k<n$, and $z_i<n-1.6$ for $i<k$. Moreover
+\begin{align*}
+ \nu=\sum_i y_i z_i&\le2.2\sqrt n,\qquad
+ \sum_i\frac{y_i z_i}{|n-z_i|}<13,\qquad
+ \frac1{H(1)}<2,\\
+ T&=\sum_i\frac{y_i z_i(z_i-1)}{(n-z_i)(n-1-z_i)}<-n/2,\qquad
+ \sum_i\left|\frac{y_i z_i(z_i-1)}{(n-z_i)(n-1-z_i)}\right|\le106|T|.
+\end{align*}
+\end{lemma}
+\begin{proof}
+Let $v_*(x)=-(n-x)J(x)/(xQ(x))$. On $[n-1,n+5]$ we have $|a_*-1|\le26q$ and $|m_*-1|\le130q^2$. For $x>n$ the square of $v_*$ is
+$n(x-n)(1-\rho^2/p(x)^2)/(xF(x))$. At $n+5$, $|p(x)|/\rho\ge1+5p'(n)/p(n)$, with $p'(n)/p(n)=2E_n^2/w>2.6$. Thus $v_*(n+5)>1.01$ and $H$ crosses zero before that point, since $m_*/a_*<1.01$ there.
+
+For the interior endpoint, use the phase $\theta(u)=\arccos(p(n-u)/p(n))$ of II, Section 6.2. At $x=n-u$ with $0<u\le1$,
+\[
+ \frac{g(x)H(x)}{p(n)}
+ =\xi m_*\cos\theta(u)+a_*\frac{(x-1)(x-2)}{nA(x-r)}
+          \sqrt u\,(\sqrt u\,\theta'(u))\sin\theta(u).
+\]
+Here $1.20<\sqrt u\,\theta'(u)<1.24$. At $u=0.8$ the cosine is less than $-0.53$ and the second term is below $0.46$. Hence the last interior root is in the asserted interval. All earlier roots are below $s_k$, with $n-s_k\ge(n-2)\sin^2(\pi/(2t))>1.6$ by II. At $u=1$ the estimates of II give $-0.80<\cos\theta(1)<-0.73$ and the second term before multiplying by $a_*$ is between $0.27$ and $0.44$. The denominator $gH/p(n)$ is negative with magnitude below $0.531$. Thus $Q(n-1)/H(n-1)-1>0.2699/0.531$. Substitute in $T=1+(n-2)(1-Q(n-1)/H(n-1))$.
+
+From the leading coefficients,
+\[
+ \nu=\frac{n A}{t a_*(0)-A m_*(0)}\le2.2\sqrt n.
+\]
+The derivative at $n$ gives a second useful estimate,
+\[
+ \sum_i\frac{y_i z_i}{(n-z_i)^2}
+   =(Q/H)'(n)=\frac{2 E_n}{w}a_*(q)-q-\frac{q^2 G_q(q)}{w}<1.36 .
+\]
+Only the exterior summand changes sign in the absolute first-order sum, and $y_e z_e/(z_e-n)<5\cdot1.36$. This gives the bound 13. Every positive summand of $T$ has $|n-1-z_i|>0.6$, so their sum is at most $26n$, giving the claimed absolute bound. Finally $H(1)\ge(1-1/n)J(1)$ by the locations of the roots. Use the chord bound $\log(1-u)\ge5.45u\log(1-1/5.45)$ for $0\le u\le1/5.45$, giving $J(1)\ge(1-1/5.45)^{5.45\cdot0.575}>0.52$.
+\end{proof}
+
+\begin{lemma}\label{lem:test}
+The scalar interpolation sum obeys
+\[
+             \left|n^2\rho^2(W-1)+L-\overline G\right|\le43100q .
+\]
+\end{lemma}
+\begin{proof}
+Write $v_i=1/z_i$, $r_i^*=v_*(z_i)=m_*(v_i)/a_*(v_i)$. Interpolating $J$ at zero gives $\sum_i y_i z_i r_i^*/(n-z_i)=-1$. As in III, equation (9), completing a square now gives
+\[
+ n^2\rho^2(W-1)+L
+ =\sum_i y_i G_q(v_i)+
+   \sum_i\frac{ny_i z_i}{n-z_i}F(z_i)(r_i^*-m_*(v_i))^2 .
+\]
+We can compare the first term with the desired average without estimating individual changes of roots. Interpolate $R_*T_G$ at zero. From \eqref{eq:split} this gives exactly
+\[
+           \sum_i y_i G_q(v_i)=\overline G-q\sum_i y_i E(v_i)r_i^* .
+\]
+Its error is below $3100q$. In the second sum use $F m_*^2=w m_*$ and
+$|a_*-1|\le q(100+3000|v_i-q|)/w$. Since $\sum y_i z_i |v_i-q|/|n-z_i|=q$, the absolute error is at most
+\[
+ \frac{4.5\cdot1.01\,q}{3.9^2(1-170q)^2}
+ \left[13\cdot100^2+q(600000+0.184\cdot3000^2)\right]<40000q.
+\]
+This proves the lemma.
+\end{proof}
+
+\section{An effective bound for general algorithms}\label{sec:final}
+\begin{proposition}\label{prop:necessary}
+If exact search with $t$ queries is possible then $W\ge1-200/n^3$.
+\end{proposition}
+\begin{proof}
+Use the polynomial layers $\mathcal A,\mathcal B,\mathcal C$ of I and the notation of III, Section 6. Assume $W<1$, as otherwise there is nothing to prove. Put $b_H=1/H(2)$ and $Q_* = b_H\|\mathcal C(2)\|$. In III the sum of the three nonnegative interpolation surpluses is
+\[
+              W-1+4(1-1/T)Q_*^2 \le 5Q_*^2 .
+\]
+This relative bound is essential. An absolute error estimate at this step would lose a factor in the final precision.
+
+We detail the application of III to our new nodes. Put
+$U_B=-2\mathcal B(1)/H(1)+2\mathcal B(2)/H(2)$ and
+\[
+ d_i^B=w_i z_i(n-z_i),\qquad d_i^C=d_i^B(z_i-1)(n-1-z_i).
+\]
+By Lemma~\ref{lem:nodes} the ratios of absolute to signed inverse sums in III, Lemma 3, are at most 13 and 106 in the two rows. With $\|X\|_{|d|}^2=\sum |d_i|\|X_i\|^2$ we obtain
+\[
+ \left\|\left(\mathcal B(z_i)+\frac{p(z_i)}{n-z_i}U_B\right)_i
+               \right\|_{|d^B|}\le9Q_*,
+ \qquad
+ \|(\mathcal C(z_i))_i\|_{|d^C|}\le25Q_* .
+\]
+The second bound includes the ideal list of norm at most $2\sqrt{106/|T|}\,Q_*$. These inequalities follow from the same terminal identities as III. They apply to arbitrary measurement labels and finite workspace.
+
+Write $\mathcal B/H=b_0'+b_1'/x+\cdots$ and $\mathcal C/H=c_0'/x+c_1'/x^2+\cdots$ at infinity. Use the coefficient functionals of III, equations (14)--(16), with
+\[
+ \tau=\frac{\sum_i y_i z_i(z_i-2)}{n-2+\nu},\qquad
+ \gamma_*=n-1+\tau,\qquad h_*=\gamma_*-n/2.
+\]
+Then $0<\tau<3\sqrt n$ and $0.499 n^2<h_*(n-2)$, $h_*<0.51n$. We claim
+\begin{align}
+ \|c_1'-nc_0'\|&\le38 n^{7/4}Q_*,
+ &\|c_0'+(n-2)b_H\mathcal C(2)\|&\le38n^{3/4}Q_*,\label{eq:clead}\\
+ \|b_1'-\gamma_* b_0'\|&\le 2.1\sqrt n+13n^{7/4}Q_* .\label{eq:blead}
+\end{align}
+For the first two inequalities, $|n-z_i|/|n-1-z_i|\le4$ and $\sum y_i z_i^j\le2.3 n^{j-1/2}$ for $1\le j\le4$ by Lemma~\ref{lem:nodes}. Thus the two squared factors in the Cauchy--Schwarz calculation of III are at most $2.3n^{7/2}$ and $2.3n^{3/2}$, respectively. Multiply their square roots by $25Q_*$.
+
+For the last inequality the ideal terms cancel by the choice of $\tau$. Indeed with $l_i=-c_i z_i(z_i-2)(z_i-1-\gamma_*)/2$,
+\[
+ b_1'-\gamma_* b_0'=-\gamma_*\mathcal B(1)/H(1)+
+    \sum_i l_i\left(\mathcal B(z_i)+\frac{p(z_i)}{n-z_i}U_B\right).
+\]
+This follows by partial fractions and $\sum y_i z_i/(n-z_i)=-1$. The first term has norm at most $2.1\sqrt n$. Also
+\[
+ \sum_i \frac{l_i^2}{|d_i^B|}
+ \le\tfrac12\sum_i y_i z_i(z_i-2)^2
+        \left(|n-z_i|+\frac{\tau^2}{|n-z_i|}\right)
+ <2n^{7/2}
+\]
+by the same moments. This proves \eqref{eq:blead}.
+
+Let $L_B$ be the last-query partial isometry from the linear to the quadratic layer and $P_B=L_B L_B^*$. Undoing the query as in III gives
+\[
+ L_B b_0'=-c_0',\qquad L_B b_1'=(n/2)c_0'-P_B c_1',\qquad
+ P_B c_0'=c_0'.
+\]
+Consequently $L_B(b_1'-\gamma_* b_0')=h_*c_0'-P_B(c_1'-nc_0')$. Combining \eqref{eq:clead}--\eqref{eq:blead} yields
+\[
+         0.499 n^2 Q_*\le 2.1\sqrt n+71n^{7/4}Q_* .
+\]
+Since $n^{1/4}>560$, we get $Q_*<6n^{-3/2}$. The interpolation inequality $W\ge1-4(1-1/T)Q_*^2$ proves the proposition.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:eff}]
+By III, $L_0-2A_0\eta_*=\overline{\mathcal G}$ and $2A_0>4.9$. With $|\eta|\le35$, Lemmas~\ref{lem:motion} and \ref{lem:mean} give
+\[
+ |L-\overline G-2A_0(\eta_*-\eta)|\le40000q .
+\]
+If $S(n)\le t$, Proposition~\ref{prop:necessary} and Lemma~\ref{lem:test} imply $L\le\overline G+43300q$. If $L\le\overline G-9000q$, Proposition~\ref{prop:up} gives $S(n)\le t$. The stated margins cover both errors because $4.9\cdot20000>40000+43300$. For $|\eta|>35$ apply II directly. Finally I and II give $D(n)=t$ and $S(n)\le t+1$.
+\end{proof}
+
+\section{Precision and enumeration}\label{sec:digits}
+We finish the proof of Theorem~\ref{th:finite}. The following numerical enclosures are reproduced in \texttt{digits.py}. The solution box and contraction bounds used below are those of II.
+
+\subsection{Four constants to a hundred places}
+The integration in II is repeated with 256 equal panels and a positive 96-node rational rule. Its moments are checked exactly through degree 95. The panel half-width to disk radius ratio is now $1/16$, so for a bound $M_b$ on the same analytic disks the total error is at most $2M_b16^{-96}/(1-1/16)$. We retain the bounds $10^6$ and $10^{12}$ of II for first and second calculations. The integer grid spacing is $10^{-144}$, and 112 terms bracket each inverse tangent. The refined center inside the original box has preconditioned residual below $10^{-107}$ at zero. The contraction gives a root within $10^{-106}$.
+
+Put $u=t^{-2}$, let $\mathcal F$ be the four period equations of II, and write the Taylor polynomial of the physical solution of $\mathcal F(v,u h(v)^2)=0$ as
+\[
+                    \widetilde v(u)=v_0+pu+bu^2.
+\]
+Here $h(v)$ denotes the first coordinate. At the origin the linear and quadratic equations have the same matrix $\mathcal F_v$. For the second right-hand side evaluate the negative quadratic coefficient of the residual along $v_0+pu$, using the integrand formula of II, equation (5). Both linear systems are enclosed by 17 iterations of the preconditioned defect as in II. The results satisfy $\|p\|_\infty<2$, $\|b\|_\infty<1$. Thus
+\[
+ \alpha=h^{-2},\quad \beta=-2p_h/h^3,\quad
+ \gamma=3p_h^2/h^4-2b_h/h^3,\quad \kappa=2a/(c^2+d^2).
+\]
+For each constant, the script verifies strict inclusion between the integer in \texttt{effective.py} divided by $10^{100}$ and the next such grid point.
+
+We justify a uniform remainder instead of extrapolating the computed coefficients. On $|u|\le1/8$ each coordinate of the trial differs from its central value by at most $17/64$. Since $p,b$ have real entries, the displacement of $c\pm id$ is at most $\sqrt2(2|u|+|u|^2)\le17\sqrt2/64$ even for complex $u$. In complexifying the equations, $c+id$ and $c-id$ are continued separately and the two real projections are continued by half-sums and scaled half-differences of the conjugate formulas. Their magnitudes are bounded by the maximum of the two integrand bounds. On the real integration paths of II put $U=1+s^2$, $\ell=U^2$, $r_*=4s^2$. We have $|h(\widetilde v)|<1.49$, $|\widetilde a|<1.73$, $|\widetilde c\pm i\widetilde d|<2.25$ and $|\epsilon|=|u h(\widetilde v)^2|<0.28$. For the nonreal targets,
+\[
+ |(\widetilde c-i\widetilde d)\ell-(\widetilde c+i\widetilde d)r_*|
+ \ge(1.532-2\cdot17/64)(\ell+r_*)>\ell,\qquad
+ |\ell-\epsilon(\widetilde c+i\widetilde d)r_*|>0.37\ell .
+\]
+The first estimate uses the imaginary part at the central parameters and holds also for the opposite sign. For real targets $x\in[0,2]$, the distances from $\widetilde c\pm i\widetilde d$ exceed $1.15$, and $|1-\epsilon x|>0.44$. Hence the integrals extend analytically in the disk and their integrands are bounded by 40 and 22, respectively.
+
+The preconditioning matrix has norm below 5, so the preconditioned residual has norm below $5\cdot44$ on the disk. Its first three coefficients vanish by construction. For $0\le u\le10^{-12}$ the real trial stays in the contraction box. The Cauchy tail and the contraction factor in II give
+\[
+ \|\widetilde v(u)-v(u)\|_\infty
+ \le \frac{220\cdot8^3}{(1-8u)(1-0.071)}u^3<125000u^3
+ \qquad(u>0).
+\]
+On the disk $|h(\widetilde v)|>0.95$. Apply the same Cauchy tail to its inverse square and use the real derivative bound $2/1.21^3$ for the discrepancy from the physical solution. This gives error below $150000u^3$ in the inverse square. Dividing by $u$ proves the boundary estimate.
+
+
+
+\subsection{A uniform bound for the frequency}
+By III, $C=h\lambda$ where $\lambda=\kappa$ if $\alpha$ is irrational. In the rational case $\lambda$ counts visits of $\{\alpha t^2+\beta\}$ to the closed arc $[0,\kappa]$ in a complete period. Write $\alpha=p_*/q_*$ in lowest terms in that case. The refined enclosure proves $q_*>8\cdot10^{52}$ by the separating rational test of II, using
+\[
+ \small\frac{55576808602194103300853500430262800908513765654762179}
+             {82558376196413071760958943004306670950143413658059188}.
+\]
+Specifically this reduced denominator exceeds the claimed lower bound, and the distance from $\alpha$ is less than the reciprocal of the product of those denominators.
+
+Let $Q_*=q_*/\gcd(q_*,2)>4\cdot10^{52}$. By grouping differences over one period as in II, the absolute value of the average at nonzero Fourier frequency $j$ is at most $\sqrt{\gcd(j,Q_*)/Q_*}$. Smooth from below on each of the two complementary open arcs, using the continuous minorants of II, Lemma 8, with taper $b_*=10^{-24}$. Put $A_*=1/(\pi b_*)$. The nonconstant contribution to either average is bounded in absolute value by
+\[
+ \frac{2}{\pi\sqrt{Q_*}}
+   \sum_{j\ge1}\frac{\sqrt{\gcd(j,Q_*)}}{j}\min(1,A_*/j).
+\]
+Define the multiplicative function $f$ by $f(1)=1$ and
+$f(p^a)=p^{a/2}-p^{(a-1)/2}$ on prime powers. Then $\sqrt m=\sum_{d\mid m} f(d)$. Summing first over multiples of $d$ and using
+$\sum_{j\ge1} j^{-1}\min(1,A_*/j)\le2+\log A_*$ by integration, we get the bound
+\[
+ \frac{2(2+\log A_*)}{\pi\sqrt{Q_*}}
+   \sum_{d\mid Q_*}\frac{f(d)}d
+ \ \le\
+ \frac{2(2+\log A_*)}{\pi\sqrt{Q_*}}
+   \prod_{p\mid Q_*}(1+p^{-1/2}).
+\]
+The product for the first 33 primes is below 256. Their product as primes exceeds $4\cdot10^{52}$. Hence the last prime-factor product divided by $\sqrt{Q_*}$ is at most $256/(2\cdot10^{26})$ for at most 33 distinct primes. For more, bound $Q_*$ below by the product of the first as many primes, noting that each additional factor $(1+p^{-1/2})/\sqrt p$ is below one. Because $\log A_*<55$, adding the loss $b_*$ gives $|\lambda-\kappa|<5\cdot10^{-23}$. Applying the two minorants allows an arbitrary convention on shared endpoints. Multiplying by the enclosure of $h$ gives the claimed bound for $C$.
+
+\subsection{Certified integer decisions}
+For each $t$ the program first bounds $M_t$ strictly by rational numbers $\ell_t,u_t$. A unique last length is certified when $\lfloor\ell_t\rfloor=\lceil u_t\rceil-1$. It then uses outward bounds on $\eta$ and the interval for $\eta_*$ from III. At $t<10^6$ it retains the earlier finite certificates and the first-order test of II. All tests are integer comparisons.
+
+For the count at $10^6\le t\le10^8$, form
+\[
+  v_t=(a t^2+b)\bmod 2^{100},
+\]
+where $a,b$ are the lower decimal bounds on $\alpha,\beta$ rounded down in units of $2^{-100}$. Compute these residues with two modular additions per step, using the constant second difference $2a$. The phase error from the two roundings and rounding $\kappa$ is below $2(10^{16}+2)/2^{100}$. Including the correction to the real boundary and the endpoint transition displacement costs less than $10^{-11}$ in total. Indeed the former is at most $0.17/10^{12}$ by II, and the latter is below $0.5/10^{11}$ by Theorem~\ref{th:eff}. A guard band of $\lfloor 10^{-10}2^{100}\rfloor$ grid points on either side of zero and the rounded $\kappa$ therefore suffices. No budget in this scan enters either band. A second program uses direct evaluation with upward decimal rounding in units of $10^{-32}$ and obtains the same count.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Inclusive budgets & Number of budgets & Extra query at endpoint\\
+\midrule
+$2$--$999\,999$ & $999\,998$ & $833\,617$\\
+$1\,000\,000$--$100\,000\,000$ & $99\,000\,001$ & $82\,627\,257$\\
+\midrule
+Total & $99\,999\,999$ & $83\,460\,874$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last endpoint equals $6\,731\,819\,490\,971\,136$ and itself costs an extra query. For every other length strictly inside a budget, I, Theorem 1, gives equal costs. This completes the proof of Theorem~\ref{th:finite}.
+
+\paragraph{Reproduction.}
+Starting in the extracted directory, run \texttt{python -I -S -B verify.py} with Python 3.10 or later. This checks the earlier calculations, the refined enclosures and both counts. For individual examples, \texttt{python effective.py 11201 11202} returns $(129,129)$ and $(129,130)$. The standalone \texttt{calculator.html} also compares neighbors without running the enumeration.
+
+\paragraph{Scope.}
+The bounds leave an explicit interval near each transition and a separate finite-precision issue at very large budgets. The irrationality of $\alpha$ remains open. The scripts check numerical enclosures, algebraic substitutions and counts. Independent review of the analytical arguments across the four manuscripts is still needed. No priority claim is made.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{one} I. \emph{When does exact search need one more quantum query?} Revised companion, \texttt{proofs/first/base/search.pdf}.
+\bibitem{two} II. \emph{How often does exact search need an extra quantum query?} Companion, \texttt{proofs/first/frequency.pdf}.
+\bibitem{three} III. \emph{A second-order threshold for exact quantum search}. Companion, \texttt{proofs/second.pdf}.
+\end{thebibliography}
+\end{document}

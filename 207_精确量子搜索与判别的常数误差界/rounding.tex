@@ -1,0 +1,627 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=27mm,right=27mm,top=26mm,bottom=27mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142E44}
+\definecolor{accent}{HTML}{006C65}
+\definecolor{grey}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+ pdftitle={Exact quantum search and decision with bounded additive error in the query count},
+ pdfsubject={Unpublished research draft for independent review}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{accent} QUANTUM QUERY COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{grey} Conversion and integer query counts}
+\fancyfoot[L]{\sffamily\footnotesize\color{grey} Research draft \enspace / \enspace 27 December 2026}
+\fancyfoot[R]{\sffamily\color{accent}\bfseries\thepage}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2.0em}
+\renewcommand{\arraystretch}{1.23}
+\renewcommand{\headrulewidth}{0.4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ang}[1]{\left\langle #1\right\rangle}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\allowdisplaybreaks[2]
+\widowpenalty=10000\clubpenalty=10000
+\raggedbottom
+\begin{document}
+\noindent{\color{accent}\sffamily\bfseries WORKING PAPER\enspace / \enspace FOR INDEPENDENT REVIEW}\par
+\vspace{6pt}
+\noindent{\color{ink}\sffamily\bfseries\fontsize{22}{26}\selectfont
+Exact quantum search and decision\\under Hamming weight promises\par}
+\vspace{7pt}
+\noindent{\color{grey}\sffamily RuoyuLiu\hfill 27 December 2026}\par
+\noindent{\color{grey}\small AI-assisted derivation, verification and writing. Human review and authorship pending.}
+\vspace{5pt}\par
+\noindent{\color{accent}\rule{\linewidth}{1.1pt}}\par
+\noindent\textbf{Abstract.}
+An input of length $n$ has weight zero or a weight in a known nonempty set $Y$. Let $D$ be the exact quantum query complexity of detecting a marked address, and $S$ that of returning such an address or reporting zero. We give a discrete conversion with
+\[
+  0\le S-D\le \exp\!\left(CD\sqrt{\max Y/n}\right)
+\]
+for a universal constant $C$. In particular, the difference is bounded for every fixed $Y$, uniformly even for moving sets of bounded cardinality and bounded largest-to-smallest ratio. Without a ratio assumption, $S/D\to1$ whenever $D\to\infty$ and $|Y|=o(\log D)$. A sequence of reflections completes the lowest query edge while controlling one return amplitude to second order. A one-query change of representation then confines the whole bottom output to that scalar. A parallel interpolation procedure cancels it exactly. For fixed $Y$ we additionally prove that both integer optima are within $O_Y(1)$ of the same continuous prediction. The proof combines a second-variation estimate for ordered rotations with simultaneous rounding of their durations. We allow arbitrary finite workspace and exact input-independent gates.
+
+\section{Problem and results}
+Let $x\in\{0,1\}^n$, $w=|x|$, and $\varnothing\ne Y\subseteq\{1,\ldots,n\}$. The promise is $w\in\{0\}\cup Y$. We charge worst-case queries to the bit oracle, with an idle address. Equivalently one may use a phase query on a selected address and use the idle address for the identity branch. We allow coherent control, arbitrary finite workspace, and exact input-independent unitaries. The oracle calls needed to turn an address pair into an answer are included.
+
+Write $D(n,Y)$ for the minimum query count for deciding whether $w>0$, $S(n,Y)$ for outputting a marked address if one exists and reporting zero otherwise, and $S_+(n,Y)$ for finding a marked address under just $w\in Y$. All three tasks require zero error. We suppress the arguments when unambiguous. Put
+\[
+ k=\min Y,\quad K=\max Y,\quad m=|Y|,\quad
+ \beta=\sqrt{K/n},\qquad \rho=\beta D .
+\]
+\begin{theorem}\label{thm:main}
+There are absolute constants $C,C'>0$ such that
+\begin{align}
+ 0\le S-D &\le e^{C\rho}
+   \le \exp\!\left(C'\sum_{y\in Y}\sqrt{K/y}\right),\label{eq:main}\\
+ D-1&\le S_+\le S .\nonumber
+\end{align}
+In particular, $S-D=O_{m_0,A}(1)$ whenever $m\le m_0$ and $K\le Ak$. No lower bound on the gaps between normalized weights is needed.
+\end{theorem}
+
+\begin{corollary}\label{cor:ratio}
+There is an absolute constant $C_1$ such that
+\[
+ 0\le S-D\le C_1\frac{mD}{\log(2+D)} .
+\]
+Thus $S/D$ and $S_+/D$ both tend to one along any family with $D\to\infty$ and $m=o(\log D)$, including families with unbounded $K/k$.
+\end{corollary}
+
+For fixed $Y$, Theorem~\ref{thm:round} below gives $D,S,S_+=\Lambda_Y\sqrt n/2+O_Y(1)$ with a common $n$-independent optimization for $\Lambda_Y$.
+
+The difference between the tasks occurs at the level of a state vector. If the input is positive, a decision algorithm need only return a vector orthogonal to the zero-input vector. Some of it can still occupy directions from which a marked address cannot immediately be read. We move those directions into higher layers and repair a scalar amplitude. The additive estimate concerns optimal query counts. The construction need not preserve the original state or its workspace size.
+
+\paragraph{Context.}
+The preliminary bounds use amplitude amplification \cite{amp} and the polynomial method \cite{poly}. The organization of the reference register is related to the subset spaces in adversary arguments \cite{spalek}. The disjoint-pair construction draws on the matching states used by Deng et al.\ \cite{deng} for bounded-error weight recovery. Work on exact partial symmetric functions and exact query bounds includes \cite{xu1,xu2}. Here the output can be any marked address, the promise includes the all-zero input for $S$, and the target is a bound on the additive cost of conversion. We supply the layer argument to specify which changes of basis may be made simultaneously for all weights. This draft makes no priority claim.
+
+\paragraph{Proof outline.}
+We first reduce a decision algorithm to a product of rotations with one prescribed scalar equal to zero. Initially each query may leave some directions of the bottom layer idle. We complete every such partial matching. Alternating the added directions by accumulated reflections keeps the cost in the scalar quadratic in $\beta$. We next encode each extra bottom direction by three coordinates in layers one and two. This part is exact. Finally we use two short groups of queries and a parallel branch to interpolate away the scalar error. Uniform complex bounds control the interpolation even if promised weights nearly coincide after rescaling.
+
+\section{Preliminary query bounds}
+\begin{lemma}\label{lem:basic}
+For absolute positive constants $c,C_2$,
+\[
+ m\le D,\qquad c\sqrt{n/k}\le D\le S\le C_2\sum_{y\in Y}\sqrt{n/y},
+ \qquad D-1\le S_+\le S .
+\]
+\end{lemma}
+\begin{proof}
+Use a fixed query count by coherently recording intermediate outcomes and padding halted branches with idle calls. For a $t$-query exact decision algorithm, the overlap of the final state with its zero-input state has multilinear degree at most $t$ on Boolean inputs. Each phase call multiplies selected coordinates by $1-2x_i$. Averaging over a weight replaces a monomial of degree $d$ by $(w)_{\underline d}/(n)_{\underline d}$, using falling factorials. The polynomial equals one at zero and vanishes at every $y\in Y$, since the two answer subspaces are orthogonal. Thus $t\ge m$.
+
+Compare the final vector for a uniform input of weight $k$ with the vector for zero. Telescoping the products with zero-input prefixes gives a norm difference bounded in expectation by $2t\sqrt{k/n}$. Indeed, before any call, the expected squared mass of the zero-input state on queried marked addresses is at most $k/n$. Use Cauchy--Schwarz and the unitarity of the suffix. Exactness requires norm difference $\sqrt{2}$, giving the second lower bound.
+
+For each $y$ in turn let $\alpha=\arcsin\sqrt{y/n}$ and $\ell=\lceil\pi/(4\alpha)-1/2\rceil$. Prepare a known superposition of a uniform address and an idle symbol, attenuating the uniform component by the factor $\sin(\pi/(4\ell+2))/\sin\alpha$. When $w=y$, the initial marked amplitude is $\sin(\pi/(4\ell+2))$. Applying $\ell$ Grover iterations with reflection about this initial state makes the success probability one. Verify the candidate with at most one more call. Stop at the first verified hit and otherwise report zero. Mismatched guesses cannot cause a false positive. Search implies decision, and one additional verification makes a positive-promise solver a decision algorithm, after extending its operations to all inputs.
+\end{proof}
+
+\section{The common rotation model}\label{sec:layers}
+Assume $n>2K$. Let $V_0,\ldots,V_K$ be real coefficient spaces of arbitrary finite dimension. The state for weight $w$ has layers $0,\ldots,w$ and starts at a common unit vector $e\in V_0$. Orthogonal maps within each layer are free and common to every weight on which that layer exists. In one step we can match disjoint orthonormal directions in adjacent layers. On a matched pair from $j$ to $j+1$ use
+\begin{equation}\label{eq:R}
+ R_j(w)=\begin{pmatrix}c_j&-s_j\\s_j&c_j\end{pmatrix},\qquad
+ \theta_j(w)=2\arcsin\sqrt{\frac{w-j}{n-2j}},\quad
+ c_j=\cos\theta_j,\quad s_j=\sin\theta_j .
+\end{equation}
+If $j=w$, the sole lower direction is fixed. Pairs above $w$ are absent. An unmatched direction stays fixed. We may use the reflection $O_j=R_j\diag(1,-1)$ or the inverse rotation at the same cost using free signs. A single matching is chosen for all weights.
+
+\begin{lemma}\label{lem:model}
+Every $t$-query decision algorithm gives a sequence $\mathcal R_t\cdots\mathcal R_1$ of $t$ such steps in common frames, with
+\[
+ e^\tr \mathcal R_t(w)\cdots\mathcal R_1(w)e=0\quad(w\in Y).
+\]
+Conversely every such layered computation is physically realizable with one query per step. A zero scalar suffices for decision. Vanishing of the entire bottom component on positive inputs suffices for search with one more query, provided the zero input stays at the bottom.
+\end{lemma}
+
+\subsection{Reference register and the forward reduction}
+For analysis alone, write $X=\{i:x_i=1\}$ and attach a reference register. For fixed $w$ the joint vector is
+\[
+ {\binom nw}^{-1/2}\sum_{|X|=w}|X\rangle|\psi_X\rangle .
+\]
+A query controlled by address $i$ acts on this register by $(-1)^{1_{i\in X}}$. Between calls only the work register changes.
+
+On the space of functions of $j$-subsets of $N$ elements with counting inner product, let $(Uc)_B=\sum_{A\subset B,\ |A|=j}c_A$ for $|B|=j+1$, and let $F=U^*$. Counting the two-step paths gives $FU-UF=(N-2j)I$. In particular $U$ is injective below the middle. Write $\HH_j^N=\ker F$, of dimension $\binom Nj-\binom N{j-1}$ for $j\le N/2$, with the second term zero at $j=0$. For $c\in\HH_j^N$ put
+\[
+ L_{w,j}c=\frac{U^{w-j}c}{(w-j)!},\qquad
+ \norm{L_{w,j}c}^2=\binom{N-2j}{w-j}\norm c^2
+ \quad (j\le w\le N-j).
+\]
+Indeed $FU^a c=a(N-2j-a+1)U^{a-1}c$ by induction. Moving powers of $U$ across an inner product shows that the images for distinct $j$ are orthogonal, since a surplus lowering operator kills a harmonic vector. Their dimensions sum to the full dimension. For $N=n$ let $A_{w,j}$ be the isometry obtained by dividing $L_{w,j}$ by the square root of the binomial factor. The initial reference vector lies in its constant layer.
+
+Fix $i$ and take a unit $c\in\HH_j^{n-1}$ on the remaining addresses. Extend it by zero on subsets containing $i$, giving $c^0\in\HH_j^n$. For $j<K$ define a second vector of degree $j+1$ by
+\[
+ c^1_{A\cup\{i\}}=-c_A,\qquad
+ c^1_B=(Uc)_B/(n-1-2j)\quad (i\notin B).
+\]
+Here $U$ uses the remaining addresses. The commutation formula gives $Fc^1=0$ on all $n$ addresses and $\norm{c^1}^2=(n-2j)/(n-1-2j)$. Normalize to $\widehat c^1$. At each degree the direct extensions and normalized lifts from one degree below form an orthonormal basis as $c$ ranges over orthonormal bases. Orthogonality follows from $\ker F\perp\im U$ on the remaining addresses, and the dimensions add up.
+
+For $j<w$, use the two normalized evaluations of $c$ on the branches $i\notin X$ and $i\in X$, respectively, as coordinate vectors. With $p=(w-j)/(n-2j)$, the two columns are
+\[
+ A_{w,j}c^0=(\sqrt{1-p},\sqrt p),\qquad
+ A_{w,j+1}\widehat c^1=(\sqrt p,-\sqrt{1-p}).
+\]
+The first follows from the norm formula, and the sign of the second follows by evaluating on the first branch, where $c^1$ gives $(w-j)/(n-1-2j)$ times the evaluation of $c$. Thus the phase call is $O_j$. For $j=w$ the direct extension has no support on the second branch.
+
+Taking a direct sum over address labels gives disjoint pairs. The coefficient space at degree $j$ is $\HH_j^n$ tensored with the workspace, independently of $w$. The basis changes above are common to all weights. Split complex coordinates into real and imaginary parts, duplicating each real query block. Absorb the signs in $O_j$ into free maps. Push all free maps to the end by conjugating each subsequent matching by layerwise maps. At zero the rotations now fix $e$. Before dropping the last common free map, the bottom coefficient for weight $w$ is the average final workspace state, orthogonal to the zero-input state on positive promises. Dropping that map preserves the inner product, proving the required scalar identity.
+
+\subsection{Implementation and readout}
+For each $j$, let $\pp_j$ consist of ordered lists of $j$ ordered address pairs using $2j$ distinct addresses. Put
+\[
+ v_j(X)=\frac{1}{\sqrt{Z_j}}\sum_{P\in\pp_j}
+    \prod_{d=1}^j (x_{a_d}-x_{b_d})\,|P\rangle,\qquad
+ Z_j=2^j(w)_{\underline j}(n-w)_{\underline j}.
+\]
+The squared norm is one by counting nonzero terms. Store the coefficient vector $a_j(w)$ as part of the joint state $\sum_{j=0}^w |j\rangle v_j(X)a_j(w)$. Layer zero is the known empty tuple. Layerwise maps act only on the coefficients.
+
+For a matched direction at layer $j$, condition on the old list and append the uniform direction $u$ on the $N=n-2j$ unused addresses. There are $w-j$ marks left on any list of nonzero amplitude. For $w>j$, a useful second unit vector is
+\[
+ z_i=\frac{p-x_i}{\sqrt{Np(1-p)}},\qquad p=(w-j)/N.
+\]
+The fixed map from $u^\perp$ to ordered pairs of unused indices,
+\[
+ h\longmapsto\left(\frac{h_b-h_a}{\sqrt{2N}}\right)_{a\ne b},
+\]
+is isometric by summing squares. Applied to the appended $z$ it sends the joint vector to $v_{j+1}(X)$, since $Z_{j+1}/Z_j=2(w-j)(n-w-j)$. Thus we encode the lower direction by appending $u$ and the upper by the inverse isometry on its range, with an arbitrary unitary extension on spare space. Both maps are independent of $w$ and $X$. In the coordinates $(u,z)$ the phase oracle acts by $O_j$. An initial sign on the upper coordinate and decoding give \eqref{eq:R}. When $w=j$ every remaining address is unmarked, fixing the lower direction. Separate labels implement all pairs in one call with idle queries elsewhere.
+
+For a product of rotations the zero input ends at $e$. Projecting onto the known empty tuple with coefficient $e$ tests this vector. If positive inputs have no bottom component, measuring yields a nonempty list with one mark per pair. Querying the first address in its first pair determines which endpoint to return. This proves Lemma~\ref{lem:model} for every individual promised input.
+
+\section{Growth of the return polynomial}\label{sec:growth}
+Take $t=D$ and use Lemma~\ref{lem:model}. Until the fallback argument we take $\beta\le 1/4096$. For complex $z$ set $w=Kz$ and pad the matrices to all layers $0,\ldots,K$. Use the entries
+\[
+ c_j=1-2\frac{Kz-j}{n-2j},\qquad
+ s_j=\frac{2\sqrt{(Kz-j)(n-Kz-j)}}{n-2j}.
+\]
+For each $z$ the square root is consistent across all steps on that edge, and is positive in the physical interior. At integer $0\le w<K$, the edge $j=w$ decouples the unused upper layers. All transposes in the algebra are ordinary transposes. Bounds on complex matrices use the Euclidean operator norm.
+
+\begin{lemma}\label{lem:growth}
+The scalar $f(z)=e^\tr\mathcal R_t(Kz)\cdots\mathcal R_1(Kz)e$ is a real-coefficient polynomial of degree at most $t$. For a numerical constant $A$,
+\[
+ f(0)=1,\qquad f(y/K)=0\ (y\in Y),\qquad
+ \max_{|z|\le 1024}|f(z)|\le e^{A\rho},\qquad m\log 2\le A\rho .
+\]
+\end{lemma}
+\begin{proof}
+In a path expansion any path returning to layer zero crosses each layer boundary an even number of times. Its radical terms therefore appear in even powers, with $s_j^2=1-c_j^2$ of degree at most two. Every step contributes at most one degree on average over such a path. The prescribed values follow from the model.
+
+Throughout this disk $|1-c_j|=O(\beta^2)$ and $|s_j|=O(\beta)$ uniformly in $j$. A full step is orthogonally conjugate to a direct sum of these rotations and identities. Its norm is at most $e^{A\beta}$ independently of the dimensions. Multiplying proves the growth bound. For each prescribed root $u=y/K$, divide $f$ by $2(z-u)/(4-uz)$. The quotient after all divisions is analytic on $|z|\le2$, agrees in modulus with $f$ on the boundary, and has modulus at least $2^m$ at zero. Apply the maximum modulus principle.
+\end{proof}
+
+Below $A$ can increase from line to line, always independently of the problem parameters. Since $\rho$ is bounded below by a positive constant, fixed factors and fixed powers of $1+\rho$ can be absorbed into $e^{A\rho}$.
+
+\section{Completing the first edge}\label{sec:complete}
+A rotation between layers zero and one specifies a partial isometry $C_i:V_0\to V_1$ at time $i$. It maps each matched lower direction to its partner and is zero on the idle subspace. Put $J_i=C_i^\tr C_i$, $P_i=I-J_i$. With $c=c_0$, $s=s_0$, the step has blocks
+\[
+ \mathcal R_i=
+ \begin{pmatrix}
+ I+(c-1)J_i&-sC_i^\tr\\
+ sC_i&W_i
+ \end{pmatrix}
+\]
+on the bottom and the direct sum of the positive layers, extending $C_i$ by its inclusion there. The block $W_i$ also contains all the other active edges.
+
+\begin{lemma}\label{lem:completion}
+Every bottom direction can be matched at each time, with the same number of steps, so the new return polynomial $g$ satisfies
+\[
+ g(0)=1,\qquad
+ \max_{|z|\le1024}|g(z)-f(z)|\le \beta^2 e^{A\rho}.
+\]
+\end{lemma}
+\begin{proof}
+Add a copy $E$ of $V_0$ to layer one. Fix an orthogonal identification $U_0:V_0\to E$ and set
+\begin{equation}\label{eq:frame}
+ U_i=U_{i-1}(I-2P_i),\qquad B_i=C_i-U_{i-1}P_i .
+\end{equation}
+The two summands of $B_i$ have orthogonal ranges, so $B_i^\tr B_i=I$. Its image is orthogonal to the old directions paired from layer one to layer two. Extend old steps by identity on $E$. The completed step is $\widetilde{\mathcal R}_i=K_i\mathcal R_i$, where $K_i$ rotates by $-\theta_0$ from $P_i V_0$ to $U_{i-1}P_i V_0$. These use disjoint pairs in one matching. The polynomial property and the value at zero follow just as in Lemma~\ref{lem:growth}.
+
+For the estimate alone introduce the half-angle matrices
+\[
+ H_i=\begin{pmatrix}aI&-bU_i^\tr\\bU_i&aI\end{pmatrix}
+ \quad\text{on }V_0\oplus E,\qquad
+ a=\sqrt{1-\beta^2z},\quad b=\beta\sqrt z .
+\]
+Take $a$ near one and choose $s=2ab$, so $c=a^2-b^2$. Extend $H_i$ by identity on the old positive layers. The inverse is its transpose. On $J_i V_0$ the identifications in \eqref{eq:frame} agree and on $P_iV_0$ they are opposite. Hence $K_i=H_iH_{i-1}^{-1}$, giving
+\begin{align}
+ Q_i&=H_i^{-1}\widetilde{\mathcal R}_i H_{i-1}
+     =H_{i-1}^{-1}\mathcal R_i H_{i-1},\nonumber\\
+ \widetilde{\mathcal R}_t\cdots\widetilde{\mathcal R}_1
+     &=H_t Q_t\cdots Q_1 H_0^{-1}.\label{eq:telescope}
+\end{align}
+Only the completed matchings are physically used. No half-angle call is needed.
+
+Group the original layers into $F_0$ and write $U=U_{i-1}$. Direct multiplication gives
+\begin{align*}
+ (Q_i-\mathcal R_i)_{F_0,F_0}
+ &=\begin{pmatrix}
+ b^2(1-c)J_i&(1-a)s C_i^\tr\\
+ -(1-a)s C_i&0
+ \end{pmatrix},\\
+ (Q_i)_{F_0,E}&=\binom{ab(1-c)J_i}{-bsC_i}U^\tr,\qquad
+ (Q_i)_{E,F_0}=U\begin{pmatrix}ab(1-c)J_i&bs C_i^\tr\end{pmatrix}.
+\end{align*}
+The first norm is $O(\beta^3)$, and the two off-diagonal norms are $O(\beta^2)$. Each $Q_i$ has norm at most $e^{A\beta}$. For each endpoint factor in \eqref{eq:telescope}, the original-space diagonal differs from identity by $O(\beta^2)$ and the off-diagonal blocks are $O(\beta)$.
+
+To estimate the $F_0$ to $F_0$ block, expand the product according to switches between $F_0$ and $E$. With zero switches, telescoping against the original product gives error at most
+\[
+ A e^{A(t+2)\beta}(\beta^2+t\beta^3).
+\]
+Any remaining contribution needs at least two switches. At the two boundary positions bound a switch by $A\beta$, and at each interior position by $A\beta^2$. If the sum of those bounds is $M=A(2\beta+t\beta^2)$, the sum over sets of $d$ switch positions is at most $M^d/d!$. Bounding diagonal factors by $e^{A\beta}$, the remaining contribution is at most
+\[
+ e^{A(t+2)\beta}\sum_{d\ge2}M^d/d!
+ \le e^{A(t+2)\beta}M^2e^M .
+\]
+As $M=O(\beta(1+\rho))$, the two errors sum to at most $\beta^2 e^{A\rho}$ after increasing $A$. Project onto $e$. The estimate required no relation between successive projections $P_i$.
+\end{proof}
+
+\section{One surviving direction at the bottom}\label{sec:lift}
+\begin{lemma}\label{lem:lift}
+For a sequence with $B_i^\tr B_i=I$, another sequence of the same length has only one bottom direction $e$, with scalar output $g(w/K)$ at every promised weight. Its zero-input state is $e$.
+\end{lemma}
+\begin{proof}
+Fix a basis of $V_0$ consisting of $e$ and vectors $r_d$. Keep the usual pair $e,B_i e$. For each $r_d$ reserve two new coordinates $p,p'$ in layer one and a coordinate $q'$ in layer two, disjoint for different $d$ and reused across steps. If $K=1$ omit layer two altogether. Write $b_*=B_i r_d$. All $b_*$ and $B_i e$ are orthonormal, and the existing higher matchings do not touch them.
+
+For $w\ge1$ choose a fixed orthogonal template $J$ on $(b_*,p,p')$ with
+\[
+ Jb_*=\sqrt{1-2/n}\,b_*+(p+p')/\sqrt n .
+\]
+Use the same numeric matrix in this ordered basis at every step. Act by the symmetric involution
+\[
+ M=J^\tr\bigl(O_1(b_*,q')\oplus 1_p\oplus(-1)_{p'}\bigr)J ,
+\]
+where $J$ fixes $q'$. At $w=1$ the upper end is absent and $O_1$ fixes $b_*$. This operation uses one matched edge and free layerwise maps. Its diagonal entry at $b_*$ is
+\[
+ b_*^\tr M b_*=(1-2/n)c_1
+   =\frac{n-2}{n}\left(1-2\frac{w-1}{n-2}\right)=c_0 .
+\]
+Consequently
+\[
+ v_d(w)=(M b_*-c_0 b_*)/s_0
+\]
+is a unit vector supported entirely on the reserved coordinates. Its coefficients are independent of $i$ because the template is fixed and the $b_*$ component has been subtracted. Since $M^2=I$, we have $Mv_d=s_0 b_*-c_0 v_d$. After $M$ flip all the reserved coordinates. The resulting action is
+\[
+ v_d\longmapsto c_0 v_d+s_0 b_*,\qquad
+ b_*\longmapsto -s_0v_d+c_0 b_* .
+\]
+Thus $r_d\mapsto v_d(w)$, with the other old coordinates unchanged, intertwines every completed step with its replacement. One may choose the basis $(e,r_d)$ to list the bottom pairs because an isometry pairs any basis with its image. All replacements and unaffected pairs are disjoint after the indicated layerwise changes of basis. They share the same query.
+
+The initial vector $e$ has zero coefficient in every encoded direction. We never need to prepare a weight-dependent vector. Induction preserves the encoding at all subsequent times. When $w=0$ no positive layer exists and the lower endpoint $e$ stays fixed. Only the required scalar remains at the bottom.
+\end{proof}
+
+\section{Exact correction by parallel interpolation}\label{sec:repair}
+A small bottom component can still cause an incorrect answer. We cancel it exactly at every positive promised weight. Two groups of $q$ first-edge calls will place amplitude in a separate branch and recombine it. Between those groups the branch uses only positive layers.
+
+\subsection{An analytic target}
+Let $q\ge1$ be an integer with $q\beta\le \eta$ for a sufficiently small absolute $\eta>0$. Define
+\[
+ h(z)=\cot^2\!\bigl(2q\arcsin(\beta\sqrt z)\bigr)\,[g(z)-f(z)] .
+\]
+On $|z|\le1024$ the squared sine of the same argument is analytic and equals
+\[
+ 4q^2\beta^2 z\left(1+O(q^2\beta^2 |z|)\right).
+\]
+This follows from the convergent series of $\arcsin u/u$ and $\sin u/u$ near zero, choosing $\eta$ so the relative error is at most $1/2$. The square removes the square-root ambiguity. The squared cosine is uniformly bounded there. The possible pole at zero is removable since $f(0)=g(0)$. The maximum modulus principle applied to $(g-f)/z$ and Lemma~\ref{lem:completion} give
+\begin{equation}\label{eq:target}
+ \max_{|z|\le1024}|h(z)|\le q^{-2} e^{A\rho}.
+\end{equation}
+Using the difference $g-f$ here controls the target even when $k/K$ approaches zero.
+
+\subsection{Interpolation without a separation hypothesis}
+Fix an absolute $0<\lambda<1/100$ small enough that $\lambda m\le\rho$ by Lemma~\ref{lem:growth}. Suppose $\beta\le\lambda/2$. Let
+\[
+ L=\lfloor\lambda/\beta\rfloor,\qquad
+ x(z)=\cos(L\theta_1(Kz)),\qquad
+ v(z)=\frac{1-x(z)}{2}.
+\]
+Then $L\ge\lambda/(2\beta)$ and $(m-1)L\le t$. On $1/K\le z\le1$ we have
+\[
+ v(z)=\sin^2\!\left(L\arcsin\sqrt{\frac{Kz-1}{n-2}}\right)
+ \in[0,8\lambda^2] .
+\]
+The argument of the sine lies in $[0,\sqrt8\lambda]$, so the nodes $v(y/K)$ are distinct. For a single node the interpolant below is constant. An inverse on this interval is
+\[
+ Z(v)=\frac1K+\frac{1-2/n}{\beta^2}
+       \sin^2\!\left(\frac{\arcsin\sqrt v}{L}\right).
+\]
+It is analytic for $|v|\le9\lambda^2$ by evenness in $\sqrt v$. There $|Z(v)|\le1+16(9\lambda^2)/(\beta L)^2\le577$, using $|\arcsin u|,|\sin u|\le2|u|$ for small complex $u$.
+
+Interpolate the real function $h(Z(v))$ in Newton form at the $m$ nodes $v_i=v(y_i/K)$ in any fixed order. At every real point in their convex hull the disk of radius $\lambda^2$ lies within $|v|\le9\lambda^2$. Cauchy's derivative bound and the real divided-difference mean value formula bound the order-$j$ Newton coefficient by
+\[
+ |a_j|\le q^{-2} e^{A\rho}\lambda^{-2j}.
+\]
+Indeed the divided difference equals the $j$th derivative at an intermediate point divided by $j!$. Each Newton factor $v-v_i=(1/2-v_i)-x/2$ has monomial coefficient absolute sum at most one, and these sums are submultiplicative. Each $x^d$ has nonnegative Chebyshev coefficients summing to one, as seen by expanding $\cos^d u$ into cosines. Converting to Chebyshev polynomials $T_j$, defined by $T_j(\cos u)=\cos(ju)$, therefore gives real coefficients satisfying
+\begin{align}
+ h(y/K)&=\sum_{j=0}^{m-1}\alpha_j\cos(jL\theta_1(y))\quad(y\in Y),\nonumber\\
+ \sum_j|\alpha_j|&\le q^{-2}e^{A\rho}\sum_{j=0}^{m-1}\lambda^{-2j}
+             \le q^{-2}e^{A'\rho}.\label{eq:norm}
+\end{align}
+The last inequality uses $m\le A\rho/\log 2$. All interpolation data come from the known promise and a description of the decision algorithm.
+
+\subsection{Implementing the scalar}
+If $r=\sum_j|\alpha_j|\le1$, use fresh layer-one directions $d_j$, and two further mutually orthogonal idle directions $d_{\rm in},d_{\rm out}$ orthogonal to all of them. Define unit vectors
+\[
+ a_{\rm in}=\sum_j\sqrt{|\alpha_j|}\,d_j+\sqrt{1-r}\,d_{\rm in},\qquad
+ a_{\rm out}=\sum_j\operatorname{sgn}(\alpha_j)\sqrt{|\alpha_j|}\,d_j
+                  +\sqrt{1-r}\,d_{\rm out}.
+\]
+In branch $j$, rotate from $d_j$ to a fresh direction at layer two for $jL$ calls, then idle. At $w=1$ each such lower endpoint is fixed. If $K=1$ only $j=0$ is needed. Run the branches in parallel with the $t$ steps of Lemma~\ref{lem:lift}, using disjoint coordinates. The matrix element from $a_{\rm in}$ to $a_{\rm out}$ on positive promised weights is exactly $h(w/K)$ by \eqref{eq:norm}. The distinct idle directions give zero overlap.
+
+Before these $t$ steps rotate $q$ times from $e$ to $a_{\rm in}$, and afterwards $q$ times from $e$ to $a_{\rm out}$ in the same orientation. At weight $w\in Y$ write $\phi=q\theta_0(w)$ and $z=w/K$. The only remaining bottom amplitude equals
+\begin{equation}\label{eq:cancel}
+ \cos^2\phi\,g(z)-\sin^2\phi\,h(z)=\cos^2\phi\,f(z)=0 .
+\end{equation}
+At zero the state stays at $e$. Read out a pair with the one extra call of Lemma~\ref{lem:model}. In particular the finite interpolation has eliminated all residual error.
+
+\section{Uniform bounds and a split by weight}\label{sec:conclude}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix the absolute constants from the small-$\beta$ argument and take $q=\lceil e^{A'\rho/2}\rceil$, increasing $A'$ as necessary. If $\beta\le\min(1/4096,\lambda/2)$ and $q\beta\le\eta$, \eqref{eq:norm} gives $r\le1$. Thus $S\le t+2q+1$.
+
+In any other case $1/\beta\le C_3 q$ for an absolute $C_3$. Lemma~\ref{lem:basic} implies $\rho\ge c\sqrt{K/k}\ge c$ for all $n$, including $n\le 2K$. It also gives
+\[
+ S\le C_2m\sqrt{n/k}\le C_4 t^2
+    =C_4\rho^2/\beta^2\le C_5\rho^2 q^2\le e^{C\rho}.
+\]
+This covers all failures of the small-parameter hypotheses without using a layer model outside its range. In the first case $2q+1$ also fits the stated exponential. The last inequality in \eqref{eq:main} follows by multiplying the sequential upper bound on $t$ by $\beta$. The remaining comparisons follow from Lemma~\ref{lem:basic}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:ratio}]
+Take $C\ge1$ from Theorem~\ref{thm:main} and split off
+\[
+ Y_{\rm low}=\left\{y\in Y:\sqrt{y/n}\le
+                  \frac{\log(2+t)}{2Ct}\right\}.
+\]
+First use the verified known-weight procedures of Lemma~\ref{lem:basic} on all weights outside $Y_{\rm low}$, stopping at the first verified hit. This costs at most $2CC_2 mt/\log(2+t)$. If none succeeds, the promise is zero or a low weight. Run a fresh low-weight search algorithm, or simply report zero if that set is empty. When nonempty, its decision cost is at most $t$ by restriction. Theorem~\ref{thm:main} bounds its search cost by $t+\sqrt{2+t}$. Since $\sqrt{2+t}\le C_6t/\log(2+t)$ for $t\ge1$, the stated bound follows. The comparisons for $S_+$ now yield both limits.
+\end{proof}
+
+\section{A common limiting constant for fixed weights}\label{sec:limit}
+The previous sections used only discrete queries. We now compare the integer optima with an independent continuous optimization, controlling the absolute error in query counts.
+
+Replace a matched rotation \eqref{eq:R} by a rotation through $u\sqrt{w-j}$ for duration $u\ge0$ when $w>j$, keeping the same endpoint convention otherwise. We allow a finite product of matchings in arbitrary common frames and arbitrary finite widths. Time is the sum of durations. Write $\Lambda_Y$ for the infimum of times for which the return to $e$ is zero on all $Y$. At zero all rotations fix $e$. The infimum is positive since the speed at weight $k$ is at most $\sqrt k$ and a unit vector must reach an orthogonal one. It is finite by using, for each $y$, a fresh upper coordinate and rotating $e$ towards it for $\pi/(2\sqrt y)$. The resulting scalar is $\prod_{y\in Y}\cos(\pi\sqrt{w/y}/2)$.
+
+
+\begin{theorem}\label{thm:round}
+For every fixed finite nonempty $Y$ and $Q\in\{D,S,S_+\}$,
+\[
+ Q(n,Y)=\frac{\Lambda_Y}{2}\sqrt n+O_Y(1).
+\]
+The bound does not require a bound on the number of switches in near-optimal continuous products or attainment of the continuous infimum.
+\end{theorem}
+
+Put $\delta=2/\sqrt n$. On available pairs $\theta_j(w)=\delta\sqrt{w-j}+O_Y(\delta^3)$. Thus replacing an integer query by its continuous duration-$\delta$ rotation in the same frame costs $O_Y(\delta^3)$ in operator norm. The reverse comparison is harder. Arbitrarily many short rotations can occur within one time cell of length $\delta$. Simply rounding each duration can accumulate an uncontrolled error.
+
+We will show that the vector of all positive-weight return amplitudes can be approximated to $O_Y(\delta^2)$ at a fixed bounded time on the grid. A scalar repair then costs $O_Y(\delta)$ extra time, or a bounded number of queries. The approximation uses three facts. At a maximum of any linear functional the second variation controls an ordered quadratic sum. Simultaneous rounding of durations keeps all partial sums of the relevant errors small. Finally, a direct sum turns support estimates into a simultaneous approximation at all weights.
+\subsection{A fixed width and a convex set}
+Keep weights $W=\{0\}\cup Y$, put $p=m+1$ and $b=5p$. For both models, all vectors of return amplitudes obtained with finitely many steps can be obtained at the same cost with width $b$ per layer. Record the Gram matrix of the $p$ state columns separately in each layer, padding absent layers by zero. At each step use the bases of its matching. For each edge, the $p$ lower coordinate vectors and $p$ upper coordinate vectors, in common pair order, span at most $2p$ dimensions together. Map their span isometrically to $2p$ coordinates on both ends using the same coordinate change. The rotations, even with angles depending on the column, preserve this identification. Each idle part needs at most $p$ coordinates. The sum per layer is at most $2p+2p+p$. Before the step, the existing columns have the same layerwise Gram matrices as the new representation, so a common orthogonal map per layer connects them. This follows by mapping linear combinations isometrically and extending on the complement. Induction preserves all output Gram matrices. The zero-input column tracks the reference. Moving all free maps to the end and omitting the last one preserves the inner products with that column.
+
+For a fixed query count $N$ let $\mathcal D_N\subset\R^m$ be the set of positive-weight return vectors. It is compact by the width bound, the finite list of matching sizes and compactness of the orthogonal groups. It is convex. Use a direct sum of products with initial reference $\bigoplus_a\sqrt{p_a}e_a$ for mixture probabilities $p_a$, and compress as above. Inner products with the joint reference give the convex combination. One may also maximize any linear functional on continuous products of fixed duration $T$ with at most $M$ segments. Use the same width bound and compactness of the simplex of durations, allowing zero lengths. We only need these finite maxima.
+
+\section{An area bound from a quadratic constraint}\label{sec:area}
+The use of graphs of symmetric forms is related to Jacobi curves for second variations in optimal control \cite{jacobi}. We give the finite argument, including the case of rank changes.
+
+\begin{lemma}\label{lem:area}
+Let $v_1,\ldots,v_r\in\R^d$ and $\omega(x,y)=x^\tr\Omega y$ with $\Omega^\tr=-\Omega$. For $u\in\R^r$ put $s_k(u)=\sum_{i\le k}u_i v_i$ and $\mathcal A(u)=\sum_{i<j}u_i u_j\omega(v_i,v_j)$. Suppose that
+\begin{equation}\label{eq:loop}
+ s_r(u)=0\quad\Longrightarrow\quad \mathcal A(u)\le0 .
+\end{equation}
+Then for arbitrary real $a_i$,
+\[
+ |\mathcal A(a)|\le C_d\norm\Omega\max_{0\le k\le r}\norm{s_k(a)}^2 .
+\]
+The constant depends only on dimension.
+\end{lemma}
+
+\begin{proof}
+The zero form is immediate. Scale to $\norm\Omega=1$ and write $B=\max_k\norm{s_k(a)}$. Restriction to any ordered subsequence preserves \eqref{eq:loop} by using zero coefficients elsewhere. Consecutive duplicates of one vector can also be merged by adding their coefficients, without changing the endpoint or area.
+
+Induct on dimension, with dimension one immediate. If the span is deficient, restrict to it. Otherwise let $l$ be the first index at which the prefix spans, and $r_*$ the last at which the suffix including that index spans. If $l>r_*$, split just before $l$. Both pieces have smaller dimension. When $l\le r_*$ split into $[1,l-1]$, $[l,r_*]$ and $[r_*+1,r]$. The two outside pieces have smaller dimension. Within any piece the partial sums starting at its left endpoint have norm at most $2B$. Cross terms between any two pieces are just $\omega$ of their total displacements, bounded by $4B^2$. Thus induction reduces the problem to the middle interval when it exists.
+
+For $l\le i\le r_*$ define the prefix value
+\[
+ x^\tr P_i x=\sup\left\{\sum_{a'<b'\le i}u_{a'}u_{b'}\omega(v_{a'},v_{b'}):
+                         \sum_{a'\le i}u_{a'}v_{a'}=x\right\}.
+\]
+The supremum is finite. Close the prefix by a fixed linear choice of coefficients on $i,\ldots,r$ giving endpoint $-x$. The duplicated index $i$ merges, and the cross term is $\omega(x,-x)=0$. Condition \eqref{eq:loop} bounds the prefix by the negative of the closing area. To justify the quadratic notation take a fixed linear right inverse for the prefix endpoint and add an arbitrary kernel vector. The kernel quadratic form is negative semidefinite. Finiteness forces the linear term to vanish on its nullspace. Completing squares on the negative eigenspace then gives a quadratic form in $x$, represented by a symmetric $P_i$.
+
+Allowing an extra coefficient of zero gives $P_i\preceq P_{i+1}$ whenever both exist. Adding $c$ to the last coefficient bijects lifts of $x$ and $x+cv_i$, changing the area by $c\omega(x,v_i)$. Comparing linear terms yields
+\begin{equation}\label{eq:stat}
+ 2P_i v_i=\Omega v_i .
+\end{equation}
+
+Let $\Pi_i$ denote orthogonal projection onto the graph of $P_i$. Along the piecewise affine interpolation $P(s)$ the derivative is positive semidefinite on each piece. Put $R=(I+P^2)^{-1/2}$. The graph and its orthogonal complement have orthonormal column frames
+\[
+ F=\binom I P R,\qquad G=\binom{-P}I R ,
+\]
+where $R$ multiplies each full block column. For $\Pi=FF^\tr$, differentiating $\Pi^2=\Pi$ shows that $\dot\Pi$ has zero diagonal blocks in these frames. The off-diagonal block is $G^\tr\dot F=R\dot P R$, since $G^\tr F=0$. Thus
+\[
+ \norm{\dot\Pi}=\norm{R\dot P R}\le
+ \operatorname{tr}(R\dot P R)=\frac{d}{ds}\operatorname{tr}(\arctan P).
+\]
+The trace derivative follows by differentiating a scalar spectral function under the trace, or locally by the imaginary part of $\log\det(I+\mathrm i P)$. The trace of the arctangent lies between $-\pi d/2$ and $\pi d/2$. Integrating gives
+\begin{equation}\label{eq:variation}
+ \sum_{i=l}^{r_*-1}\norm{\Pi_{i+1}-\Pi_i}\le\pi d .
+\end{equation}
+
+On the middle interval let $z_{l-1}=0$ and
+\[
+ z_i=\sum_{j=l}^i a_j\binom{v_j}{\Omega v_j/2},\qquad
+ J=\begin{pmatrix}0&I\\-I&0\end{pmatrix},\qquad
+ b_i=(I-\Pi_i)z_{i-1}.
+\]
+Then $\norm{z_i}\le\sqrt5 B$. The pairing of two lifted vectors by $J$ equals $\omega$ of the originals. The graph of a symmetric matrix has zero $J$-pairing internally. Since $\Delta z_i=z_i-z_{i-1}$ is in that graph by \eqref{eq:stat}, the middle area is
+\[
+ \sum_{i=l}^{r_*}z_{i-1}^\tr J\Delta z_i
+     =\sum_{i=l}^{r_*}b_i^\tr J\Delta z_i .
+\]
+Now $b_{i+1}-b_i=(\Pi_i-\Pi_{i+1})z_i$. Summation by parts and \eqref{eq:variation} bound the absolute value by $5B^2(1+\pi d)$. Together with the two smaller pieces and cross terms this proves the lemma, for instance with $C_1=0$ and $C_d=8C_{d-1}+12+5(1+\pi d)$.
+\end{proof}
+
+\section{Rounding ordered products at a maximum}\label{sec:opt}
+For clarity we give the comparison in arbitrary fixed matrix dimension. All products below have later times on the left. The linear functional $\ell$ is real and has norm at most one for the Frobenius norm. Constants can depend on matrix dimension, a bound on generator norms, and a fixed upper bound $T_0$ on total time.
+
+\begin{lemma}\label{lem:rounding}
+Let $A_1,\ldots,A_r$ be real skew-symmetric matrices with bounded norms. Suppose that the durations $\tau_i>0$ maximize
+\[
+ \ell(U),\qquad U=e^{\tau_r A_r}\cdots e^{\tau_1 A_1}
+\]
+among nonnegative durations for this list with sum $T=N\delta\le T_0$ for an integer $N$, $0<\delta\le1$. Then there are nonnegative integers $n_i$, each a floor or ceiling of $\tau_i/\delta$, with $\sum_i n_i=N$, such that
+\[
+ 0\le\ell(U)-\ell\left(e^{\delta n_r A_r}\cdots e^{\delta n_1 A_1}\right)
+   \le C\delta^2 .
+\]
+The constant is independent of the length and order of the list.
+\end{lemma}
+\begin{proof}
+Let $U_i$ be the original prefix through step $i$, $U_0=I$, and define
+\[
+ B_i=U_{i-1}^{-1}A_iU_{i-1},\qquad v_i=(1,B_i),\qquad L(X)=\ell(UX).
+\]
+Give these vectors the Euclidean norm using the Frobenius inner product on matrices. Their dimension and norm are bounded. For arbitrary duration changes $z_i$ the modified product is exactly
+\begin{equation}\label{eq:interaction}
+ U e^{z_r B_r}\cdots e^{z_1 B_1}.
+\end{equation}
+Indeed $A_i$ commutes with its own exponential, so factoring out each original prefix gives the indicated conjugation.
+
+\paragraph{Second variation.}
+For $z_i=\epsilon u_i$ and $\sum_i u_i=0$, both signs of small $\epsilon$ are feasible since all original durations are positive. The first derivative gives $L(\sum_i u_i B_i)=0$. Define the skew form
+\[
+ \omega((s,B),(t,C))=\tfrac12 L(CB-BC).
+\]
+Its norm is uniformly bounded. The coefficient of $\epsilon^2$ is
+\[
+ \tfrac12 L\!\left(\left(\sum_i u_i B_i\right)^2\right)
+     +\sum_{i<j}u_i u_j\,\omega(v_i,v_j).
+\]
+When $\sum_i u_i v_i=0$, the square vanishes and the coefficient is nonpositive by maximality. Thus \eqref{eq:loop} holds for this list.
+
+\paragraph{Rounding with bounded partial sums.}
+We use the linear-dependence method of vector balancing \cite{barany}, including a coordinate for elapsed time. Write $\tau_i/\delta$ as its integer part and fractional part. Process fractional parts in order. After admitting each new one, while the vectors for the current strictly fractional coefficients are dependent, vary the coefficients along a nonzero dependence until at least one reaches zero or one, staying in $[0,1]$. Fix any integral coefficient permanently. At the end of each prefix its vector total is still exact and there are at most $d$ unresolved entries, where $d$ is the dimension of the vectors. After processing the full list, the remaining fractions sum to an integer by the first coordinate. Round that many of them up, the rest down, retaining the exact total count.
+
+With $a_i=n_i-\tau_i/\delta$, every prefix differs from its exact value through at most $d$ entries that were unresolved when that prefix was processed. Thus
+\begin{equation}\label{eq:discrepancy}
+ \sum_i a_i=0,\qquad
+ \max_k\norm{\sum_{i\le k}a_i v_i}\le d\max_i\norm{v_i},\qquad
+ \sum_i\delta |a_i|\le 2T .
+\end{equation}
+The last bound uses nonnegativity and equality of total durations. Lemma~\ref{lem:area} gives $|\mathcal A(a)|=O(1)$.
+
+\paragraph{Uniform remainder.}
+Now put $Z_i=\delta a_i B_i$, $H_k=\sum_{i\le k} Z_i$ and $R_k=e^{Z_k}\cdots e^{Z_1}$ with $R_0=I$. We have
+\[
+ \max_k\norm{H_k}=O(\delta),\qquad
+ \max_i\norm{Z_i}=O(\delta),\qquad \sum_i\norm{Z_i}=O(1).
+\]
+The sum of norms of $R_i-R_{i-1}$ is bounded by a constant by orthogonality. For any sequence $F_i$ we will use
+\begin{equation}\label{eq:abel}
+ \sum_{i=1}^k Z_iF_{i-1}
+   = H_k F_{k-1}-\sum_{i=1}^{k-1}H_i(F_i-F_{i-1}).
+\end{equation}
+Expanding $R_i-R_{i-1}=Z_iR_{i-1}+O(\norm{Z_i}^2)$, summing and applying \eqref{eq:abel} with $F=R$ shows $\max_i\norm{R_i-I}=O(\delta)$. The remainders $E_i=R_i-I-H_i$ therefore satisfy
+\[
+ \sum_i\norm{E_i-E_{i-1}}
+ \le \sum_i\norm{Z_i}\norm{R_{i-1}-I}+O\!\left(\sum_i\norm{Z_i}^2\right)
+ =O(\delta).
+\]
+Since $E_0=0$, another application of \eqref{eq:abel} gives $\sum_i Z_iE_{i-1}=O(\delta^2)$. Use the exponential expansion to second order. In the quadratic terms replacing $R_{i-1}$ by $I$ costs $O(\delta\sum_i\norm{Z_i}^2)=O(\delta^2)$, and the cubic remainders sum to $O(\delta^2)$. Consequently
+\begin{align*}
+ R_r-I
+ &=H_r+\sum_i Z_iH_{i-1}+\tfrac12\sum_i Z_i^2+O(\delta^2)\\
+ &=H_r+\tfrac12 H_r^2+\tfrac12\sum_{i<j}(Z_j Z_i-Z_i Z_j)+O(\delta^2).
+\end{align*}
+Apply $L$ to this expression. The first term vanishes by the first variation, the square is $O(\delta^2)$, and the commutator term evaluates to $\delta^2\mathcal A(a)=O(\delta^2)$. By \eqref{eq:interaction} this proves the estimate. The rounded schedule is feasible, which gives the sign.
+\end{proof}
+
+\section{From linear functionals to exact returns}\label{sec:endpoint}
+Let $\mathcal C(T)$ be the set of positive-weight return vectors of continuous products of duration $T$. Allow idle rotations and arbitrary finite lengths. With $\delta=2/\sqrt n$, we have the following quantitative comparison in Euclidean Hausdorff distance $d_H$.
+
+\begin{proposition}\label{prop:hausdorff}
+Fix $Y$ and $T_0$. Uniformly for integers $N$ with $0\le N\delta\le T_0$ and sufficiently large $n$,
+\[
+ d_H\big(\overline{\mathcal C(N\delta)},\mathcal D_N\big)
+       \le C_{Y,T_0}\delta^2 .
+\]
+\end{proposition}
+\begin{proof}
+A discrete step differs from its continuous version in the same frame by $O_Y(\delta^3)$. Telescoping over $N$ orthogonal steps gives one direction, including the trivial case $N=0$.
+
+For the reverse let $x\in\mathcal C(N\delta)$ have a representation with $M$ segments. Fix any unit vector $a\in\R^m$ and maximize $a^\tr x'$ over the continuous products of the same duration with at most $M$ segments. The fixed width and compactness argument of Section~\ref{sec:limit} applies. Drop zero durations at the maximum. On the direct sum of the coefficient spaces for the positive weights, each generator is skew-symmetric of operator norm at most $\sqrt K$. Each segment uses the same matching in its various weight blocks. The functional is
+\[
+ \ell(U)=\sum_{y\in Y} a_y\,e_y^\tr U e_y,
+\]
+where $e_y$ denotes the initial vector in block $y$. Its Frobenius dual norm is one. With this maximizing list of generators held fixed, its durations meet the hypotheses of Lemma~\ref{lem:rounding}. The lemma produces exactly $N$ continuous steps of duration $\delta$, losing at most $C_{Y,T_0}\delta^2$ in the functional. Their discrete versions cost $N$ calls, with an additional $O_{Y,T_0}(\delta^2)$ error.
+
+Hence for every unit $a$ we have $a^\tr x\le\max_{y\in\mathcal D_N}a^\tr y+C_{Y,T_0}\delta^2$, independently of $M$. The nearest point $y_0$ of the compact convex set $\mathcal D_N$ to $x$ maximizes the functional with $a=(x-y_0)/\norm{x-y_0}$ when $x\ne y_0$, by the projection inequality. Thus $\norm{x-y_0}\le C_{Y,T_0}\delta^2$. Take the closure.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:round}]
+We first give the correction step common to the two bounds.
+\paragraph{A scalar repair for either model.}
+Consider any product fixing $e$ at zero with duration at least a fixed $a_Y>0$, counting one discrete step as $\delta$. Suppose its return scalar on $Y$ is bounded by $\varepsilon$ in absolute value. Choose $d>0$ small enough that $(m-1)d<a_Y$ and $d\sqrt K<\pi/2$. The $m$ functions
+\[
+ w\longmapsto \cos(jd\sqrt{w-1}),\qquad 0\le j<m,
+\]
+give an invertible evaluation matrix on $Y$. They are Chebyshev polynomials of consecutive degrees evaluated at distinct nodes. For the discrete version replace $d\sqrt{w-1}$ by $\lfloor d/\delta\rfloor\theta_1(w)$. The matrices converge, so their inverse norms are bounded uniformly for large $n$. When $m=1$ use just the constant function. The required positive-layer rotations fit in the available time, subdividing continuous segments if needed.
+
+For a short positive duration $u$, both endpoint angles are $u\sqrt{w}$ in the continuous case and $(u/\delta)\theta_0(w)$ in the discrete case with $u/\delta$ integral. Their sines have absolute value at least $c_Y u$ for small $u$. As in \eqref{eq:cancel}, interpolate the old return scalar times the squared cotangent of this angle. The required coefficient absolute sum is at most $C_Y\varepsilon/u^2$. Choose $u$ a sufficiently large constant times $\sqrt\varepsilon$, rounding up to a multiple of $\delta$ in the discrete case. For $\varepsilon$ small, the two endpoint rotations and a parallel branch then give exact zero scalar, with added duration $O_Y(\sqrt\varepsilon)$ in the continuous case and $O_Y(\sqrt\varepsilon+\delta)$ in the discrete case. For $\varepsilon=0$ do nothing. Other bottom coordinates cause no interference because the final rotation involves only $e$ and the fresh branch. This argument targets decision.
+
+\paragraph{Lower bound.}
+Take an optimal decision product and replace each query by its continuous counterpart. Lemma~\ref{lem:basic} bounds $D\delta$ above and away from zero. Telescoping gives scalar errors $O_Y(D\delta^3)=O_Y(\delta^2)$. Repairing in continuous time shows $\Lambda_Y\le D\delta+O_Y(\delta)$.
+
+\paragraph{Upper bound.}
+Choose an exact finite continuous product of duration $T\le\Lambda_Y+\delta$ and pad it with inactivity to $N\delta$ where $N=\lceil T/\delta\rceil$. The return vector is zero. Proposition~\ref{prop:hausdorff} gives a discrete product with $N$ calls and return norm at most $C_Y\delta^2$. Its duration is bounded below by $\Lambda_Y>0$, so the scalar repair takes $O_Y(\delta)$ time. This proves $D\delta\le\Lambda_Y+O_Y(\delta)$. Combine with the lower bound and use Theorem~\ref{thm:main} for $S$ and $S_+$.
+\end{proof}
+
+For $Y=\{y\}$ the spherical distance $\pi/2$ and the single active edge give $\Lambda_Y=\pi/(2\sqrt y)$, consistent with the usual leading coefficient $\pi/(4\sqrt y)$. For larger fixed sets the theorem permits a bounded, possibly oscillating error in the integer query count. It does not supply a closed form for $\Lambda_Y$.
+
+\section{Exact arithmetic examples and limitations}\label{sec:examples}
+The script \texttt{example.py} starts from a deliberately nonoptimal decision algorithm for $Y=\{1,2,4\}$. At stage $i$ choose the first odd $m_i$ with $\cos(m_i\theta_0(y_i))<0$ and set $\lambda_i^2=-\cos(m_i\theta_0(y_i))$. Rotate the bottom direction $(e+\lambda_i r_i)/\sqrt{1+\lambda_i^2}$ toward a fresh upper direction for $m_i$ calls, using a fresh orthonormal $r_i$ in the bottom layer. Other directions idle. The original scalar is
+\[
+ \prod_{i=1}^3\frac{\cos(m_i\theta_0(w))+\lambda_i^2}{1+\lambda_i^2}.
+\]
+This vanishes on $Y$ with nonzero residual bottom components.
+
+The test computes the completed product in the basis $e,\lambda_i r_i$ and the auxiliary coordinates in the moving frame $U_i$ scaled by $s_0$. In a constant matching block the added rotations alternate signs, so for odd length their net angle is $-\theta_0$. The first three sizes are also checked one query at a time. Chebyshev recurrence and rational linear solves give exact results throughout. We set $L=\lfloor\sqrt n/8\rfloor$ and try increasing positive $q$ until the coefficient norm is feasible. These instance-specific choices need only pass the time and norm checks of the construction. The uniform asymptotic parameter choices in the proof can be much more conservative.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$n$ & $t$ & $L$ & $q$ & $\max_{w\in Y}|g(w/K)|$ & $\sum_j|\alpha_j|$ & $t+2q+1$\\
+\midrule
+1024 &59&4&7& $1.66435\cdot10^{-4}$ &0.732731&74\\
+2048 &83&5&8& $2.16354\cdot10^{-4}$ &0.967747&100\\
+4096 &115&8&6& $1.27367\cdot10^{-4}$ &0.943638&128\\
+8192 &161&11&6& $3.00509\cdot10^{-5}$ &0.745751&174\\
+16384 &225&16&5& $7.06579\cdot10^{-6}$ &0.647234&236\\
+32768 &317&22&4& $5.82345\cdot10^{-6}$ &0.835172&326\\
+65536 &447&32&3& $5.08549\cdot10^{-7}$ &0.767622&454\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two decimal columns are rounded for display. The corrected scalar is exactly zero in all 21 positive cases. At zero the state is fixed. The final column gives construction costs only. The separate script \texttt{discrete\_test.py} checks the symbolic lifting identity, including the boundary $w=1$, 45 completion steps and 138 finite interpolation cases. For the rounding argument, \texttt{area\_check.py} tests the prefix quadratic forms in dimensions 2, 3, 4 and 6, including adjacent swaps violating the loop condition. The script \texttt{rounding\_check.py} checks count preservation, partial sums and the order of the quadratic terms on 121 rational schedules. These finite computations do not certify the general asymptotic estimates.
+
+\paragraph{Scope.}
+The proof assumes exact gates, arbitrary finite workspace and a description of an optimal decision algorithm for the existential comparison. It does not efficiently find that algorithm. The pair-based implementation can use very large workspace. These results give no gate count, device-level runtime advantage or implementation under noise. The dependence on $\rho$ in the additive estimate, the optimal gap for individual promises, and effective small constants for the rounding estimate remain questions for further work.
+
+\begin{thebibliography}{9}\small
+\bibitem{amp} G. Brassard, P. H{\o}yer, M. Mosca and A. Tapp.
+\emph{Quantum Amplitude Amplification and Estimation}. \arx{quant-ph/0005055}.
+\bibitem{poly} R. Beals, H. Buhrman, R. Cleve, M. Mosca and R. de Wolf.
+\emph{Quantum Lower Bounds by Polynomials}. \arx{quant-ph/9802049}.
+\bibitem{spalek} R. \v Spalek.
+\emph{The Multiplicative Quantum Adversary}. \arx{quant-ph/0703237}.
+\bibitem{deng} Y. Deng, Z. Hao, H. Lin, Q. Liu, V. Mirrokni, J. Shao and D. P. Woodruff.
+\emph{Beyond the $n/2$ Threshold: Quantum Query Complexity for Computing Hamming Weight and Symmetric Functions}. \arx{2611.09809}.
+\bibitem{xu1} G. Xu, M. Liu, M. Wu and H. Zhang.
+\emph{Distribution of symmetric partial Boolean functions by query complexity and real degree}. \arx{2611.38909}.
+\bibitem{xu2} G. Xu, S. Xue, H. Zhang and M. Wu.
+\emph{Estimating Exact Quantum Query Complexity: Bounds and NP-Hardness}. \arx{2612.09507}.
+\bibitem{jacobi} A. Agrachev and I. Beschastnyi. \emph{Jacobi Fields in Optimal Control I: Morse and Maslov Indices}. \arx{1810.02960}.
+\bibitem{barany} I. B\'ar\'any and V. S. Grinberg. \emph{On some combinatorial questions in finite-dimensional spaces}. \href{https://www.sciencedirect.com/science/article/pii/0024379581900859}{Linear Algebra and its Applications 41 (1981), 1--9}.
+\end{thebibliography}
+\end{document}

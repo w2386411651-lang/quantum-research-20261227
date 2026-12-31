@@ -1,0 +1,297 @@
+{
+  "file": "quantum-law-private.zip",
+  "sha256": "20a2763870a9f48bd46e5c57e9df9990d4613dd96dc6b34e7cc38e1de870cc8e",
+  "results": {
+    "earlier/example.py": {
+      "T": 298,
+      "b_lower_power": -1,
+      "bits": 8000,
+      "levels": 597,
+      "pairs": 39501,
+      "relative_width_below_power": -3102,
+      "v": 198,
+      "x_lower_power": -4252
+    },
+    "compare/check.py": {
+      "bernstein_intervals": 19454,
+      "excess_over_ceiling": {
+        "0": 916,
+        "1": 272,
+        "2": 1
+      },
+      "largest_lower_pair": [
+        420,
+        68
+      ],
+      "lower_denominator": 100000000000000,
+      "rational_cases": [
+        [
+          480,
+          3,
+          42,
+          99521366743901
+        ],
+        [
+          480,
+          12,
+          82,
+          99679830512057
+        ],
+        [
+          540,
+          4,
+          51,
+          99506676211463
+        ]
+      ],
+      "sample_596": 134,
+      "total": 1788,
+      "verified_pairs": 1189,
+      "worst_lower": 99976180303854
+    },
+    "law_check.py": {
+      "angle_and_probability": 2652,
+      "lookup": [
+        1788,
+        11
+      ],
+      "m8a": 300,
+      "new_certificates": 6,
+      "tau_596_ceil_times_100": 13294
+    },
+    "tails/check.py": "Integral and zero diagnostics OK\nSharp transition verified for 62250 integer pairs\nm=60, a=18, c=0.160710409, m*lambda=37.24238493, interpolation=0.6437189145, blocks=1, q=38\nm=100, a=25, c=0.305547847, m*lambda=55.63983599, interpolation=0.2969945270, blocks=3, q=56\nm=120, a=8, c=0.807857531, m*lambda=33.06802227, interpolation=0.8984064369, blocks=7, q=34\nm=298, a=50, c=0.528252057, m*lambda=132.93138387, interpolation=0.9801999362, blocks=5, q=134\nm=300, a=50, c=0.531285157, m*lambda=133.34298789, interpolation=0.5723801758, blocks=6, q=134\nm=500, a=100, c=0.441186832, m*lambda=245.38881279, interpolation=0.4862422177, blocks=6, q=246\nm=1000, a=125, c=0.645073296, m*lambda=381.52372752, interpolation=0.4766784253, blocks=22, q=382",
+    "central/check.py": {
+      "exact_cases": 3636,
+      "exact_nodes": 185436,
+      "sample_columns": [
+        "b",
+        "c",
+        "r",
+        "m",
+        "max_center",
+        "max_grid",
+        "max_abs_derivative"
+      ],
+      "approximate_samples": [
+        [
+          0.31,
+          0.57,
+          12,
+          283,
+          0.687363,
+          0.748078,
+          1.886999
+        ],
+        [
+          0.31,
+          0.57,
+          25,
+          590,
+          0.689592,
+          0.801392,
+          1.888333
+        ],
+        [
+          0.31,
+          0.57,
+          48,
+          1132,
+          0.691901,
+          0.801252,
+          1.883076
+        ],
+        [
+          0.31,
+          0.57,
+          97,
+          2288,
+          0.692346,
+          0.708389,
+          1.903784
+        ],
+        [
+          0.68,
+          0.6801,
+          12,
+          30,
+          0.671995,
+          1.145391,
+          2.105033
+        ],
+        [
+          0.68,
+          0.6801,
+          25,
+          63,
+          0.680758,
+          0.97085,
+          2.046278
+        ],
+        [
+          0.68,
+          0.6801,
+          48,
+          120,
+          0.687856,
+          1.071664,
+          1.968556
+        ],
+        [
+          0.68,
+          0.6801,
+          97,
+          242,
+          0.690342,
+          1.295965,
+          2.028286
+        ],
+        [
+          0.8,
+          0.95,
+          12,
+          319,
+          0.677541,
+          0.699186,
+          1.845361
+        ],
+        [
+          0.8,
+          0.95,
+          25,
+          664,
+          0.685133,
+          0.737912,
+          1.861359
+        ],
+        [
+          0.8,
+          0.95,
+          48,
+          1275,
+          0.689315,
+          0.721263,
+          1.863015
+        ],
+        [
+          0.8,
+          0.95,
+          97,
+          2577,
+          0.690181,
+          0.733056,
+          1.869468
+        ]
+      ]
+    },
+    "earlier/plateau.py": {
+      "average_advantage_open_interval": [
+        863644,
+        863645,
+        -70
+      ],
+      "bad_with_endpoints": 22398169125682329238191127853139583866742957232125999722966409561993711800028944984917410411392536193059857743426818,
+      "coefficient_checks": 1350,
+      "degree": 134,
+      "endpoint_value_digits": 542,
+      "lower_open_interval": [
+        861351,
+        861352,
+        -6
+      ],
+      "n": 596,
+      "plateau": [
+        134,
+        297
+      ],
+      "small_input_checks": 30944,
+      "small_parameters": 434,
+      "t": 298,
+      "v": 198,
+      "worst_advantage_open_interval": [
+        431822,
+        431823,
+        -70
+      ]
+    },
+    "full/check.py": {
+      "tables": 55,
+      "pairs": 1210,
+      "coefficients": 80
+    },
+    "query.py 596 50": {
+      "N": 596,
+      "a": 50,
+      "first_accepted_weight": 101,
+      "last_accepted_weight": 495,
+      "accept_odd_only": true,
+      "exact_success_from_queries": 298,
+      "plateau_last_budget": 297,
+      "plateau_first_budget": 134,
+      "evidence": "verified stored certificate",
+      "mean_success_above_half_approx": "8.636446835E-65",
+      "asymptotic_formula_ceil_scaled": 133,
+      "scale": 1
+    },
+    "query.py 700 65 --try-certificate": {
+      "N": 700,
+      "a": 65,
+      "first_accepted_weight": 131,
+      "last_accepted_weight": 569,
+      "accept_odd_only": true,
+      "exact_success_from_queries": 350,
+      "plateau_last_budget": 349,
+      "certificate": [
+        350,
+        65,
+        166,
+        1,
+        [
+          4,
+          13,
+          21,
+          30,
+          38,
+          47,
+          56,
+          64,
+          73,
+          82,
+          91,
+          100,
+          109,
+          118,
+          128,
+          138,
+          149,
+          164
+        ],
+        [
+          0,
+          8585,
+          17174,
+          25771,
+          34380,
+          43006,
+          51655,
+          60334,
+          69053,
+          77824,
+          86663,
+          95592,
+          104640,
+          113854,
+          123301,
+          133096,
+          143454,
+          154876,
+          169346
+        ]
+      ],
+      "plateau_first_budget": 166,
+      "evidence": "verified new certificate",
+      "mean_success_above_half_approx": "2.853175454E-67",
+      "asymptotic_formula_ceil_scaled": 165,
+      "scale": 1
+    }
+  }
+}

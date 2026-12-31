@@ -1,0 +1,479 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=27mm,right=27mm,top=26mm,bottom=27mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{142E44}
+\definecolor{accent}{HTML}{006C65}
+\definecolor{grey}{HTML}{435E70}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
+ pdftitle={A second-order threshold for exact quantum search},
+ pdfsubject={Unpublished research draft for independent review}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{accent} QUANTUM QUERY COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{grey} Search with zero, one or two marks}
+\fancyfoot[L]{\sffamily\footnotesize\color{grey} Research draft \enspace / \enspace 27 December 2026}
+\fancyfoot[R]{\sffamily\color{accent}\bfseries\thepage}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2.0em}
+\renewcommand{\arraystretch}{1.23}
+\renewcommand{\headrulewidth}{0.4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\tr}{\mathsf T}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\ang}[1]{\left\langle #1\right\rangle}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\pp}{\mathcal P}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\allowdisplaybreaks[2]
+\widowpenalty=10000\clubpenalty=10000
+\raggedbottom
+\begin{document}
+\noindent{\color{accent}\sffamily\bfseries WORKING PAPER\enspace / \enspace FOR INDEPENDENT REVIEW}\par
+\vspace{6pt}
+\noindent{\color{ink}\sffamily\bfseries\fontsize{22}{26}\selectfont
+A second-order threshold for\\exact quantum search\par}
+\vspace{7pt}
+\noindent{\color{grey}\sffamily RuoyuLiu\hfill 27 December 2026}\par
+\noindent{\color{grey}\small AI-assisted derivation, verification and writing. Human review and authorship pending.}
+\vspace{5pt}\par
+\noindent{\color{accent}\rule{\linewidth}{1.1pt}}\par
+
+
+
+
+
+\noindent\textbf{Abstract.}
+An exact quantum algorithm must return a marked address, or report absence, in a list with at most two marks. We derive the next term in the transition between equal cost and one additional query relative to exact detection. Undoing the final oracle call suppresses the quadratic layer of any near-extremal algorithm at the precision needed here. A finite perturbation of a pair of polynomials achieves the matching bound. This settles existence of the asymptotic frequency of extra queries, including a possible rational resonance in the leading coefficient of the detection boundary. The numerical value of the limit remains enclosed in an interval.
+
+\section{Model and main result}
+A query takes $|i,b\rangle$ to $|i,b\oplus x_i\rangle$. Idle queries, arbitrary exact input-independent gates and finite workspace are allowed. The input has Hamming weight 0, 1 or 2. Detection decides whether any mark exists. Search returns one valid address or reports absence. Both tasks require certainty on every legal input. Let $D(n),S(n)$ denote their minimum worst-case numbers of queries.
+
+The two accompanying drafts are part of this work. We refer to \cite{base} as I and \cite{freq} as II. Put $g(x)=(1-x)(1-x/2)$. Write $M_t$ for the largest real $M$ admitting a real polynomial of degree at most $t$, divisible by $g$, equal to 1 at 0 and bounded in magnitude by 1 on $[0,M]$. Define $N_t=\lfloor M_t\rfloor$, $\delta_t=M_t-N_t$. By I, Theorem 1,
+\[
+ D(n)=\min\{t\ge2:n\le M_t\},\qquad
+ D(n)\le S(n)\le\min\{D(n+1),D(n)+1\}.
+\]
+Only the last length of a budget can require the extra query. By II, Theorem 1, for $t\ge129$,
+\begin{equation}\label{eq:first}
+ M_t=\alpha t^2+\beta+e_t/t^2,\qquad 0.12<e_t<0.17,\qquad
+ D(N_t)=t.
+\end{equation}
+There $\alpha\approx0.6731819491$, $\beta\approx0.2557745534$, and the transition in $\delta_t$ is within $35/N_t$ of $\kappa\approx0.8345891262$. We determine the next coefficient.
+
+\begin{theorem}\label{th:second}
+There is a constant $\eta_*$ with $0.28544135<\eta_*<0.28544137$ such that for every $\varepsilon>0$, for all sufficiently large $t$, writing $n=N_t$,
+\begin{align*}
+ n(\delta_t-\kappa)\le\eta_*-\varepsilon&\quad\Longrightarrow\quad S(n)=t+1,\\
+ n(\delta_t-\kappa)\ge\eta_*+\varepsilon&\quad\Longrightarrow\quad S(n)=t.
+\end{align*}
+\end{theorem}
+
+\begin{theorem}\label{th:limit}
+Let $B(T)$ count budgets $2\le t\le T$ with $S(N_t)>t$ and let $G(N)$ count lengths $2\le n\le N$ with $S(n)>D(n)$. The limits exist and satisfy
+\[
+ \lim_{T\to\infty}B(T)/T=\lambda,\qquad
+ \lim_{N\to\infty}G(N)/\sqrt N=\lambda/\sqrt\alpha,
+ \qquad 1.017191<\lambda/\sqrt\alpha<1.017210.
+\]
+If $\alpha$ is irrational, $\lambda=\kappa$. If $\alpha=p/q$ in lowest terms, then
+\[
+ \lambda=\frac1q\#\{0\le j<q:\{\alpha j^2+\beta\}\le\kappa\},
+\]
+where braces around a real number denote fractional part.
+\end{theorem}
+The weak inequality in the rational case is significant. The first-order result leaves this endpoint undecided. We make no assumption about the arithmetic nature of $\alpha$. Theorem~\ref{th:second} is asymptotic with no asserted effective starting budget. It does not assume or prove that a particular sequence approaches the corrected boundary. The finite certificates in II are unchanged.
+
+\section{The detector and its limiting data}\label{sec:data}
+Work along any sequence $t\to\infty$ with $n=N_t$ and
+\[
+ n(\delta_t-\kappa)\longrightarrow\eta\in\mathbb R.
+\]
+All error estimates are along this sequence. Write $M=M_t$, $k=t-2$. At $n\le y\le M$ let $p_y=gQ_y$ minimize the sup norm on $[2,y]$ with $\deg Q_y\le k$, $Q_y(0)=1$. Write $\rho_y$ for this norm, $s_i$ for the interior contacts, $s_{k+1}=y$, and $s_i<u_i<s_{i+1}$ for the free roots. Define
+\[
+ J_y(x)=\prod_{i=1}^k(1-x/s_i),\quad \sigma_y=-p_y'(0),\quad
+ p_y'(x)=(A_y/2)(x-r_y)J_y(x),\qquad A_y=2\sigma_y/r_y .
+\]
+Here $r_y\in(1,2)$ is the remaining critical point. At $y=n$ omit these subscripts and put $R_p=gJ$.
+
+\subsection{Limits on compact sets}
+In this paper $h,a,c,d$ denote the four limiting parameters $v(0)$ of II, $z=c+id$, $R(x)=(x-c)^2+d^2$. Thus
+\[
+ \alpha=h^{-2},\quad \kappa=2a/R(0),\quad
+ A_0=2h^2\kappa,\quad \sigma_0=A_0 a/2,\quad w_0=A_0^2/h^2.
+\]
+A subscript 0 on limiting polynomials or constants refers to the large-budget limit. By the phase representation of II at $M$, on positive real compact intervals
+\[
+ p_M(x)\longrightarrow p_0(x)=\cos\Phi_0(x),\qquad
+ \Phi_0(x)=h\int_0^x \frac{v-a}{\sqrt{v R(v)}}\,dv.
+\]
+In fact uniformly for $n\le y\le M$ the polynomials $p_y,Q_y,J_y$ converge locally uniformly in the complex plane to
+\[
+ p_0,\quad Q_0=p_0/g,\quad J_0=\frac{2p_0'}{A_0(x-a)}
+\]
+with removable singularities understood. The bounds in II, Section 4, give $\sum 1/u_i<0.391$, $\sum 1/s_i<0.575$. The products are locally uniformly bounded by exponentials of $|x|$. Moreover, with $E_y=A_y y(y-r_y)/[(y-1)(y-2)]$, II, equation (9), gives
+\[
+ \partial_y p_y=(E_y/y)(p_y-gJ_y),\qquad
+ \partial_y\log\rho_y=E_y/y .
+\]
+Thus $p_y-p_M=O(1/n)$ on each compact set. Normal families and uniqueness of analytic continuation give convergence of the entire functions and all derivatives. The phase formula gives $r_M\to a$, $A_M\to A_0$, and the derivative bounds in II, Section 4, give the same uniformly for $r_y,A_y$. This proves the claims for $Q_y,J_y$ as well.
+
+For each fixed $i$, $s_i\to S_i$ with $\Phi_0(S_i)=(i-1)\pi$ on $(2,\infty)$. Indeed these simple critical points persist, and compact convergence rules out extra ones between them. The phase tends to infinity, so $S_i\to\infty$.
+
+\subsection{The cubic and the scaled deficit}
+As in II, Section 5, put
+\[
+ \rho^2-p(x)^2=(n-x)J(x)^2K(x),\qquad
+ F(x)=\frac{nxK(x)}{g(x)^2},\quad w=F(n),\quad
+ D_*(x)=\frac{F(x)-w}{1/x-1/n}.
+\]
+Use the removable value at $n$. The cubic $nK$ converges coefficientwise to $(w_0/4)xR(x)$ by the limiting phase and derivative formulas (evaluate at four distinct noncontacts). Hence $F$ converges to
+\[
+ F_0(x)=w_0\frac{x^2R(x)}{(x-1)^2(x-2)^2},\qquad f=6-2c .
+\]
+On $5.45\le x\le\infty$, in coordinate $1/x$, this convergence holds with derivatives of all fixed orders. Thus $D_*$ converges uniformly to $x(F_0(x)-w_0)$ with limit $w_0 f$ at infinity. As $F(+\infty)=A^2 n/t^2$,
+\[
+ w=\frac{A^2 n}{t^2}\big(1+f/n+o(n^{-1})\big).
+\]
+
+Define $L=n^2(\rho^2-1+w/n)$. We will need
+\begin{equation}\label{eq:L}
+ L=L_0-2A_0\eta+o(1),\qquad
+ L_0=2A_0\left[\kappa_1-\kappa\left(3-a-\frac{1-b}{2}\kappa
+             -A_0\kappa-(2b-1)\kappa-f\right)\right].
+\end{equation}
+Here $\kappa_1$ is the derivative of $2a/(c^2+d^2)$ at zero along the branch in II with independent variable $\epsilon=1/M$. Its parameter derivative vector is $-\mathcal F_v^{-1}\mathcal F_\epsilon$ at $(v(0),0)$. The other constant is $b=\lim -y\,\partial_y\log A_y$.
+
+To compute $b$, put $\Delta_v=(Q_0'/Q_0-J_0'/J_0)(v)$ at $v=0,a$. The derivative identities in II, Section 4, and compact convergence give uniformly
+\begin{align*}
+ b&=\frac{A_0}{\sigma_0}(\Delta_0-g(a)\Delta_a),\\
+ \Delta_0&=p_0''(0)/\sigma_0-1/a-\sigma_0+3/2,\qquad
+ p_0''(0)=\frac{\sigma_0^2-4\sigma_0(-1/a+c/R(0))}{3},\\
+ \Delta_a&=\frac1{2a}+\frac{a-c}{R(a)}-\frac{g'(a)}{g(a)} .
+\end{align*}
+These values follow by expanding the phase at zero and logarithmically differentiating $J_0$ at $a$. Write $\delta=M-n$. Uniformly, $A_y=A_M(1+b(M-y)/n+o(n^{-1}))$. Integration gives
+\[
+ -\log\rho=\frac{A_M}{n}
+  \left(\delta+\frac{(3-a)\delta-(1-b)\delta^2/2}{n}+o(n^{-1})\right).
+\]
+Meanwhile $A_M M/(2t^2)=\kappa+\kappa_1/n+o(n^{-1})$, hence
+\[
+ w=2 A_M\left(\kappa+
+       \frac{\kappa_1+\kappa((2b-1)\delta+f)}n+o(n^{-1})\right).
+\]
+Combining the two expansions using $1-e^{-2u}=2u-2u^2+O(u^3)$ proves \eqref{eq:L}.
+
+\section{A weighted average of the limiting gains}
+For the contacts at $y=n$ define $\mu_{i,n}$ by partial fractions,
+\[
+ \frac{Q(x)}{(1-x/n)J(x)}
+       =\sum_{i=1}^{k+1}\frac{\mu_{i,n}}{1-x/s_i}.
+\]
+The coefficients are positive by interlacing and sum to one. For each fixed $i$, they converge to $\mu_i=-Q_0(S_i)/(S_i J_0'(S_i))>0$. In particular $\sum_i\mu_i\le1$. If a continuous function on $[5.45,\infty]$ vanishes at infinity, the weighted sums converge to the sum over these fixed limiting contacts. Indeed after retaining the first $m$ terms the error from the remaining terms is bounded by the supremum on $[s_{m+1},\infty]$.
+
+Define
+\begin{align}
+ \mathcal G(x)&=w_0x\left(1-\frac{w_0}{F_0(x)}\right),\qquad
+ \mathcal G_\infty=w_0 f, \nonumber\\
+ \overline{\mathcal G}
+   &=\mathcal G_\infty+
+       \sum_{i\ge1}\mu_i(\mathcal G(S_i)-\mathcal G_\infty),\qquad
+ \eta_*=\frac{L_0-\overline{\mathcal G}}{2A_0} .\label{eq:average}
+\end{align}
+The subtracted form allows even for mass escaping to infinity. For a closed evaluation put $V=Q_0/J_0$. Then
+\[
+ \sum_i\frac{\mu_i}{S_i-z}=\frac{V(z)-1}{z},\qquad
+ \sum_i\frac{\mu_i}{S_i}=V'(0)=\Delta_0 .
+\]
+These equalities follow by subtracting 1 in the partial fractions or differentiating at zero. Since
+\[
+ \frac{\mathcal G_\infty-\mathcal G(x)}{w_0}
+   = f-x+\frac{4g(x)^2}{xR(x)}
+\]
+vanishes at infinity, its only partial fractions are those at $0,z,\bar z$. Consequently
+\begin{equation}\label{eq:closed}
+ \overline{\mathcal G}=w_0\left[f-\frac{4\Delta_0}{R(0)}
+ -2\Re\left(\frac{4g(z)^2}{zR'(z)}\frac{V(z)-1}{z}\right)\right],
+ \qquad
+ V(z)=-\frac{A_0 zR'(z)}{4h^2(z-a)g(z)} .
+\end{equation}
+For the last formula the complex endpoint condition of II gives $\Phi_0(z)=-\pi$. Expansion in $\sqrt{x-z}$ gives $p_0(z)=-1$, $p_0'(z)=2h^2(z-a)^2/(zR'(z))$, so $J_0(z)\ne0$.
+
+The interval calculation in \texttt{limits.py} uses the same independent-$\epsilon$ Jacobian enclosure as II, Section 3. It solves for the first derivative by interval iteration, then substitutes in \eqref{eq:L}, \eqref{eq:average} and \eqref{eq:closed}. It gives
+\[
+ 16.36655781<L_0<16.36655783,\qquad
+ 14.95103410<\overline{\mathcal G}<14.95103412
+\]
+and the enclosure in Theorem~\ref{th:second}.
+
+\section{A sufficient condition by correcting finitely many peaks}\label{sec:upper}
+Suppose $L_0-2A_0\eta<\overline{\mathcal G}$. For $x>2$ write $\xi=x/n$ and put
+\[
+ U=p+\frac{1-\xi}{\xi}R_p,\qquad b_0=\frac{\sqrt{w/n}}{\rho}(R_p-p).
+\]
+The following identity is exact, by the cubic factorization,
+\begin{equation}\label{eq:square}
+ n^2\rho^2\left[1-p^2-(1-\xi)b_0^2\right]
+    = -Lp^2+wxU^2+D_*(x)(U-p)^2 .
+\end{equation}
+Both quadratic terms are nonnegative by monotonicity of $F$ in II. Minimizing their sum over $U$ gives $wxD_*/(wx+D_*)$ times $p^2$. Its coefficient tends to $\mathcal G(x)$ for fixed $x>2$ and to $\mathcal G_\infty$ whenever $x\to\infty$.
+
+Fix a sufficiently large integer $m$. Use the actual contacts at $n$ to define degree-$t$ polynomials
+\[
+ U_i=\frac{(1-\xi)R_p}{1-x/s_i},\qquad
+ a_i=\frac{\mu_i}{2}\big(\mathcal G(S_i)-\mathcal G_\infty\big),
+ \qquad V_m=\sum_{i=1}^m a_i(U_i-p).
+\]
+The modified polynomial $\widehat p=p+V_m/n^2$ retains the prescribed values at $0,1,2$. Set $a_i=0$ for $i>m$. By \eqref{eq:average}, for large fixed $m$ the quantities
+\[
+ \mathcal G(S_j)+2\sum_{i=1}^m a_i-2a_j/\mu_j,\qquad
+ \mathcal G_\infty+2\sum_{i=1}^m a_i
+\]
+exceed $L_0-2A_0\eta$ by a common strictly positive margin for every $j$. Indeed for $j\le m$ the first expression equals the second, while for $j>m$ the difference tends uniformly to zero as $m$ increases.
+
+We claim $\widehat p^2+(1-\xi)b_0^2\le1$ on $x>2$ eventually. If it fails, take a sequence of failing points. In \eqref{eq:square} the correction to the right side is $-2\rho^2pV_m-\rho^2 V_m^2/n^2$.
+\begin{itemize}
+\item For bounded points pass to a limit $x_*\ge2$. After dividing by $g^2$, all terms except the nonnegative squares are bounded on compact sets by removable division and compact convergence. But $U/g=Q+(n/x-1)J$ diverges in modulus unless $x_*=S_j$ for some $j$. At such a contact $p^2\to1$ and $U_i/p$ tends to zero for $i\ne j$, to $1/\mu_j$ for $i=j$. The latter follows by removing the factor at the actual contact before passing to the limit. The minimized square bound and the first strict margin give a contradiction.
+\item If $x\to\infty$, then $U_i=\xi(U-p)/(1-x/s_i)=O_m(1/n)(|U|+|p|)$. Divide by $U^2+p^2$, which is positive since $p$ and $J$ have no common root above 2 and $p(n)\ne0$. The term $wxU^2$ forces $U^2/(U^2+p^2)\to0$ at failing points. The normalized second square tends to $\mathcal G_\infty$ and the correction tends to $2\sum a_i$. This contradicts the second margin.
+\end{itemize}
+
+For $x<0$ interlacing implies $1\le J/Q\le (1-x/s_1)/(1-x/u_k)$. Hence $U_i/p$ lies between $1/(1-x/s_i)$ and $(1-x/s_1)/(1-x/s_i)$, and is $1+O_m(\min(|x|,1))$. As $p\ge1+|x|$, we have $\widehat p\ge1$ eventually. On $[0,1]$, $|p|\le1-x$, $V_m=O_m(x)$ and $b_0=O(x/\sqrt n)$ uniformly by the product bounds. Thus the desired upper bound follows, for example from $|\widehat p|\le1-x/2$ for large $n$. On $[1,2]$, $|p|\le1/8$ and both corrections tend uniformly to zero. We have proved that $(1-\widehat p^2-(1-\xi)b_0^2)/x$ is nonnegative on the real line. By I, Lemma 3, the pair yields an exact $t$-query search.
+
+\section{Nodes for the converse}\label{sec:nodes}
+We now prove the opposite implication when $L_0-2A_0\eta>\overline{\mathcal G}$. First we choose nodes that would give the sharp obstruction for a scalar pair. The next section extends it to every query algorithm.
+
+\subsection{Displacing the first few nodes}
+Start with the polynomial from II, equation (12),
+\[
+ H_{\rm old}=(x/n)Q+(1-x/n)J .
+\]
+Its first $k$ roots lie in $(s_i,u_i)$ and the last is exterior to $n$. At all these roots
+\[
+ v(x)=-\frac{(n-x)J(x)}{xQ(x)}=1 .
+\]
+Fix an integer $m$ independently of $n$. For $i\le m$ replace the old node by a point $z_i$ between $s_i$ and the old node such that
+\[
+                      v(z_i)=w/F(z_i).
+\]
+It exists by continuity since $v(s_i)=0$ and $F(z_i)>w$ for $z_i<n$. For each fixed $i$ the old node is within $O_i(1/n)$ of $s_i$, since $H_{\rm old}=J+O(1/n)$ locally with derivatives and $J_0'(S_i)\ne0$. Keep all other interior nodes unchanged. Adjust the exterior node $z_{k+1}>n$ so that
+\[
+ H(x)=\prod_{i=1}^{k+1}(1-x/z_i),\qquad H(n)=Q(n).
+\]
+The absolute product of the interior factors at $n$ increases by a factor $1+O_m(1/n)$, so the exterior root moves towards $n$.
+
+Here are useful bounds on the last two nodes. The old exterior root is at $n+\Theta(1)$. Indeed on $x>n$
+\[
+ v(x)^2=\frac{n(x-n)}{x F(x)}(1-\rho^2/p(x)^2).
+\]
+This increases from zero, and at $n+10$ exceeds one for large $n$ since $|p(n+10)|/\rho\ge1+10p'(n)/p(n)$ by the real roots. Here $p'(n)/p(n)=2E_n^2/w\to 2h^2$ by II. The displayed identity also bounds the distance away from zero. Thus the exterior adjustment is $O_m(1/n)$ and $z_{k+1}-n=\Theta(1)$.
+
+By II, Section 6.2, $z_k\in(n-1,n)$, with $n-1$ and $n$ separated from $z_k$ by fixed positive distances. To make the latter assertion explicit, $gH_{\rm old}/p(n)$ equals 1 at $n$ and is bounded above by a negative constant at $n-1$ by the phase estimates there. Its derivative is uniformly bounded on this unit interval by $R_p=2g p'/(A(x-r))$ and the Markov inequality applied twice on $[2,n]$, since $t^2/n=O(1)$. Earlier nodes lie below $s_k$, with $n-s_k\ge(n-2)\sin^2(\pi/(2t))$ bounded away from 1 on the high side. At $n-1$ the adjustment changes $H_{\rm old}$ by a relative $O_m(1/n)$.
+
+\subsection{Weights and moments}
+Define
+\[
+ c_i=\frac1{g(z_i)}\prod_{j\ne i}\frac{z_j}{z_j-z_i},\qquad
+ y_i=c_i p(z_i)>0,\qquad w_i=c_i^2/y_i,\qquad W=\sum_i w_i.
+\]
+Partial fractions and $H(n)=Q(n)$ give
+\begin{align}
+ &\frac{Q(x)}{H(x)}=\sum_i\frac{y_i z_i}{z_i-x},\qquad
+ \sum_i y_i=1,\quad \sum_i\frac{y_i z_i}{n-z_i}=-1,\label{eq:moments}\\
+ &T=\sum_i\frac{y_i z_i(z_i-1)}{(n-z_i)(n-1-z_i)}
+   =1+(n-2)(1-Q(n-1)/H(n-1))=-\Theta(n).\label{eq:T}
+\end{align}
+For the last estimate, II gives $T_{\rm old}<-n/4$ and a bounded ratio $Q(n-1)/H_{\rm old}(n-1)$, so the change in $T$ is $O_m(1)$.
+
+Several bounds below have constants depending on fixed $m$. The first moment $\nu=\sum_i y_i z_i$ is minus the ratio of the leading coefficients of $Q$ and $H$. It cannot increase when nodes move left. Its old value is $nA/(t-A)$ by comparing leading coefficients in $p'$. Thus
+\begin{equation}\label{eq:size}
+ \sum_i y_i z_i^j=O(n^{j-1/2})\quad(j\ge1\text{ fixed}),\qquad
+ \sum_i y_i\frac{z_i}{|n-z_i|}=O(1).
+\end{equation}
+For the absolute sum only the exterior sign changes in \eqref{eq:moments}. With $z_e=z_{k+1}$ its weight satisfies
+\[
+ y_e=\frac{|Q(z_e)|}{\prod_{i\le k}|1-z_e/z_i|}
+ \le\left|\frac{Q(z_e)}{Q(n)}\right|(1-n/z_e)=O(1/n).
+\]
+The ratio is bounded by $\exp((z_e-n)Q'(n)/Q(n))=O(1)$ using positive free roots below $n$. By separation from $n-1$ the sum of the absolute summands of $T$ is $O(n)$ as well. For fixed $i$, $y_i\to\mu_i$, since $H\to J_0$ locally with derivatives. Indeed the finitely many changes are by convergent factors after removing the corresponding simple zeros of $H_{\rm old}$.
+
+\subsection{The value of the interpolation test}
+At the nodes put $v_i=v(z_i)$. Interpolating $J$ at zero gives $\sum_i y_i z_i v_i/(n-z_i)=-1$. The cubic identity therefore implies
+\begin{equation}\label{eq:cost}
+ n^2(\rho^2W-1+w/n)
+ =\sum_i\frac{ny_i z_i}{n-z_i}
+       \left[F(z_i)v_i^2-2wv_i+w\right] .
+\end{equation}
+Indeed $\rho^2/p(z_i)^2=1+z_i F(z_i)v_i^2/[n(n-z_i)]$. The contribution on the right is $y_i w D_*(z_i)/F(z_i)$ for $i\le m$ and $y_i D_*(z_i)$ for unchanged interior nodes. The exterior contribution is $o(1)$. To see this, $v_e=1+O_m(1/n)$ by the exterior displacement and the bounded derivative of $v$ near the old node, from its formula on $x>n$ and $0<p'(x)/p(x)\le p'(n)/p(n)$. Write the bracket as $(F-w)v_e^2+w(v_e-1)^2$ and use $y_e=O(1/n)$.
+
+For fixed $i\le m$ the multiplier of $y_i$ tends to $\mathcal G(S_i)$. For $i>m$ the unchanged multipliers differ from $\mathcal G_\infty$ by at most $o(1)+o_m(1)$, where $o_m(1)\to0$ as $m\to\infty$, by the uniform convergence of $D_*$ and $S_{m+1}\to\infty$. Consequently
+\begin{equation}\label{eq:W}
+ \lim_{m\to\infty}\limsup_{t\to\infty}
+ \left|n^2\rho^2(W-1)+L-\overline{\mathcal G}\right|=0 .
+\end{equation}
+In particular $W=1+O_m(n^{-2})$ for each fixed $m$.
+
+\section{What the final query forces}\label{sec:last}
+The previous section supplies the sharp scalar test. For general algorithms the coarse estimate in II loses a term of order $n^{-2}$, exactly the scale being examined. We show that the terminal quadratic layer is smaller than that estimate allows.
+
+\begin{lemma}\label{lem:stability}
+Let $d_i$ have exactly one negative entry and no zeros, $D=\sum e_i^2/d_i<0$, and $\sum e_i^2/|d_i|\le C|D|$. For vectors $X_i$, put $U=\sum e_i X_i$ and $X_i^*=e_iU/(d_iD)$. Then
+\[
+ \sum_i|d_i|\|X_i-X_i^*\|^2
+ \le C\left(\sum_i d_i\|X_i\|^2-\frac{\|U\|^2}{D}\right).
+\]
+\end{lemma}
+\begin{proof}
+Subtract the starred list, making the weighted linear combination zero and the right parenthesis the signed square sum of the residuals. Let $a$ be $e_i^2/|d_i|$ at the negative index, $b$ the sum at the positive indices. Thus $a>b$ and $(a+b)/(a-b)\le C$. By Cauchy--Schwarz the absolute negative square term of the residuals is at most $b/a$ times their positive sum. This gives the bound.
+\end{proof}
+
+\begin{proposition}\label{prop:small}
+Fix $m$ in Section~\ref{sec:nodes}. Along any subsequence admitting exact $t$-query search, $W\ge1-O_m(n^{-5/2})$.
+\end{proposition}
+\begin{proof}
+We give the details since this is where the restriction to a pair construction is removed. By I, Sections 2 and 7, after realification the normalized coefficient vectors in the three layers are polynomials $\mathcal A,\mathcal B,\mathcal C$ of degrees at most $t,t-1,t-2$. They obey the identity on the entire real line
+\[
+ 1=\|\mathcal A(x)\|^2+x(n-x)\|\mathcal B(x)\|^2+
+ x(n-x)(x-1)(n-1-x)\|\mathcal C(x)\|^2 .
+\]
+In particular these are the polynomials obtained by extending the query recurrence, including its action off the promise. We write $X_j=X(j)$ for the values at the promised weights, always writing $X(z_i)$ for the nodes. Put
+\[
+ a_H=2/H(1),\quad b_H=1/H(2),\quad
+ U_A=-a_H\mathcal A_1+b_H\mathcal A_2,\qquad
+ U_B=-a_H\mathcal B_1+2b_H\mathcal B_2 .
+\]
+The factors $a_H,b_H$ are bounded by compact convergence. The terminal data in I, Section 7.2, give
+\begin{align*}
+ &\|\mathcal A_0\|=1,\quad \mathcal A_0\perp U_A,\quad
+    \|\mathcal B_1\|=n^{-1/2},\quad \|\mathcal C_2\|=O(n^{-1}),\\
+ &\|U_B\|^2=\|U_A\|^2+4b_H^2\|\mathcal C_2\|^2 .
+\end{align*}
+
+\paragraph{Near equality in interpolation.}
+For any vector polynomial $X$ of degree at most $t$,
+\[
+ \sum_i c_i X(z_i)= X(0)-a_H X(1)+b_H X(2).
+\]
+Apply this to $\mathcal A,x\mathcal B,x(x-1)\mathcal C$, and sum the energy identity with weights $w_i$. The first layer contributes at least $1+\|U_A\|^2$ by ordinary Cauchy--Schwarz. For the other two use Lemma~\ref{lem:stability} with entries
+\[
+\begin{array}{c|ccc}
+ & d_i & e_i & D\\ \hline
+ \mathcal B & w_i z_i(n-z_i) & c_i z_i & -1\\
+ \mathcal C & w_i z_i(n-z_i)(z_i-1)(n-1-z_i)& c_i z_i(z_i-1)& T
+\end{array}
+\]
+by \eqref{eq:moments}--\eqref{eq:T}. Each row has one negative $d_i$. The ratios of the absolute inverse sums to $|D|$ are bounded by \eqref{eq:size} and the bound on the absolute sum for $T$. Hence
+\begin{equation}\label{eq:gram}
+ W\ge 1-4b_H^2(1-1/T)\|\mathcal C_2\|^2 .
+\end{equation}
+For each layer the surplus over its signed Cauchy--Schwarz bound is nonnegative and their sum is $O(n^{-2})$ by \eqref{eq:W}. Thus, distinguishing the two rows by superscripts,
+\begin{align}
+ \sum_i |d_i^B|\left\|\mathcal B(z_i)+
+             \frac{p(z_i)}{n-z_i}U_B\right\|^2 &=O(n^{-2}),\label{eq:stableB}\\
+ \sum_i |d_i^C|\|\mathcal C(z_i)\|^2 &=O(n^{-2}).\label{eq:stableC}
+\end{align}
+For the latter the starred list has absolute square sum $O(\|\mathcal C_2\|^2/|T|)=O(n^{-3})$, using $\sum e_i\mathcal C(z_i)=2b_H\mathcal C_2$.
+
+\paragraph{The two leading coefficients.}
+Write the Laurent expansions at infinity
+\[
+ \frac{\mathcal B(x)}{H(x)}=b_0'+\frac{b_1'}x+O(x^{-2}),\qquad
+ \frac{\mathcal C(x)}{H(x)}=\frac{c_0'}x+\frac{c_1'}{x^2}+O(x^{-3}).
+\]
+Here the primes are labels for vectors. Put $r_i^*=1/H'(z_i)=-z_i g(z_i)c_i$. By partial fractions
+\begin{align*}
+ b_0'&=\frac{\mathcal B_1}{H(1)}+\sum_i\frac{r_i^*\mathcal B(z_i)}{z_i-1},
+ & b_1'&=\sum_i r_i^*\mathcal B(z_i),\\
+ c_0'&=\sum_i r_i^*\mathcal C(z_i),
+ & c_1'&=\sum_i z_i r_i^*\mathcal C(z_i),\qquad
+ \frac{\mathcal C_2}{H(2)}=\sum_i\frac{r_i^*\mathcal C(z_i)}{2-z_i}.
+\end{align*}
+We obtain
+\begin{align}
+ c_1'-n c_0'&=O(n^{3/4}),\qquad
+ c_0'+(n-2)\mathcal C_2/H(2)=O(n^{-1/4}),\label{eq:Ccoeff}\\
+ b_0'&=-\tfrac12(n-2+\nu) U_B+O(1),\label{eq:Bcoeff}\\
+ b_1'-(n-1)b_0'&=-\tfrac12\left(\sum_i y_i z_i(z_i-2)\right) U_B+O(n^{3/4}).\label{eq:Bcoeff2}
+\end{align}
+Vector error bounds refer to Euclidean norms, independently of the workspace dimension. To verify them, Cauchy--Schwarz bounds a sum with coefficients $l_i$ against the vectors in \eqref{eq:stableB} or \eqref{eq:stableC} by $O(n^{-1})(\sum_i l_i^2/|d_i|)^{1/2}$. The needed squared factors are as follows, writing $z$ for $z_i$ within each row.
+\[
+\begin{array}{c|c|l|c}
+ & l_i/r_i^* & 4\sum l_i^2/|d_i| & \text{order}\\ \hline
+ C & z-n & \sum y_i z(z-1)(z-2)^2 |n-z|/|n-1-z| & O(n^{7/2})\\
+ C & (n-z)/(2-z) & \sum y_i z(z-1)|n-z|/|n-1-z| & O(n^{3/2})\\
+ B & 1/(z-1) & \sum y_i z(z-2)^2/|n-z| & O(n^2)\\
+ B & (z-n)/(z-1)& \sum y_i z(z-2)^2|n-z| & O(n^{7/2})
+\end{array}
+\]
+The orders follow from \eqref{eq:size} and separation from $n-1$. For the $B$ rows insert the ideal values $-p(z_i)U_B/(n-z_i)$ in the remaining terms. Equation~\eqref{eq:moments} gives the coefficients in \eqref{eq:Bcoeff}--\eqref{eq:Bcoeff2}. The direct terms from $\mathcal B_1/H(1)$ are absorbed in the errors. Eliminating $U_B$ gives a scalar $\gamma=n+O(\sqrt n)$ such that
+\begin{equation}\label{eq:collinear}
+                     b_1'=\gamma b_0'+O(n^{3/4}) .
+\end{equation}
+
+\paragraph{Reversing the last query.}
+Absorb the final input-independent gates into the layer coordinates. By the matched blocks in I, Section 2.1, the active directions from the linear to the quadratic layer define a partial isometry $L_B$, with $P=L_B L_B^*$ the projection onto the active quadratic directions. On the idle complement the query is the identity. The inverse query therefore gives
+\[
+ \mathcal C_{\rm prev}=(I-P)\mathcal C+
+                     \frac{2L_B\mathcal B+(2x-n)P\mathcal C}{n-2}.
+\]
+Indeed the matched block is an involution with parameters $r=x-1$ and $m'=n-2$. The identity holds for the polynomial extension used above. Before the final call the degree of $\mathcal C_{\rm prev}$ is at most $t-3$. Thus its ratio to $H$ has zero constant and $1/x$ coefficients. Projecting onto the idle and active subspaces yields
+\[
+ Pc_0'=c_0',\qquad L_B b_0'=-c_0',\qquad
+ L_B b_1'=(n/2)c_0'-Pc_1'.
+\]
+By \eqref{eq:Ccoeff} the last expression equals $-(n/2)c_0'+O(n^{3/4})$, whereas \eqref{eq:collinear} gives $-\gamma c_0'+O(n^{3/4})$. As $\gamma-n/2\sim n/2$, we conclude $\|c_0'\|=O(n^{-1/4})$. Now \eqref{eq:Ccoeff} gives $\|\mathcal C_2\|=O(n^{-5/4})$. Substituting in \eqref{eq:gram} proves the proposition.
+\end{proof}
+
+\section{The transition and the frequency}
+\begin{proof}[Proof of Theorem~\ref{th:second}]
+Suppose infinitely many budgets on a sequence with $n(\delta_t-\kappa)\to\eta$ admit $t$-query search. Work on that subsequence. Proposition~\ref{prop:small} gives $\liminf n^2\rho^2(W-1)\ge0$ for every fixed $m$. Applying \eqref{eq:W} and then \eqref{eq:L} gives
+\[
+               L_0-2A_0\eta\le\overline{\mathcal G}.
+\]
+Hence $\eta\ge\eta_*$. If $\eta>\eta_*$, the construction of Section~\ref{sec:upper} gives search eventually. To obtain the uniform assertions, a contradicting sequence would by II, Theorem 1, have a subsequence with $n(\delta_t-\kappa)$ bounded in $[-35,35]$. Pass to a further convergent subsequence and use the two implications just proved. The cost in the excluded case is exactly $t+1$ by I.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:limit}]
+If $\alpha$ is irrational, the quadratic exponential averages in II, Section 7, vanish at all nonzero integer frequencies. Continuous approximation from below on $(0,\kappa)$ and $(\kappa,1)$, with arbitrarily small endpoint margins, gives $\lambda=\kappa$ by the first-order estimate.
+
+If $\alpha=p/q$ in lowest terms, put $r_j=\{\alpha j^2+\beta\}$ for $0\le j<q$. On a fixed residue class $t\equiv j\bmod q$, eventually $\delta_t=r_j+e_t/t^2$ by \eqref{eq:first}, since the error is positive and tends to zero. This also handles $r_j=0$. For $r_j<\kappa$ there is eventually an extra query, and for $r_j>\kappa$ there is eventually equality. In the remaining case
+\[
+      n(\delta_t-\kappa)=n e_t/t^2,\qquad
+      \limsup n e_t/t^2\le0.17\alpha<0.115<\eta_* .
+\]
+Thus equality of the fractional part with $\kappa$ counts towards an extra query. There are only finitely many residue classes, giving the asserted frequency.
+
+Finally $D(N)=\sqrt{N/\alpha}+O(1)$ and $|G(N)-B(D(N))|\le1$. The numerical interval follows from the unconditional upper and lower limits in II, Theorem 2.
+\end{proof}
+
+\clearpage
+\subsection*{What the endpoint convention changes}
+Even if the resonant case exists it contributes less than $7\cdot10^{-13}$ of all budgets. Here is a separate arithmetic check. In that case $\alpha=p/q$ and $\kappa-\beta=u/v$ are reduced rationals with $v\mid q$. We have $q>10^{17}$ by II and $v>2.38\cdot10^{16}$ by comparing $\kappa-\beta$ with $13817373765099416/23871848451942013$ as in II, Lemma 8. The interval check is in \texttt{limits.py}.
+
+For completeness, let $\omega(v)$ count distinct prime factors. The fraction of residues with $p j^2\equiv u(q/v)\bmod q$ is at most
+\[
+                    \frac{2^{\omega(v)+1}}{\sqrt{qv}}.
+\]
+Indeed at a prime $\ell$ with exponents $a,b$ in $q,v$, if $b=0$ the local fraction is at most $\ell^{-a/2}$. If $b>0$, $a-b$ must be even and the valuation of $j$ must be $(a-b)/2$. After that power is removed the remaining unit must be one of at most two square roots modulo $\ell^b$, or four for $\ell=2$. This follows by factoring the difference of two unit squares. For odd primes one factor must contain the entire prime power, and for 2 one of the sum and difference of two odd units is congruent to 2 modulo 4. This gives a fraction at most $2\ell^{-(a+b)/2}$ or twice that for 2. Multiply across primes. Up to 14 distinct primes the stated numerical bound follows directly. For 15 or more use $q\ge v$ and bound $v$ below by the product of the first 15 primes, multiplying the estimate by at most $2/\ell$ for each further prime.
+
+\subsection*{Reproducibility and proof dependencies}
+The numerical enclosures depend on II, Sections 2--3. To reproduce them after extracting the archive, run \texttt{python -I -S -B verify.py} from its root with Python 3.10 or later. This also reruns the certificates of I and II. The separate \texttt{identities.py} uses exact rational substitutions to test signs and normalizations in the square identity, interpolation and the final-query calculation. These substitutions are regression tests. The arguments for arbitrary degrees are in the text.
+
+
+
+\paragraph{Scope and remaining questions.}
+The argument establishes an asymptotic transition for unrestricted exact search. It gives neither a computable onset for the second-order estimate nor a rule at distances $o(1/n)$ from the corrected boundary. It leaves the irrationality of $\alpha$ open. This is a mathematical query bound with computer-assisted enclosures. No claim is made about gate counts, experimental performance or priority. The analytical steps, including the two companion proofs, require independent review.
+
+\begin{thebibliography}{9}
+\bibitem{base} \emph{When does exact search need one more quantum query?}
+Companion draft I, 27 December 2026. Included as \texttt{first/base/search.pdf}.
+\bibitem{freq} \emph{How often does exact search need an extra quantum query?}
+Companion draft II, 27 December 2026. Included as \texttt{first/frequency.pdf}.
+\end{thebibliography}
+\end{document}
